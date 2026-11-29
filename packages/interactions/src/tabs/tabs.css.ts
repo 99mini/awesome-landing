@@ -25,7 +25,7 @@ export const tab = style({
 });
 
 globalStyle(`:where(${tab})`, {
-  padding: "10px 16px",
+  padding: "12px 16px",
   border: 0,
   background: "transparent",
   color: "inherit",

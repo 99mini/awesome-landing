@@ -22,7 +22,7 @@ export const list = style({
 });
 
 export const tab = style({
-  padding: "8px 14px",
+  padding: "8px 16px",
   borderRadius: 12,
   color: vars.color.muted,
   fontWeight: 600,
@@ -48,7 +48,7 @@ export const indicator = style({
 });
 
 export const panel = style({
-  padding: "4px 6px",
+  padding: "4px 8px",
   color: vars.color.text,
   lineHeight: 1.6,
 });

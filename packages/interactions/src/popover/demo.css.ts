@@ -5,13 +5,13 @@ export const area = style({
   display: "grid",
   placeItems: "center",
   alignContent: "center",
-  gap: 14,
+  gap: 16,
   width: "100%",
   minHeight: 260,
 });
 
 export const button = style({
-  padding: "10px 18px",
+  padding: "12px 20px",
   border: 0,
   borderRadius: vars.radius.pill,
   background: vars.color.signal,
@@ -22,7 +22,7 @@ export const button = style({
 
 export const panel = style({
   width: 220,
-  padding: 14,
+  padding: 16,
   borderRadius: vars.radius.md,
   border: `1px solid ${vars.color.border}`,
   background: vars.color.surfaceRaised,
@@ -39,7 +39,7 @@ export const fieldset = style({
 });
 
 export const legend = style({
-  marginBottom: 6,
+  marginBottom: 8,
   padding: 0,
   fontWeight: 700,
 });
@@ -47,7 +47,7 @@ export const legend = style({
 export const option = style({
   display: "flex",
   alignItems: "center",
-  gap: 10,
+  gap: 12,
   minHeight: 32,
   cursor: "pointer",
 });

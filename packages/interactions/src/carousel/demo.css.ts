@@ -25,7 +25,7 @@ export const slide = style({ display: "grid" });
 const cardBase = {
   display: "grid",
   alignContent: "end",
-  gap: 6,
+  gap: 8,
   minHeight: 170,
   padding: 20,
   borderRadius: vars.radius.md,

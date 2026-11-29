@@ -12,8 +12,8 @@ export const area = style({
 
 export const toolbar = style({
   display: "flex",
-  gap: 6,
-  padding: 6,
+  gap: 8,
+  padding: 8,
   borderRadius: vars.radius.md,
   background: vars.color.surface,
 });

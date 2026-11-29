@@ -19,7 +19,7 @@ export const tip = style({
 });
 
 globalStyle(`:where(${tip})`, {
-  padding: "6px 10px",
+  padding: "8px 12px",
   borderRadius: 6,
   background: "CanvasText",
   color: "Canvas",

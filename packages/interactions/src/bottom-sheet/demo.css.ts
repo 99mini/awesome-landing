@@ -16,7 +16,7 @@ export const area = style({
 });
 
 export const open = style({
-  padding: "10px 18px",
+  padding: "12px 20px",
   border: 0,
   borderRadius: vars.radius.pill,
   background: vars.color.signal,
@@ -47,7 +47,7 @@ export const list = style({ margin: 0, padding: "0 20px 20px", listStyle: "none"
 
 export const stop = style({
   display: "flex",
-  gap: 14,
+  gap: 16,
   padding: "12px 0",
   borderTop: `1px solid ${vars.color.border}`,
 });

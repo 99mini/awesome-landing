@@ -93,7 +93,7 @@ export const close = style({
 });
 
 globalStyle(`:where(${close})`, {
-  padding: "6px 12px",
+  padding: "8px 12px",
   border: "1px solid currentColor",
   borderRadius: 999,
   background: "transparent",
