@@ -8,6 +8,7 @@ import { Tags } from "../components/tags.tsx";
 import { useGalleryFilters } from "../hooks/use-gallery-filters.ts";
 import { useSelectedInteraction } from "../hooks/use-selected-interaction.ts";
 import { landings } from "../landings.ts";
+import { landingUrl } from "../site.ts";
 import * as css from "./home-page.css.ts";
 
 interface ModalSession {
@@ -61,7 +62,7 @@ export function HomePage() {
             <m.a
               key={l.name}
               className={css.landingCard}
-              href={`http://localhost:${l.port}`}
+              href={landingUrl(l)}
               target="_blank"
               rel="noreferrer"
               initial={{ opacity: 0, y: 16 }}

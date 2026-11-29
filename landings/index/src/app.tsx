@@ -10,7 +10,11 @@ import { m, useReducedMotion } from "motion/react";
 import { Suspense, useState } from "react";
 import * as css from "./app.css.ts";
 
-const GALLERY = "http://localhost:5173";
+/** 공개 사이트에서는 빌드할 때 정한 주소, 로컬에서는 dev 서버 (.github/workflows/pages.yml) */
+const GALLERY = (import.meta.env.VITE_GALLERY_URL as string | undefined) ?? "http://localhost:5173";
+const LANDINGS = import.meta.env.VITE_LANDINGS_URL as string | undefined;
+const landing = (name: string, port: number) =>
+  LANDINGS ? `${LANDINGS.replace(/\/$/, "")}/${name}/` : `http://localhost:${port}`;
 
 const KIND_NAMES: Record<InteractionCategory, string> = {
   cursor: "Follows the cursor",
@@ -108,7 +112,7 @@ export function App() {
               <span className={css.captionTitle}>{selected.meta.title}</span>
               <span className={css.captionText}>{selected.meta.category}</span>
             </p>
-            <a className={css.open} href={`${GALLERY}/?interaction=${slug}`}>
+            <a className={css.open} href={`${GALLERY.replace(/\/$/, "")}/?interaction=${slug}`}>
               Open it in the gallery
             </a>
           </div>
@@ -183,13 +187,13 @@ export function App() {
           <a className={css.navLink} href={GALLERY}>
             Gallery
           </a>
-          <a className={css.navLink} href="http://localhost:5200">
+          <a className={css.navLink} href={landing("aurora", 5200)}>
             Aurora
           </a>
-          <a className={css.navLink} href="http://localhost:5201">
+          <a className={css.navLink} href={landing("editorial", 5201)}>
             Editorial
           </a>
-          <a className={css.navLink} href="http://localhost:5203">
+          <a className={css.navLink} href={landing("ochre", 5203)}>
             Ochre
           </a>
         </nav>

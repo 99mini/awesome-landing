@@ -7,6 +7,8 @@ React interactions built on [Motion](https://motion.dev). Each component ships i
 - Labels you can translate
 - Motion's feature bundle loads after the first paint
 
+**[Live demos](https://99mini.github.io/awesome-landing/)**: every component with adjustable props and its source. Also [Storybook](https://99mini.github.io/awesome-landing/storybook/).
+
 ## Install
 
 ```sh
