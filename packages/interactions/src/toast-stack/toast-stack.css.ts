@@ -1,4 +1,4 @@
-import { globalStyle, style } from "@vanilla-extract/css";
+import { globalStyle, keyframes, style } from "@vanilla-extract/css";
 
 /**
  * Structural styles only. Give colors, corners and shadows with toastClassName.
@@ -82,4 +82,21 @@ globalStyle(`${stacked} > ${toast}`, {
   gridArea: "1 / 1",
   alignSelf: "stretch",
   transformOrigin: "50% 100%",
+});
+
+const spin = keyframes({ to: { transform: "rotate(1turn)" } });
+
+/** Shown while a toast's status is "loading" */
+export const spinner = style({
+  flexShrink: 0,
+  width: 16,
+  height: 16,
+  borderRadius: 999,
+  border: "2px solid currentColor",
+  borderRightColor: "transparent",
+  animation: `${spin} 0.8s linear infinite`,
+  "@media": {
+    // 동작 줄이기: 돌지 않고 끊긴 원으로만
+    "(prefers-reduced-motion: reduce)": { animation: "none" },
+  },
 });

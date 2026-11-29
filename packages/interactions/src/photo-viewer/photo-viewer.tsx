@@ -1,6 +1,13 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { AnimatePresence, m, useReducedMotion, type PanInfo } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type SyntheticEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import * as css from "./photo-viewer.css.ts";
 import { closedFrame, fit, openFrame, type Frame } from "./geometry.ts";
@@ -23,6 +30,8 @@ export interface PhotoViewerLabels {
   close: string;
   previous: string;
   next: string;
+  zoomIn: string;
+  zoomOut: string;
   /** position starts at 1 */
   position: (position: number, total: number) => string;
 }
@@ -31,10 +40,21 @@ const LABELS: PhotoViewerLabels = {
   close: "Close",
   previous: "Previous photo",
   next: "Next photo",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
   position: (position, total) => `${position} of ${total}`,
 };
 
 export interface PhotoViewerProps {
+  /**
+   * The photo shown large (controlled), or null when closed. Pair it with onActiveChange to keep the open
+   * photo in the URL, or to open one from a link.
+   */
+  activeId?: string | null;
+  /** Called when the shown photo changes, with null after it closes */
+  onActiveChange?: (id: string | null) => void;
+  /** How far a double tap, the zoom button or + zooms in */
+  zoomScale?: number;
   items: readonly PhotoViewerItem[];
   /** Total count when not all items are loaded yet (defaults to items.length) */
   total?: number;
@@ -71,16 +91,38 @@ const slide = (reduce: boolean) => ({
   exit: ({ direction, span }: Slide) => ({ x: reduce ? 0 : -direction * span }),
 });
 
+interface Zoom {
+  scale: number;
+  x: number;
+  y: number;
+  /** How far it can pan each way (px) */
+  bound: { x: number; y: number };
+}
+
+const NO_ZOOM: Zoom = { scale: 1, x: 0, y: 0, bound: { x: 0, y: 0 } };
+
+/** How far a zoomed photo can move before its edge shows (px) */
+const boundsOf = (frame: HTMLElement, scale: number) => ({
+  x: ((scale - 1) * frame.offsetWidth) / 2,
+  y: ((scale - 1) * frame.offsetHeight) / 2,
+});
+
+const clamp = (value: number, bound: number) => Math.min(Math.max(value, -bound), bound);
+
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || target.closest("input, textarea, select") !== null);
 
 /**
  * A set of photos. The pressed cell grows in place, and you move between photos without closing
- * (←/→, Home/End, buttons, swiping). Closing returns to the cell of the photo shown last.
+ * (←/→, Home/End, buttons, swiping). Closing returns to the cell of the photo shown last; swiping down closes too.
+ * Double tap, the zoom button or + / - zoom in and out, and a zoomed photo pans by dragging.
  * It opens from the cell's cropped shape to the photo's own ratio (clip-path + uniform scale), so photos never stretch.
  */
 export function PhotoViewer({
+  activeId: controlledId,
+  onActiveChange,
+  zoomScale = 2.5,
   items,
   total = items.length,
   onReachEnd,
@@ -103,6 +145,11 @@ export function PhotoViewer({
   /** The cell shape to return to while closing */
   const [closing, setClosing] = useState<Frame | null>(null);
   const [move, setMove] = useState<Slide>({ direction: 1, span: 0 });
+  /** Zoom of the photo shown; resets when the photo changes */
+  const [zoom, setZoom] = useState<Zoom>(NO_ZOOM);
+  const zoomed = zoom.scale > 1;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const lastTap = useRef({ time: 0, x: 0, y: 0 });
   /** Ratios read from loaded photos */
   const [loaded, setLoaded] = useState<Record<string, number>>({});
 
@@ -154,10 +201,14 @@ export function PhotoViewer({
     setMove({ direction: 1, span: 0 });
     setOpened({ id: item.id, from: frameAtTrigger(item) });
     setActiveId(item.id);
+    setZoom(NO_ZOOM);
+    onActiveChange?.(item.id);
   }
 
   function close() {
-    if (active && !closing) setClosing(frameAtTrigger(active));
+    if (!active || closing) return;
+    setZoom(NO_ZOOM);
+    setClosing(frameAtTrigger(active));
   }
 
   function finish() {
@@ -165,6 +216,7 @@ export function PhotoViewer({
     setActiveId(null);
     setOpened(null);
     setClosing(null);
+    onActiveChange?.(null);
   }
 
   function show(next: number) {
@@ -174,6 +226,8 @@ export function PhotoViewer({
     measureAspect(item);
     setOpened(null);
     setActiveId(item.id);
+    setZoom(NO_ZOOM);
+    onActiveChange?.(item.id);
     // 보고 있는 사진의 칸이 화면 밖이면 데려온다 — 닫을 때 돌아갈 자리가 보이게
     const trigger = triggers.current.get(item.id);
     const box = trigger?.getBoundingClientRect();
@@ -182,19 +236,76 @@ export function PhotoViewer({
     }
   }
 
+  /** Zoom toward a point given relative to the frame's center (px), or out when already zoomed */
+  function toggleZoom(at = { x: 0, y: 0 }) {
+    const frame = frameRef.current;
+    if (zoomed || !frame) return setZoom(NO_ZOOM);
+    const bound = boundsOf(frame, zoomScale);
+    setZoom({
+      scale: zoomScale,
+      bound,
+      // 누른 곳이 가운데로 오게 옮기되, 사진 밖이 보이지 않게
+      x: clamp(-at.x * (zoomScale - 1), bound.x),
+      y: clamp(-at.y * (zoomScale - 1), bound.y),
+    });
+  }
+
+  // 두 번 탭(또는 더블클릭) — 브라우저의 더블탭 확대 대신 사진만 확대한다
+  function onFramePointerUp(e: ReactPointerEvent) {
+    if (dragged.current) return;
+    const now = performance.now();
+    const prev = lastTap.current;
+    lastTap.current = { time: now, x: e.clientX, y: e.clientY };
+    if (now - prev.time > 300 || Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 24) return;
+    lastTap.current.time = 0;
+    const box = e.currentTarget.getBoundingClientRect();
+    toggleZoom({
+      x: e.clientX - (box.left + box.width / 2),
+      y: e.clientY - (box.top + box.height / 2),
+    });
+  }
+
   // 리스너는 열고 닫을 때만 걸고, 최신 함수는 ref 로 읽는다
   const latest = useRef({
     close,
     show,
+    open,
     finish,
+    toggleZoom,
+    zoomed,
     onReachEnd,
     index,
     activeId,
+    items,
     last: items.length - 1,
   });
   useEffect(() => {
-    latest.current = { close, show, finish, onReachEnd, index, activeId, last: items.length - 1 };
+    latest.current = {
+      close,
+      show,
+      open,
+      finish,
+      toggleZoom,
+      zoomed,
+      onReachEnd,
+      index,
+      activeId,
+      items,
+      last: items.length - 1,
+    };
   });
+
+  // 바깥에서 정한 사진(activeId)을 따른다 — 주소에서 열거나 뒤로 가기로 닫을 때
+  useEffect(() => {
+    if (controlledId === undefined) return;
+    const now = latest.current;
+    if (controlledId === now.activeId) return;
+    if (controlledId === null) return now.close();
+    const at = now.items.findIndex((item) => item.id === controlledId);
+    if (at < 0) return;
+    if (now.activeId === null) now.open(now.items[at]!);
+    else now.show(at);
+  }, [controlledId, latest]);
 
   useEffect(() => {
     if (!shown) return;
@@ -216,6 +327,10 @@ export function PhotoViewer({
         ArrowRight: () => now.show(now.index + 1),
         Home: () => now.show(0),
         End: () => now.show(now.last),
+        "+": () => !now.zoomed && now.toggleZoom(),
+        "=": () => !now.zoomed && now.toggleZoom(),
+        "-": () => now.zoomed && now.toggleZoom(),
+        "0": () => now.zoomed && now.toggleZoom(),
       };
       const action = actions[e.key];
       if (!action) return;
@@ -256,10 +371,16 @@ export function PhotoViewer({
 
   // 밀려나가는 중인 앞 사진은 예전 props 로 남아 있다 — 지금 사진의 조작만 받는다
   function onDragEnd(id: string, info: PanInfo) {
+    const now = latest.current;
+    // 아래로 밀면 닫는다
+    const down = info.offset.y > Math.abs(info.offset.x);
+    if (down && (info.offset.y > threshold || info.velocity.y > 500) && id === now.activeId) {
+      now.close();
+    }
     const far = Math.abs(info.offset.x) > threshold;
     const fast = Math.abs(info.velocity.x) > 500 && Math.abs(info.offset.x) > 10;
-    const now = latest.current;
-    if ((far || fast) && id === now.activeId) now.show(now.index + (info.offset.x < 0 ? 1 : -1));
+    if (!down && (far || fast) && id === now.activeId)
+      now.show(now.index + (info.offset.x < 0 ? 1 : -1));
     // 끌고 놓을 때 따라오는 click 이 닫기로 읽히지 않게
     setTimeout(() => {
       dragged.current = false;
@@ -303,10 +424,17 @@ export function PhotoViewer({
           animate="center"
           exit="exit"
           transition={transition}
-          drag={items.length > 1 && !closing ? "x" : false}
-          dragConstraints={{ left: 0, right: 0 }}
+          // 옆으로 밀면 넘기고 아래로 밀면 닫는다 — 확대해 살펴보는 동안에는 쉰다
+          drag={!closing && !zoomed}
+          dragDirectionLock
+          dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
           // 더 갈 곳이 없는 쪽은 뻑뻑하게
-          dragElastic={{ left: items[index + 1] ? 0.9 : 0.12, right: index > 0 ? 0.9 : 0.12 }}
+          dragElastic={{
+            left: items[index + 1] ? 0.9 : 0.12,
+            right: index > 0 ? 0.9 : 0.12,
+            top: 0.1,
+            bottom: 0.7,
+          }}
           onDragStart={() => {
             dragged.current = true;
           }}
@@ -319,8 +447,10 @@ export function PhotoViewer({
           }}
         >
           <m.div
+            ref={frameRef}
             className={css.frame}
             style={assignInlineVars({ [css.aspectVar]: String(aspectOf(active)) })}
+            onPointerUp={onFramePointerUp}
             initial={opened?.id === active.id ? opened.from : false}
             animate={closing ?? openFrame(radius)}
             transition={transition}
@@ -329,7 +459,32 @@ export function PhotoViewer({
             }}
             onLoadCapture={(e) => readAspect(active.id, e)}
           >
-            {active.content}
+            <m.div
+              className={css.zoom}
+              data-zoomed={zoomed || undefined}
+              animate={{ scale: zoom.scale, x: zoom.x, y: zoom.y }}
+              transition={transition}
+              // 확대한 사진은 끌어서 살펴본다 (가장자리 밖은 보이지 않게)
+              drag={zoomed}
+              dragConstraints={{
+                left: -zoom.bound.x,
+                right: zoom.bound.x,
+                top: -zoom.bound.y,
+                bottom: zoom.bound.y,
+              }}
+              dragElastic={0.1}
+              // 살펴보다 사진 밖에서 손을 떼도 그 click 이 "바깥을 눌러 닫기"로 읽히지 않게
+              onDragStart={() => {
+                dragged.current = true;
+              }}
+              onDragEnd={() => {
+                setTimeout(() => {
+                  dragged.current = false;
+                });
+              }}
+            >
+              {active.content}
+            </m.div>
           </m.div>
         </m.div>
       </AnimatePresence>
@@ -357,6 +512,21 @@ export function PhotoViewer({
           onClick={close}
         >
           <Icon d="M4 4l8 8M12 4l-8 8" />
+        </button>
+        <button
+          type="button"
+          className={cx(css.control, css.zoomButton, controlClassName)}
+          aria-label={zoomed ? text.zoomOut : text.zoomIn}
+          aria-pressed={zoomed}
+          onClick={() => toggleZoom()}
+        >
+          <Icon
+            d={
+              zoomed
+                ? "M3 7h8M7 7m-5.5 0a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0M11 11l3.5 3.5"
+                : "M3 7h8M7 3v8M7 7m-5.5 0a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0M11 11l3.5 3.5"
+            }
+          />
         </button>
         {count > 1 && (
           <>

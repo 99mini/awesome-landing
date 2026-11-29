@@ -72,7 +72,8 @@ export const slide = style({
   display: "grid",
   placeItems: "center",
   // Motion 이 드래그 축만 남기는 touch-action 을 인라인으로 준다 — 사진은 두 손가락 확대도 되게
-  touchAction: "pan-y pinch-zoom !important",
+  // 세로로 밀어 닫으므로 브라우저 스크롤은 넘기지 않는다 (두 손가락 확대만)
+  touchAction: "pinch-zoom !important",
 });
 
 export const frame = style({
@@ -123,6 +124,24 @@ globalStyle(`:where(${control})`, {
 });
 
 export const close = style({ top: 12, right: 12 });
+export const zoomButton = style({ top: 12, right: 64 });
+
+/** Wraps the content so it can zoom and pan inside the clipped frame */
+export const zoom = style({
+  width: "100%",
+  height: "100%",
+  selectors: {
+    "&[data-zoomed]": { cursor: "grab" },
+    "&[data-zoomed]:active": { cursor: "grabbing" },
+  },
+});
+
+globalStyle(`:where(${zoom} > *)`, {
+  display: "block",
+  width: "100%",
+  height: "100%",
+  objectFit: "contain",
+});
 export const previous = style({ top: "calc(50% - 22px)", left: 12 });
 export const next = style({ top: "calc(50% - 22px)", right: 12 });
 
