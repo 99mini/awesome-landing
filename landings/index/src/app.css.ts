@@ -92,7 +92,8 @@ export const entry = style({
   justifyContent: "space-between",
   gap: 12,
   width: "100%",
-  padding: "8px 12px",
+  // 이름만 들어 있으므로 위아래도 넉넉히 (글자가 테두리에 붙지 않게)
+  padding: "12px 12px",
   border: 0,
   borderBottom: rule,
   background: "transparent",
@@ -110,9 +111,9 @@ export const entry = style({
 
 export const entryName = style({
   fontFamily: ix.font.display,
-  fontSize: "clamp(1.25rem, 1.8vw, 1.65rem)",
+  fontSize: "clamp(1.2rem, 1.6vw, 1.45rem)",
   fontWeight: 600,
-  lineHeight: 1.1,
+  lineHeight: 1,
   textTransform: "uppercase",
 });
 
