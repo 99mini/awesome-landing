@@ -1,5 +1,8 @@
 # awesome-landing
 
+**데모:** [갤러리](https://99mini.github.io/awesome-landing/) · [Storybook](https://99mini.github.io/awesome-landing/storybook/) · 랜딩 [Aurora](https://99mini.github.io/awesome-landing/landings/aurora/), [Editorial](https://99mini.github.io/awesome-landing/landings/editorial/), [Index](https://99mini.github.io/awesome-landing/landings/index/), [Ochre](https://99mini.github.io/awesome-landing/landings/ochre/)  
+**npm:** [`@99mini/interactions`](https://www.npmjs.com/package/@99mini/interactions)
+
 멋진 랜딩 페이지 예제와 재사용 가능한 UX 인터랙션 모음.
 
 **Stack** — React 19 · TypeScript 7 · Vite 8 (Rolldown/Oxc) · Motion (Framer Motion) · vanilla-extract · oxlint · oxfmt · pnpm workspace · mise
@@ -88,6 +91,12 @@ Actions → **Release** → Run workflow (기본은 dry-run).
 - 등록하고 2일 안에 배포에 성공해야 한다(아니면 만료) — 배포 직전에 등록한다.
 - `package.json` 의 `repository.url` 이 이 저장소와 정확히 같아야 한다 (`check:package` 가 확인).
 - 배포에 성공하면 Settings → Publishing access 에서 2FA 를 요구하고 토큰을 막는다.
+
+## 데모 사이트 (GitHub Pages)
+
+main 에 병합되면 `.github/workflows/pages.yml` 이 갤러리 · 랜딩 · Storybook 을 한 사이트로 묶어 올린다 (`pnpm build:site`).
+갤러리는 `/`, 랜딩은 `/landings/<name>/`, Storybook 은 `/storybook/`. 링크 주소는 빌드할 때 `VITE_GALLERY_URL` · `VITE_LANDINGS_URL` 로 정하고,
+값이 없으면(로컬) 각 dev 서버 주소를 쓴다.
 
 ## 스크립트
 
