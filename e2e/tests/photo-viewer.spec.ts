@@ -119,25 +119,26 @@ test.describe("photo viewer", () => {
         return still;
       })
       .toBe(true);
-    const box = (await frame.boundingBox())!;
-    const x = box.x + box.width * 0.3;
-    const y = box.y + box.height * 0.3;
 
     // 두 번 탭 → 확대 버튼이 "축소"로. 두 탭 사이가 300ms 안이어야 한다 — 러너가 바빠 늦으면 다시 친다
     // (한 번 탭은 아무 일도 하지 않으므로 다시 쳐도 상태가 꼬이지 않는다)
     await expect(async () => {
-      await page.mouse.click(x, y);
-      await page.mouse.click(x, y);
+      // 좌표가 아니라 사진 틀을 누른다 — Playwright 가 그 요소가 실제로 포인터를 받을 때까지 기다린다
+      const now = (await frame.boundingBox())!;
+      await frame.dblclick({ position: { x: now.width * 0.4, y: now.height * 0.4 } });
       await expect(viewer.getByRole("button", { name: "Zoom out" })).toHaveAttribute(
         "aria-pressed",
         "true",
         { timeout: 1000 },
       );
     }).toPass({ timeout: 10_000 });
-    // 확대 중에는 끌어도 넘어가지 않는다
-    await page.mouse.move(x, y);
+    // 확대 중에는 끌어도 넘어가지 않는다 (확대한 사진 위에서 — 위치는 지금 다시 잰다)
+    const zoomedBox = (await frame.boundingBox())!;
+    const px = zoomedBox.x + zoomedBox.width / 2;
+    const py = zoomedBox.y + zoomedBox.height / 2;
+    await page.mouse.move(px, py);
     await page.mouse.down();
-    for (let i = 1; i <= 6; i++) await page.mouse.move(x - i * 30, y);
+    for (let i = 1; i <= 4; i++) await page.mouse.move(px - i * 20, py);
     await page.mouse.up();
     await expect(page.getByRole("dialog", { name: "Field", exact: true })).toBeVisible();
     await page.keyboard.press("0");
@@ -145,8 +146,9 @@ test.describe("photo viewer", () => {
 
     // 아래로 밀면 닫힌다
     await page.waitForTimeout(500);
-    const cx = box.x + box.width / 2;
-    const cy = box.y + box.height / 2;
+    const rest = (await frame.boundingBox())!;
+    const cx = rest.x + rest.width / 2;
+    const cy = rest.y + rest.height / 2;
     await page.mouse.move(cx, cy);
     await page.mouse.down();
     for (let i = 1; i <= 8; i++) {
