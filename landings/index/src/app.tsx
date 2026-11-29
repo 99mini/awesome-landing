@@ -65,7 +65,7 @@ export function App() {
               Every name here runs.
             </h1>
             <p className={css.sentence}>
-              Point at any of the {interactions.length} names to see it work.
+              Point at any of the {interactions.length} names to run it.
             </p>
             <ul className={css.index} aria-label="Interactions">
               {interactions.map(({ meta }) => (
@@ -80,7 +80,6 @@ export function App() {
                     onClick={() => setSlug(meta.slug)}
                   >
                     <span className={css.entryName}>{meta.title}</span>
-                    <span className={css.entryKind}>{meta.category}</span>
                   </button>
                 </li>
               ))}
@@ -104,12 +103,10 @@ export function App() {
                 <Demo mod={selected} />
               </m.div>
             </div>
+            {/* 설명은 갤러리에 — 이름이 늘어도 첫 화면의 글이 넘치지 않게 분류만 붙인다 */}
             <p className={css.caption}>
               <span className={css.captionTitle}>{selected.meta.title}</span>
-              {/* 레지스트리의 설명은 한국어 */}
-              <span className={css.captionText} lang="ko">
-                {selected.meta.description}
-              </span>
+              <span className={css.captionText}>{selected.meta.category}</span>
             </p>
             <a className={css.open} href={`${GALLERY}/?interaction=${slug}`}>
               Open it in the gallery

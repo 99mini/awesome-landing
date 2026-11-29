@@ -29,6 +29,12 @@ export const tab = style({
   selectors: {
     '&[aria-selected="true"]': { color: vars.color.signalInk },
     "&:hover:not(:disabled)": { color: vars.color.text },
+    // 꺼진 탭: 글자색·취소선·커서 세 가지로
+    "&:disabled": {
+      color: vars.color.muted,
+      textDecoration: "line-through",
+      cursor: "not-allowed",
+    },
     '&[aria-selected="true"]:hover': { color: vars.color.signalInk },
   },
 });

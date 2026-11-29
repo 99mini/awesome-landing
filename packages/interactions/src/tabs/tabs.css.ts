@@ -19,7 +19,7 @@ export const tab = style({
   position: "relative",
   cursor: "pointer",
   selectors: {
-    "&:disabled": { cursor: "default", opacity: 0.5 },
+    "&:disabled": { cursor: "not-allowed" },
     "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: -2 },
   },
 });
@@ -30,6 +30,12 @@ globalStyle(`:where(${tab})`, {
   background: "transparent",
   color: "inherit",
   font: "inherit",
+});
+
+// 꺼진 탭은 글자색과 커서로 (투명도만으로는 구분이 약하다)
+globalStyle(`:where(${tab}:disabled)`, {
+  color: "GrayText",
+  textDecoration: "line-through",
 });
 
 // 표시줄 위에 글자가 오도록
