@@ -7,24 +7,24 @@ import { cx } from "../lib/cx.ts";
 // m.svg 는 <svg> 다 — 차트 그림에 role="img" + aria-label 이 맞는 표기인데, 린트는 m.svg 를 svg 로 알아보지 못한다
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 
-interface LineDrawProps {
-  /** 시리즈별 y 값 배열 (x 는 균등 간격) */
+export interface LineDrawProps {
+  /** y values per series (x is evenly spaced) */
   series: readonly (readonly number[])[];
-  /** 한 줄을 그리는 시간(s) */
+  /** Time to draw one line (s) */
   duration?: number;
   thickness?: number;
   width?: number;
   height?: number;
   className?: string;
-  /** 시리즈 i 의 선 클래스 (색 지정) */
+  /** Class for the line of series i (sets its color) */
   lineClassName?: (index: number) => string | undefined;
-  /** 스크린 리더가 읽을 이름 */
+  /** Name read by screen readers */
   label?: string;
 }
 
 const PAD = 8;
 
-/** 화면에 들어오면 선이 왼쪽부터 그려지는 차트 (Motion pathLength) */
+/** A chart whose lines draw from the left when it scrolls into view (Motion pathLength) */
 export function LineDraw({
   series,
   duration = 2,

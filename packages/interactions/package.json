@@ -1,6 +1,6 @@
 {
   "name": "@99mini/interactions",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Accessible React interactions: photo viewer, command palette, morphing modal, toasts, tickers and more. Unstyled, works with Tailwind v4 or plain CSS.",
   "keywords": [
     "animation",

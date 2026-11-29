@@ -4,18 +4,18 @@ import { useState, type PointerEvent, type ReactNode } from "react";
 import * as css from "./cursor-follower.css.ts";
 import { cx } from "../lib/cx.ts";
 
-interface CursorFollowerProps {
+export interface CursorFollowerProps {
   children?: ReactNode;
-  /** 따라다니는 원의 지름(px) */
+  /** Diameter of the following dot (px) */
   size?: number;
-  /** 스프링 강도 — 클수록 커서에 빨리 붙는다 */
+  /** Spring stiffness; higher sticks to the cursor faster */
   stiffness?: number;
   className?: string;
-  /** 원 스타일 (색, blend mode 등) */
+  /** Style of the dot (color, blend mode…) */
   dotClassName?: string;
 }
 
-/** 영역 안에서 스프링으로 커서를 따라오는 원 */
+/** A dot that follows the cursor with a spring inside its area */
 export function CursorFollower({
   children,
   size = 32,

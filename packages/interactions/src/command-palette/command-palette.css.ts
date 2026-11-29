@@ -1,8 +1,8 @@
 import { globalStyle, style } from "@vanilla-extract/css";
 
 /**
- * 구조 스타일만. 패널의 색·모서리는 panelClassName 으로, 고른 줄의 배경은 --palette-highlight 로.
- * 기본 초기화는 :where() 로 감싸 넘겨받은 클래스가 항상 이긴다.
+ * Structural styles only. Give the panel its color and corners with panelClassName, and the active row its background with --palette-highlight.
+ * Resets are wrapped in :where() so classes you pass always win.
  */
 export const root = style({
   display: "contents",
@@ -20,7 +20,7 @@ globalStyle(`:where(${trigger})`, {
   color: "inherit",
 });
 
-/** 가장 가까운 position 이 있는 조상을 덮는다 */
+/** Covers the nearest positioned ancestor */
 export const layer = style({
   position: "absolute",
   inset: 0,
@@ -31,7 +31,7 @@ export const layer = style({
   padding: 12,
 });
 
-/** 화면 전체 위 — 위쪽에 뜬다 */
+/** Above the whole page, near the top */
 export const layerFixed = style([
   layer,
   // 사이트 헤더·사이드바(보통 z-40~50)보다 위에 — 바꾸려면 :root 에 --palette-layer-z
@@ -126,7 +126,7 @@ export const empty = style({
   opacity: 0.75,
 });
 
-/** 검색어가 맞은 부분 — 기본은 굵게만 (색은 markClassName 이나 --palette-mark 로, 우선순위 0) */
+/** The part of a label that matched the query. Bold by default (color via markClassName or --palette-mark, zero specificity) */
 export const mark = style({});
 
 globalStyle(`:where(${mark})`, {

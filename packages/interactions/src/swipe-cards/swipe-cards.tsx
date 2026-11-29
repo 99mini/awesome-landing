@@ -12,29 +12,29 @@ import * as css from "./swipe-cards.css.ts";
 
 export type SwipeDirection = "left" | "right";
 
-interface SwipeCardsProps<T> {
-  /** 위에서부터의 카드 — 첫 항목이 맨 위 */
+export interface SwipeCardsProps<T> {
+  /** Cards from the top; the first item is on top */
   cards: readonly T[];
   getKey: (card: T) => string;
   renderCard: (card: T) => ReactNode;
-  /** 맨 위 카드를 던졌을 때 */
+  /** Called when the top card is thrown */
   onSwipe: (card: T, direction: SwipeDirection) => void;
   /**
-   * 카드가 날아갈 방향. 드래그로 던지면 스스로 알지만, 버튼처럼 바깥에서 카드를 뺄 때는
-   * 그 방향을 여기로 알려준다.
+   * Direction the card flies off. Dragging knows it already; when removing a card from outside
+   * (e.g. with a button), pass the direction here.
    */
   direction?: SwipeDirection;
-  /** 이 거리(px)를 넘기거나 빠르게 던지면 날아간다 */
+  /** Dragging farther than this (px), or flicking, throws the card */
   threshold?: number;
-  /** 끌 때 기울어지는 최대 각도(deg) */
+  /** Largest tilt while dragging (deg) */
   tilt?: number;
   className?: string;
   cardClassName?: string;
 }
 
 /**
- * 좌우로 던지는 카드 스택. 기준을 넘지 않으면 제자리로 돌아온다.
- * 드래그를 못 쓰는 사용자를 위해 같은 동작을 버튼으로도 제공해야 한다 (데모 참고).
+ * A stack of cards thrown left or right; short drags snap back.
+ * Offer the same action with buttons for people who can't drag (see the demo).
  */
 export function SwipeCards<T>({
   cards,

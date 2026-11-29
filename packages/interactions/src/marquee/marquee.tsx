@@ -3,18 +3,18 @@ import type { ReactNode } from "react";
 import * as css from "./marquee.css.ts";
 import { cx } from "../lib/cx.ts";
 
-interface MarqueeProps {
+export interface MarqueeProps {
   children: ReactNode;
-  /** 한 바퀴 도는 시간(s) — 작을수록 빠르다 */
+  /** Time for one full loop (s); smaller is faster */
   duration?: number;
-  /** 항목 간격 (CSS 길이) */
+  /** Gap between items (CSS length) */
   gap?: string;
   direction?: "left" | "right";
   pauseOnHover?: boolean;
   className?: string;
 }
 
-/** 내용을 두 번 이어 붙여 끊김 없이 흐르는 띠 */
+/** A band that repeats its content twice to scroll without a seam */
 export function Marquee({
   children,
   duration = 20,

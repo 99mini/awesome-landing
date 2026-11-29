@@ -1,14 +1,14 @@
 import { createVar, globalStyle, style } from "@vanilla-extract/css";
 import { PADDING } from "./geometry.ts";
 
-/** 사진의 가로 ÷ 세로 */
+/** Photo width ÷ height */
 export const aspectVar = createVar();
 const padX = createVar();
 const padY = createVar();
 
 /**
- * 구조 스타일만. 칸·버튼·막의 모양은 className 들로 준다.
- * 모양의 기본값은 :where() 로 감싸 우선순위 0 — 넘겨받은 클래스가 항상 이긴다.
+ * Structural styles only. Shape the cells, buttons and backdrop with the className props.
+ * Defaults are wrapped in :where() for zero specificity, so classes you pass always win.
  */
 export const list = style({
   margin: 0,
@@ -93,7 +93,7 @@ globalStyle(`:where(${frame} > *)`, {
   objectFit: "contain",
 });
 
-/** 빈 곳은 아래(사진)로 통과시키고 버튼만 누를 수 있게 */
+/** Lets empty space pass clicks through to the photo; only the buttons take them */
 export const controls = style({
   position: "absolute",
   inset: 0,

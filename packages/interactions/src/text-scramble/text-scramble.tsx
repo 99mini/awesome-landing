@@ -6,14 +6,14 @@ import { cx } from "../lib/cx.ts";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?<>/[]{}";
 
-interface TextScrambleProps {
+export interface TextScrambleProps {
   text: string;
-  /** 전체 글자가 풀리는 데 걸리는 시간(s) */
+  /** Time for the whole text to resolve (s) */
   duration?: number;
   className?: string;
 }
 
-/** 무작위 글리프가 왼쪽부터 원래 글자로 풀려나가는 텍스트 */
+/** Text where random glyphs resolve into the real characters from left to right */
 export function TextScramble({ text, duration = 1.2, className }: TextScrambleProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });

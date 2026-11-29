@@ -3,9 +3,9 @@ import type { PointerEvent, ReactNode } from "react";
 import * as css from "./tilt-card.css.ts";
 import { cx } from "../lib/cx.ts";
 
-interface TiltCardProps {
+export interface TiltCardProps {
   children: ReactNode;
-  /** 최대 회전 각도(deg) */
+  /** Largest rotation (deg) */
   maxTilt?: number;
   className?: string;
 }

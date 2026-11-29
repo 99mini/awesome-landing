@@ -9,13 +9,13 @@ import { trapTab } from "../lib/focus-trap.ts";
 
 export interface PhotoViewerItem {
   id: string;
-  /** 스크린 리더가 읽는 사진 이름 */
+  /** Name of the photo read by screen readers */
   label: string;
-  /** 목록에 보이는 칸 */
+  /** The cell shown in the list */
   thumbnail: ReactNode;
-  /** 크게 볼 때의 내용 — 틀을 꽉 채운다 */
+  /** Content when shown large; fills the frame */
   content: ReactNode;
-  /** 가로 ÷ 세로. 없으면 칸 안의 <img> 나 불러온 사진에서 읽는다 */
+  /** Width ÷ height. Read from the <img> in the cell or the loaded photo when missing */
   aspect?: number;
 }
 
@@ -23,7 +23,7 @@ export interface PhotoViewerLabels {
   close: string;
   previous: string;
   next: string;
-  /** position 은 1부터 */
+  /** position starts at 1 */
   position: (position: number, total: number) => string;
 }
 
@@ -34,37 +34,37 @@ const LABELS: PhotoViewerLabels = {
   position: (position, total) => `${position} of ${total}`,
 };
 
-interface PhotoViewerProps {
+export interface PhotoViewerProps {
   items: readonly PhotoViewerItem[];
-  /** 아직 다 받지 않았을 때의 전체 장수 (기본은 items 의 길이) */
+  /** Total count when not all items are loaded yet (defaults to items.length) */
   total?: number;
-  /** 마지막 사진에 닿았는데 total 이 더 많을 때 — 나머지를 받아 items 를 늘린다 */
+  /** Called on the last photo while total is larger; load the rest and extend items */
   onReachEnd?: () => void;
-  /** 커지고 넘어가는 시간(s) */
+  /** Time to grow and to slide (s) */
   duration?: number;
-  /** 이 거리(px)를 넘게 밀거나 빠르게 밀면 넘어간다 */
+  /** Dragging farther than this (px), or flicking, moves to the next photo */
   threshold?: number;
-  /** 크게 볼 때의 모서리(px) */
+  /** Corner radius when shown large (px) */
   radius?: number;
-  /** true: 가장 가까운 position 이 있는 조상 안에서 / false: 화면 전체 */
+  /** true: inside the nearest positioned ancestor / false: the whole screen */
   contained?: boolean;
   labels?: Partial<PhotoViewerLabels>;
-  /** 목록(<ul>) */
+  /** The list (<ul>) */
   className?: string;
   triggerClassName?: string;
   backdropClassName?: string;
-  /** 닫기 · 이전 · 다음 버튼 */
+  /** Close, previous and next buttons */
   controlClassName?: string;
   counterClassName?: string;
 }
 
 interface Slide {
   direction: number;
-  /** 한 장이 지나가는 거리(px) */
+  /** Distance one photo travels (px) */
   span: number;
 }
 
-/** 넘길 때 — 동작 줄이기에서는 움직이지 않고 바로 바뀐다 */
+/** Sliding between photos; with reduced motion it switches without moving */
 const slide = (reduce: boolean) => ({
   enter: ({ direction, span }: Slide) => ({ x: reduce ? 0 : direction * span }),
   center: { x: 0 },
@@ -76,9 +76,9 @@ const isEditable = (target: EventTarget | null) =>
   (target.isContentEditable || target.closest("input, textarea, select") !== null);
 
 /**
- * 사진 묶음. 누른 칸이 그 자리에서 커지고, 닫지 않고 앞뒤 사진으로 넘긴다
- * (←/→ · Home/End · 버튼 · 좌우로 밀기). 닫으면 지금 보고 있는 사진의 칸으로 돌아간다.
- * 칸의 잘린 모양에서 시작해 원본 비율로 펼치므로(clip-path + 균일한 scale) 사진이 찌그러지지 않는다.
+ * A set of photos. The pressed cell grows in place, and you move between photos without closing
+ * (←/→, Home/End, buttons, swiping). Closing returns to the cell of the photo shown last.
+ * It opens from the cell's cropped shape to the photo's own ratio (clip-path + uniform scale), so photos never stretch.
  */
 export function PhotoViewer({
   items,
@@ -98,12 +98,12 @@ export function PhotoViewer({
   const text = { ...LABELS, ...labels };
   const reduce = useReducedMotion() ?? false;
   const [activeId, setActiveId] = useState<string | null>(null);
-  /** 열 때 누른 사진과 그 칸의 모양 — 이 사진만 칸에서 커지며 나타난다 */
+  /** The photo opened and its cell's shape; only this photo grows out of its cell */
   const [opened, setOpened] = useState<{ id: string; from: Frame } | null>(null);
-  /** 닫는 중이면 돌아갈 칸의 모양 */
+  /** The cell shape to return to while closing */
   const [closing, setClosing] = useState<Frame | null>(null);
   const [move, setMove] = useState<Slide>({ direction: 1, span: 0 });
-  /** 불러온 사진에서 읽은 비율 */
+  /** Ratios read from loaded photos */
   const [loaded, setLoaded] = useState<Record<string, number>>({});
 
   const listRef = useRef<HTMLUListElement>(null);
@@ -125,7 +125,7 @@ export function PhotoViewer({
     setLoaded((prev) => (prev[id] === aspect ? prev : { ...prev, [id]: aspect }));
   }
 
-  /** 보여 주기 직전의 비율 — 아직 모르면 이미 불러온 칸의 사진에서 읽는다 */
+  /** The ratio right before showing; reads it from the photo already loaded in the cell when unknown */
   function measureAspect(item: PhotoViewerItem) {
     const img = triggers.current.get(item.id)?.querySelector("img");
     if (item.aspect || loaded[item.id] || !img?.naturalWidth) return aspectOf(item);
@@ -133,13 +133,13 @@ export function PhotoViewer({
     return img.naturalWidth / img.naturalHeight;
   }
 
-  /** 패널이 놓일 자리 — 화면 전체이거나, 목록의 position 조상 */
+  /** Where the panel sits: the whole screen or the list's positioned ancestor */
   function area() {
     const parent = contained ? listRef.current?.offsetParent : null;
     return parent?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
   }
 
-  /** 그 사진의 칸에 꼭 맞게 잘린 모양 */
+  /** Shape cropped to fit that photo's cell */
   function frameAtTrigger(item: PhotoViewerItem) {
     const trigger = triggers.current.get(item.id);
     const frame = fit(area(), measureAspect(item));

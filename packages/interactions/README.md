@@ -71,7 +71,7 @@ import { PhotoViewer } from "@99mini/interactions";
 | Layout  | `Accordion`, `AnalogClock`, `LineDraw`, `Marquee`, `SevenSegment` |
 | Hooks   | `useViewTransition`, `useTransitionName`                          |
 
-Props are documented in the type declarations (the comments are in Korean).
+Props are documented in the type declarations. Each component exports its props type (`PhotoViewerProps`…), and components that write their own text take a `labels` prop to translate it.
 
 ## License
 

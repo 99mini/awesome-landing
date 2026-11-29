@@ -1,7 +1,7 @@
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** 지금 Tab 으로 갈 수 있는 요소들 (보이지 않거나 inert 인 것은 뺀다) */
+/** Elements reachable with Tab right now (hidden or inert ones excluded) */
 export function tabbables(root: HTMLElement) {
   return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
     (el) =>
@@ -12,8 +12,8 @@ export function tabbables(root: HTMLElement) {
 }
 
 /**
- * Tab 이 root 의 끝에 닿으면 반대쪽 끝으로 — 모달 밖으로 빠져나가지 않게.
- * keydown(Tab) 에서 부른다.
+ * Wraps Tab around at the ends of root so focus cannot leave a modal.
+ * Call it from keydown (Tab).
  */
 export function trapTab(event: KeyboardEvent, root: HTMLElement) {
   const list = tabbables(root);

@@ -1,6 +1,6 @@
 /**
- * 점들을 지나는 부드러운 곡선 (Catmull-Rom → 3차 베지어).
- * d3 없이 path 문자열만 만든다.
+ * Smooth curve through the points (Catmull-Rom to cubic Bézier).
+ * Builds the path string without d3.
  */
 export function smoothPath(points: readonly (readonly [number, number])[], tension = 0.5) {
   if (points.length < 2) return "";

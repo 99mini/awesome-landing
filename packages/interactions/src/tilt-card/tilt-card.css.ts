@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
-/** 원근 거리는 `--tilt-perspective` 로 덮어쓸 수 있다 */
+/** Override the perspective distance with `--tilt-perspective` */
 export const viewport = style({
   perspective: "var(--tilt-perspective, 800px)",
 });

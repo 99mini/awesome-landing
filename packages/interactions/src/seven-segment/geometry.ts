@@ -1,6 +1,6 @@
 /**
- * 7세그먼트 좌표 (digit 셀 W×H 기준).
- * 세그먼트 순서: a(상) b(우상) c(우하) d(하) e(좌하) f(좌상) g(중)
+ * Seven-segment coordinates (per digit cell W×H).
+ * Segment order: a (top) b (top right) c (bottom right) d (bottom) e (bottom left) f (top left) g (middle)
  */
 export const DIGIT_W = 56;
 export const DIGIT_H = 100;
@@ -8,7 +8,7 @@ export const COLON_W = 18;
 const T = 10; // 세그먼트 두께
 const GAP = 2; // 세그먼트 사이 틈
 
-/** 양 끝이 뾰족한 육각형 세그먼트 */
+/** A hexagonal segment with pointed ends */
 function horizontal(cy: number, x0: number, x1: number) {
   const h = T / 2;
   return `${x0},${cy} ${x0 + h},${cy - h} ${x1 - h},${cy - h} ${x1},${cy} ${x1 - h},${cy + h} ${x0 + h},${cy + h}`;
@@ -35,7 +35,7 @@ export const SEGMENTS = [
   horizontal(MID, L + GAP, R - GAP), // g
 ];
 
-/** 글자별 켜지는 세그먼트 (a~g) */
+/** Segments lit per character (a–g) */
 export const GLYPHS: Record<string, readonly number[]> = {
   "0": [1, 1, 1, 1, 1, 1, 0],
   "1": [0, 1, 1, 0, 0, 0, 0],

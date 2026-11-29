@@ -8,18 +8,18 @@ import {
 } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
 
-interface CountUpProps {
+export interface CountUpProps {
   to: number;
   from?: number;
-  /** 애니메이션 시간(s) */
+  /** Animation duration (s) */
   duration?: number;
-  /** Intl.NumberFormat 옵션 (소수점, 통화 등) */
+  /** Intl.NumberFormat options (decimals, currency…) */
   format?: Intl.NumberFormatOptions;
   locale?: string;
   className?: string;
 }
 
-/** 화면에 들어오면 숫자가 목표값까지 올라간다 */
+/** Counts up to the target when it scrolls into view */
 export function CountUp({ to, from = 0, duration = 1.6, format, locale, className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });

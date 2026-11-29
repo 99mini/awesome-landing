@@ -3,9 +3,9 @@ import { visuallyHidden } from "../lib/visually-hidden.css.ts";
 import * as css from "./split-text.css.ts";
 import { cx } from "../lib/cx.ts";
 
-interface SplitTextProps {
+export interface SplitTextProps {
   text: string;
-  /** 글자 간 지연(s) */
+  /** Delay between characters (s) */
   stagger?: number;
   className?: string;
 }

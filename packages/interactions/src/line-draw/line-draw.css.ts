@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
-/** 선 색은 currentColor — 시리즈마다 lineClassName 으로 color 를 준다 */
+/** Lines use currentColor; give each series its color with lineClassName */
 export const root = style({
   display: "block",
   width: "100%",

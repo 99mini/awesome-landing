@@ -4,19 +4,19 @@ import { cx } from "../lib/cx.ts";
 import { visuallyHidden } from "../lib/visually-hidden.css.ts";
 import * as css from "./scroll-highlight.css.ts";
 
-interface ScrollHighlightProps {
+export interface ScrollHighlightProps {
   text: string;
   /**
-   * 아직 지나가지 않은 단어의 불투명도. 흐린 단어도 읽혀야 하므로 0.5 이상을 권한다
-   * (어두운 바탕의 큰 글자에서 WCAG 3:1 을 넘는다).
+   * Opacity of words not yet reached. Dim words still need to be readable, so 0.5 or more is recommended
+   * (that passes WCAG 3:1 for large text on a dark background).
    */
   dim?: number;
-  /** 페이지가 아닌 상자 안에서 스크롤할 때 그 상자 (position 이 static 이 아니어야 한다) */
+  /** The scrolling box, when it scrolls inside a box rather than the page (must not be position: static) */
   container?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
-/** 문단이 화면을 지나가는 동안 단어가 하나씩 밝아진다 */
+/** Words light up one by one while the paragraph scrolls past */
 export function ScrollHighlight({ text, dim = 0.5, container, className }: ScrollHighlightProps) {
   const ref = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();

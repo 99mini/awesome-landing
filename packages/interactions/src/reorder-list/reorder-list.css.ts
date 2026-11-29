@@ -15,7 +15,7 @@ export const item = style({
   position: "relative",
 });
 
-/** 손잡이 — 터치에서 스크롤 대신 드래그가 되도록 touch-action 을 끈다 */
+/** The handle turns off touch-action so touch drags instead of scrolling */
 export const handle = style({
   display: "grid",
   placeItems: "center",

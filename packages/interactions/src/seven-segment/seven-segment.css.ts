@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
-/** 세그먼트 색은 currentColor — 부모 color 로 바꾼다 */
+/** Segments use currentColor; change the parent's color */
 export const root = style({
   display: "block",
   maxWidth: "100%",

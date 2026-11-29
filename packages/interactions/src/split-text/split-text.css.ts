@@ -4,7 +4,7 @@ export const root = style({
   display: "inline",
 });
 
-/** 단어는 쪼개지지 않는 한 덩어리 */
+/** A word stays one unbreakable piece */
 export const word = style({
   display: "inline-block",
   whiteSpace: "nowrap",
