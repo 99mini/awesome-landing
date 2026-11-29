@@ -120,6 +120,36 @@ export const hint = style({
   opacity: 0.75,
 });
 
+export const chevron = style({ position: "relative", flexShrink: 0, opacity: 0.75 });
+
+/** The submenu you are in, with a button back */
+export const crumbs = style({
+  display: "flex",
+  alignItems: "center",
+  gap: 8,
+  padding: "8px 12px 0",
+  fontSize: "0.85em",
+});
+
+export const back = style({
+  display: "grid",
+  placeItems: "center",
+  width: 28,
+  height: 28,
+  cursor: "pointer",
+  selectors: { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 } },
+});
+
+globalStyle(`:where(${back})`, {
+  padding: 0,
+  border: "1px solid currentColor",
+  borderRadius: 999,
+  background: "transparent",
+  color: "inherit",
+});
+
+export const crumbLabel = style({ opacity: 0.8, fontWeight: 600 });
+
 export const empty = style({
   margin: 0,
   padding: 16,

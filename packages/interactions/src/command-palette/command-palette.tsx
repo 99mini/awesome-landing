@@ -27,6 +27,8 @@ export interface Command {
   keywords?: string[];
   /** Commands with the same group are listed under one heading (in order of first appearance) */
   group?: string;
+  /** Running it opens these instead (a submenu). Backspace on an empty query goes back */
+  children?: readonly Command[];
 }
 
 export interface CommandPaletteLabels {
@@ -34,15 +36,26 @@ export interface CommandPaletteLabels {
   placeholder: string;
   /** Shown when nothing matches */
   empty: string;
+  /** Heading of the recent commands */
+  recent: string;
+  /** Accessible name of the button that leaves a submenu */
+  back: string;
 }
 
 const LABELS: CommandPaletteLabels = {
   placeholder: "Type a command",
   empty: "No matching commands",
+  recent: "Recent",
+  back: "Back",
 };
 
 export interface CommandPaletteProps {
-  commands: Command[];
+  commands: readonly Command[];
+  /**
+   * Ids of top-level commands to list first under a "Recent" heading while the query is empty.
+   * Keep it yourself (e.g. the last few ids passed to onRun, saved in localStorage)
+   */
+  recent?: readonly string[];
   onRun: (command: Command) => void;
   /** Content of the button that opens the palette */
   trigger: ReactNode;
@@ -143,6 +156,9 @@ function highlight(label: string, ranges: CommandMatch["ranges"], markClassName?
   return parts;
 }
 
+/** Key of the recent section inside the grouping map */
+const RECENT = Symbol("recent");
+
 const isHotkey = (e: KeyboardEvent | ReactKeyboardEvent) =>
   e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.altKey;
 
@@ -152,6 +168,7 @@ const isHotkey = (e: KeyboardEvent | ReactKeyboardEvent) =>
  */
 export function CommandPalette({
   commands,
+  recent,
   onRun,
   trigger,
   label = "Command palette",
@@ -169,25 +186,42 @@ export function CommandPalette({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  /** Submenus entered, outermost first */
+  const [path, setPath] = useState<readonly Command[]>([]);
+  const parent = path.at(-1);
+  const list = parent?.children ?? commands;
+  const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   // 걸러진 명령을 group 별로 묶는다 — ↑/↓ 순서도 화면에 보이는 순서(묶음 순서)를 따른다
   // 묶음 순서는 명령 순서 그대로, 묶음 안에서는 점수가 높은 것부터 (같으면 원래 순서)
   const { sections, hits } = useMemo(() => {
     const found = new Map<Command, CommandMatch>();
-    const groups = new Map<string | undefined, Command[]>();
-    for (const c of commands) {
+    const groups = new Map<string | symbol | undefined, Command[]>();
+    // 검색어가 없을 때 맨 위 단계에서는 최근 실행한 명령을 먼저
+    const recentIds = !parent && query === "" ? (recent ?? []) : [];
+    const isRecent = (c: Command) => recentIds.includes(c.id);
+    for (const c of recentIds.map((rid) => list.find((x) => x.id === rid))) {
+      if (!c) continue;
+      found.set(c, { ranges: [], score: 0 });
+      groups.set(RECENT, [...(groups.get(RECENT) ?? []), c]);
+    }
+    for (const c of list) {
+      if (isRecent(c)) continue;
       const hit = match(c, query);
       if (!hit) continue;
       found.set(c, hit);
       groups.set(c.group, [...(groups.get(c.group) ?? []), c]);
     }
     const ordered = [...groups].map(([group, items]) => ({
-      group,
-      items: items.toSorted((a, b) => (found.get(b)?.score ?? 0) - (found.get(a)?.score ?? 0)),
+      group: group === RECENT ? text.recent : (group as string | undefined),
+      items:
+        group === RECENT
+          ? items
+          : items.toSorted((a, b) => (found.get(b)?.score ?? 0) - (found.get(a)?.score ?? 0)),
     }));
     return { sections: ordered, hits: found };
-  }, [commands, query, match]);
+  }, [list, parent, recent, query, match, text.recent]);
   const results = useMemo(() => sections.flatMap((s) => s.items), [sections]);
   const current = results[Math.min(active, results.length - 1)];
 
@@ -195,6 +229,7 @@ export function CommandPalette({
   function show() {
     setQuery("");
     setActive(0);
+    setPath([]);
     setOpen(true);
   }
   function hide(returnFocus: boolean) {
@@ -214,8 +249,23 @@ export function CommandPalette({
       : createPortal(<div className={cx(css.root, className)}>{node}</div>, document.body);
 
   function run(command: Command) {
+    // 하위 메뉴가 있으면 닫지 않고 그 안으로
+    if (command.children) {
+      setPath((p) => [...p, command]);
+      setQuery("");
+      setActive(0);
+      inputRef.current?.focus();
+      return;
+    }
     hide(true);
     onRun(command);
+  }
+
+  function back() {
+    setPath((p) => p.slice(0, -1));
+    setQuery("");
+    setActive(0);
+    inputRef.current?.focus();
   }
 
   // 페이지 어디서나 ⌘K
@@ -276,6 +326,18 @@ export function CommandPalette({
           {highlight(command.label, hits.get(command)?.ranges, markClassName)}
         </span>
         {command.hint && <span className={css.hint}>{command.hint}</span>}
+        {command.children && (
+          <svg
+            className={css.chevron}
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            aria-hidden
+          >
+            <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+        )}
       </div>
     );
   }
@@ -290,6 +352,9 @@ export function CommandPalette({
     } else if (e.key === "Enter" && current) {
       e.preventDefault();
       run(current);
+    } else if (e.key === "Backspace" && query === "" && parent) {
+      e.preventDefault();
+      back();
     }
   }
 
@@ -342,12 +407,34 @@ export function CommandPalette({
                   if (!e.currentTarget.contains(e.relatedTarget)) hide(false);
                 }}
               >
+                {parent && (
+                  <div className={css.crumbs}>
+                    <button
+                      type="button"
+                      className={css.back}
+                      aria-label={text.back}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={back}
+                    >
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden>
+                        <path
+                          d="M10 3L5 8l5 5"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                    <span className={css.crumbLabel}>{path.map((c) => c.label).join(" / ")}</span>
+                  </div>
+                )}
                 <input
+                  ref={inputRef}
                   // oxlint-disable-next-line jsx-a11y/no-autofocus -- 열자마자 입력하도록
                   autoFocus
                   className={css.input}
                   role="combobox"
-                  aria-label={label}
+                  aria-label={parent ? `${label}: ${parent.label}` : label}
                   aria-expanded
                   aria-controls={`${id}-list`}
                   aria-autocomplete="list"

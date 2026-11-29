@@ -1,5 +1,8 @@
 import {
   BottomSheet,
+  CommandPalette,
+  ToastStack,
+  type Toast,
   Carousel,
   Popover,
   Tabs,
@@ -238,5 +241,135 @@ export const BottomSheetResizesWithKeysAndCloses: StoryObj = {
     await waitFor(() => expect(canvas.queryByRole("dialog", { name: "Filters" })).toBeNull());
     await waitFor(() => expect(opener).toHaveFocus());
     await expect(canvasElement.ownerDocument.documentElement.style.overflow).toBe("");
+  },
+};
+
+const PALETTE = [
+  {
+    id: "theme",
+    label: "Change theme",
+    children: [
+      { id: "light", label: "Light" },
+      { id: "dark", label: "Dark" },
+    ],
+  },
+  { id: "save", label: "Save" },
+  { id: "share", label: "Share" },
+];
+const ranCommand = fn();
+
+export const CommandPaletteSubmenusAndRecent: StoryObj = {
+  render: () => (
+    <CommandPalette
+      commands={PALETTE}
+      recent={["share"]}
+      onRun={ranCommand}
+      hotkey={false}
+      trigger="Open commands"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    ranCommand.mockClear();
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open commands" }));
+    // 최근 실행한 것이 맨 위 묶음에
+    const recentGroup = await canvas.findByRole("group", { name: "Recent" });
+    await expect(within(recentGroup).getByRole("option")).toHaveTextContent("Share");
+    await expect(canvas.getAllByRole("option")[0]).toHaveTextContent("Share");
+    // 하위 메뉴로 들어가면 닫히지 않고 그 항목들이 보인다
+    await userEvent.click(canvas.getByRole("option", { name: /Change theme/ }));
+    await expect(canvas.getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Light",
+      "Dark",
+    ]);
+    await expect(canvas.getByRole("combobox")).toHaveFocus();
+    await expect(ranCommand).not.toHaveBeenCalled();
+    // 빈 입력에서 Backspace 로 돌아온다
+    await userEvent.keyboard("{Backspace}");
+    await expect(canvas.getByRole("option", { name: /Change theme/ })).toBeInTheDocument();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await userEvent.click(canvas.getByRole("button", { name: "Open commands" }));
+    await userEvent.click(await canvas.findByRole("option", { name: /Change theme/ }));
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(ranCommand).toHaveBeenLastCalledWith(expect.objectContaining({ id: "dark" }));
+  },
+};
+
+function LoadingToast() {
+  const [toasts, setToasts] = useState<Toast[]>([{ id: 1, title: "Uploading", status: "loading" }]);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          setToasts((all) => all.map((t) => ({ ...t, title: "Uploaded", status: "success" })))
+        }
+      >
+        Finish
+      </button>
+      <ToastStack
+        toasts={toasts}
+        duration={0.3}
+        onDismiss={(id) => setToasts((all) => all.filter((t) => t.id !== id))}
+      />
+    </>
+  );
+}
+
+export const ToastWaitsWhileLoadingThenCountsDown: StoryObj = {
+  render: () => <LoadingToast />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toast = canvas.getByText("Uploading").closest("li")!;
+    await expect(toast).toHaveAttribute("aria-busy", "true");
+    // 진행 중에는 시간이 지나도 사라지지 않는다
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await expect(canvas.getByText("Uploading")).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Finish" }));
+    await expect(canvas.getByText("Uploaded").closest("li")).toHaveAttribute(
+      "data-status",
+      "success",
+    );
+    await waitFor(() => expect(canvas.queryByText("Uploaded")).toBeNull(), { timeout: 3000 });
+  },
+};
+
+function ControlledViewer() {
+  const [active, setActive] = useState<string | null>("Noon");
+  return (
+    <>
+      <p>open: {active ?? "none"}</p>
+      <button type="button" onClick={() => setActive("Night")}>
+        Show night
+      </button>
+      <PhotoViewer items={photos} activeId={active} onActiveChange={setActive} />
+    </>
+  );
+}
+
+export const PhotoViewerFollowsActiveIdAndZooms: StoryObj = {
+  render: () => <ControlledViewer />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    // 처음부터 열려 있다 (주소에서 연 것처럼)
+    await expect(await canvas.findByRole("dialog", { name: "Noon" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus());
+    const zoom = canvas.getByRole("button", { name: "Zoom in" });
+    await userEvent.click(zoom);
+    await expect(canvas.getByRole("button", { name: "Zoom out" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.keyboard("0");
+    await expect(canvas.getByRole("button", { name: "Zoom in" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(canvas.getByText("open: Night")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.getByText("open: none")).toBeInTheDocument(), {
+      timeout: 3000,
+    });
   },
 };

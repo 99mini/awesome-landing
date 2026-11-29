@@ -13,6 +13,11 @@ export interface Toast {
   id: string | number;
   title: ReactNode;
   body?: ReactNode;
+  /**
+   * "loading" shows a spinner and does not dismiss itself. Change it to "success" or "error" (with new text)
+   * when the work ends; the toast then counts down from the start. Style each with `[data-status]`.
+   */
+  status?: "loading" | "success" | "error";
 }
 
 export interface ToastStackLabels {
@@ -95,10 +100,11 @@ export function ToastStack({
       {/* 숨은 것까지 모든 알림의 시간을 센다 */}
       {toasts.map((toast) => (
         <ToastTimer
-          key={toast.id}
+          // 진행 중이 끝나면 처음부터 다시 센다
+          key={`${toast.id}-${toast.status === "loading" ? "loading" : "done"}`}
           id={toast.id}
           duration={duration}
-          paused={engaged}
+          paused={engaged || toast.status === "loading"}
           onDismiss={onDismiss}
         />
       ))}
@@ -116,7 +122,7 @@ export function ToastStack({
           if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
         }}
       >
-        <div role="status" aria-live="polite" aria-relevant="additions">
+        <div role="status" aria-live="polite" aria-relevant="additions text">
           <ol className={cx(css.list, stacked && css.stacked)} data-stacked={stacked || undefined}>
             <AnimatePresence initial={false} mode="popLayout" custom={remaining}>
               {visible.map((toast, depth) => (
@@ -152,7 +158,10 @@ export function ToastStack({
                   transition={{ ...spring, opacity: { duration: reduce ? 0 : 0.12 } }}
                   // 뒤에 깔린 알림은 겹쳐 있는 동안 읽히지 않는다 — 펼치면 다시 보인다
                   aria-hidden={stacked && depth > 0 ? true : undefined}
+                  aria-busy={toast.status === "loading" || undefined}
+                  data-status={toast.status}
                 >
+                  {toast.status === "loading" && <span className={css.spinner} aria-hidden />}
                   <div className={css.text}>
                     <span className={css.title}>{toast.title}</span>
                     {toast.body && <span className={css.body}>{toast.body}</span>}
