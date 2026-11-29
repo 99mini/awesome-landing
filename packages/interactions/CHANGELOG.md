@@ -15,6 +15,9 @@ Text the components write themselves (button names, placeholders, announcements)
 
 ### Added
 
+- `PhotoViewer`: zoom (double tap, the zoom button, `+` / `-` / `0`) with panning while zoomed, swipe down to close, and `activeId` / `onActiveChange` to keep the open photo in the URL or open one from a link. New labels `zoomIn` and `zoomOut`.
+- `CommandPalette`: submenus (`Command.children`; Backspace on an empty query goes back) and `recent` ids listed first under a "Recent" heading. New labels `recent` and `back`.
+- `ToastStack`: `Toast.status` (`"loading"` shows a spinner and waits; `"success"` / `"error"` count down from the start).
 - New components: `BottomSheet` (snap heights, drag or ↑/↓ to resize, flick down to close), `Tabs` (sliding indicator, WAI-ARIA keyboard), `Carousel` (native scroll snap with buttons, arrow keys and a progress bar), `Tooltip` and `Popover` (anchored, flip to fit, open in the browser's top layer so they work inside modals).
 - Prop types for every component (`AccordionProps`, `PhotoViewerProps`, …) and label types (`CommandPaletteLabels`, `MorphModalLabels`, `ToastStackLabels`, `ReorderListLabels`).
 

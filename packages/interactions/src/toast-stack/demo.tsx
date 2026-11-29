@@ -15,6 +15,24 @@ export default function Demo({ duration = 4, limit = 3, stack = 1 }: ControlValu
   const [toasts, setToasts] = useState<Toast[]>([]);
   const next = useRef(0);
 
+  // 진행 중 알림 — 끝나면 같은 알림이 완료로 바뀌고 그때부터 시간을 센다
+  function upload() {
+    const n = next.current++;
+    setToasts((all) => [
+      ...all,
+      { id: n, title: "Uploading photo", body: "Keep this page open.", status: "loading" },
+    ]);
+    setTimeout(() => {
+      setToasts((all) =>
+        all.map((t) =>
+          t.id === n
+            ? { ...t, title: "Photo uploaded", body: "It is in your library.", status: "success" }
+            : t,
+        ),
+      );
+    }, 1800);
+  }
+
   function notify() {
     const n = next.current++;
     setToasts((all) => [...all, { id: n, ...MESSAGES[n % MESSAGES.length]! }]);
@@ -22,9 +40,14 @@ export default function Demo({ duration = 4, limit = 3, stack = 1 }: ControlValu
 
   return (
     <div className={css.root}>
-      <button type="button" className={css.button} onClick={notify}>
-        Notify
-      </button>
+      <div className={css.buttons}>
+        <button type="button" className={css.button} onClick={notify}>
+          Notify
+        </button>
+        <button type="button" className={css.button} onClick={upload}>
+          Upload
+        </button>
+      </div>
       <ToastStack
         className={css.stack}
         toastClassName={css.toast}

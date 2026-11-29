@@ -24,6 +24,8 @@ export const toast = style({
   boxShadow: "none",
 });
 
+export const buttons = style({ display: "flex", gap: 8 });
+
 export const button = style({
   height: 36,
   padding: "0 16px",

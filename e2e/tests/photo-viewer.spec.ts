@@ -96,4 +96,65 @@ test.describe("photo viewer", () => {
     }).toPass({ timeout: 15_000 });
     await expect(page.locator(":focus")).toHaveText("Field");
   });
+
+  test("double tap zooms where tapped, drags pan, and a downward swipe closes", async ({
+    page,
+  }) => {
+    await page.goto("/?interaction=photo-viewer");
+    await page.locator("dialog").first().getByRole("button", { name: "Field" }).click();
+    const viewer = page.getByRole("dialog", { name: "Field", exact: true });
+    await expect(viewer).toBeVisible();
+    // 다 커진 뒤의 자리 — 사진이 다 열리고(inset 0, transform 없음), 감싼 갤러리 모달도 움직임을 멈췄을 때
+    const frame = viewer.locator('[style*="clip-path"]');
+    let last = "";
+    await expect
+      .poll(async () => {
+        const open = await frame.evaluate((el) => {
+          const style = (el as HTMLElement).style;
+          return style.clipPath.startsWith("inset(0px") && ["none", ""].includes(style.transform);
+        });
+        const now = JSON.stringify(await frame.boundingBox());
+        const still = open && now === last;
+        last = now;
+        return still;
+      })
+      .toBe(true);
+    const box = (await frame.boundingBox())!;
+    const x = box.x + box.width * 0.3;
+    const y = box.y + box.height * 0.3;
+
+    // 두 번 탭 → 확대 버튼이 "축소"로. 두 탭 사이가 300ms 안이어야 한다 — 러너가 바빠 늦으면 다시 친다
+    // (한 번 탭은 아무 일도 하지 않으므로 다시 쳐도 상태가 꼬이지 않는다)
+    await expect(async () => {
+      await page.mouse.click(x, y);
+      await page.mouse.click(x, y);
+      await expect(viewer.getByRole("button", { name: "Zoom out" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+        { timeout: 1000 },
+      );
+    }).toPass({ timeout: 10_000 });
+    // 확대 중에는 끌어도 넘어가지 않는다
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 6; i++) await page.mouse.move(x - i * 30, y);
+    await page.mouse.up();
+    await expect(page.getByRole("dialog", { name: "Field", exact: true })).toBeVisible();
+    await page.keyboard.press("0");
+    await expect(viewer.getByRole("button", { name: "Zoom in" })).toBeVisible();
+
+    // 아래로 밀면 닫힌다
+    await page.waitForTimeout(500);
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(cx, cy + i * 20);
+      await page.waitForTimeout(16);
+    }
+    await page.mouse.up();
+    await expect(page.locator("dialog")).toHaveCount(1);
+    await expect(page).toHaveURL(/interaction=photo-viewer/);
+  });
 });

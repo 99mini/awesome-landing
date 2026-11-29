@@ -4,8 +4,16 @@ import { CommandPalette, type Command } from "./command-palette.tsx";
 import * as css from "./demo.css.ts";
 
 const COMMANDS: Command[] = [
-  { id: "round", label: "Make it round", hint: "Shape", keywords: ["circle"] },
-  { id: "square", label: "Make it square", hint: "Shape" },
+  {
+    id: "shape",
+    label: "Change shape",
+    hint: "Shape",
+    keywords: ["round", "square", "circle"],
+    children: [
+      { id: "round", label: "Make it round", keywords: ["circle"] },
+      { id: "square", label: "Make it square" },
+    ],
+  },
   { id: "yellow", label: "Use yellow", hint: "Color" },
   { id: "teal", label: "Use teal", hint: "Color", keywords: ["green", "blue"] },
   { id: "rotate", label: "Rotate a quarter turn", hint: "Transform", keywords: ["spin", "turn"] },
@@ -20,9 +28,15 @@ export default function Demo() {
   const [teal, setTeal] = useState(false);
   const [turns, setTurns] = useState(0);
   const [last, setLast] = useState("");
+  // 맨 위 단계에서 실행한 것만 최근 목록에 (하위 메뉴의 항목은 그 메뉴로 묶는다)
+  const [recent, setRecent] = useState<string[]>([]);
 
   function run(command: Command) {
     setLast(command.label);
+    const top = COMMANDS.find(
+      (c) => c.id === command.id || c.children?.some((x) => x.id === command.id),
+    );
+    if (top) setRecent((ids) => [top.id, ...ids.filter((id) => id !== top.id)].slice(0, 3));
     if (command.id === "round") setRound(true);
     if (command.id === "square") setRound(false);
     if (command.id === "yellow") setTeal(false);
@@ -44,6 +58,7 @@ export default function Demo() {
       />
       <CommandPalette
         commands={COMMANDS}
+        recent={recent}
         onRun={run}
         hotkey="focus"
         panelClassName={css.panel}
@@ -55,7 +70,7 @@ export default function Demo() {
         }
       />
       <p className={css.status} aria-live="polite">
-        {last ? `Ran "${last}"` : "Try typing rot, then Enter"}
+        {last ? `Ran "${last}"` : "Try typing rot, or open Change shape"}
       </p>
     </div>
   );
