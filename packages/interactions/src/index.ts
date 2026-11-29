@@ -9,6 +9,17 @@ export {
   type CommandPaletteLabels,
   type CommandPaletteProps,
 } from "./command-palette/command-palette.tsx";
+export {
+  BottomSheet,
+  type BottomSheetLabels,
+  type BottomSheetProps,
+} from "./bottom-sheet/bottom-sheet.tsx";
+export {
+  Carousel,
+  type CarouselItem,
+  type CarouselLabels,
+  type CarouselProps,
+} from "./carousel/carousel.tsx";
 export { CompareSlider, type CompareSliderProps } from "./compare-slider/compare-slider.tsx";
 export { CountUp, type CountUpProps } from "./count-up/count-up.tsx";
 export { CursorFollower, type CursorFollowerProps } from "./cursor-follower/cursor-follower.tsx";
@@ -26,6 +37,7 @@ export {
   type PhotoViewerLabels,
   type PhotoViewerProps,
 } from "./photo-viewer/photo-viewer.tsx";
+export { Popover, type PopoverProps } from "./popover/popover.tsx";
 export {
   ReorderList,
   type ReorderListLabels,
@@ -52,9 +64,12 @@ export {
   type ToastStackLabels,
   type ToastStackProps,
 } from "./toast-stack/toast-stack.tsx";
+export { Tabs, type TabItem, type TabsProps } from "./tabs/tabs.tsx";
 export { TextScramble, type TextScrambleProps } from "./text-scramble/text-scramble.tsx";
 export { TiltCard, type TiltCardProps } from "./tilt-card/tilt-card.tsx";
+export { Tooltip, type TooltipProps } from "./tooltip/tooltip.tsx";
 export { useTransitionName, useViewTransition } from "./view-transition/view-transition.tsx";
 export { cx } from "./lib/cx.ts";
+export type { Placement } from "./lib/floating.ts";
 export { MotionProvider } from "./motion/motion-provider.tsx";
 export type { InteractionMeta, InteractionCategory } from "./types.ts";

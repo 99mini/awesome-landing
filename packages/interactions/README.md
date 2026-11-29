@@ -61,15 +61,15 @@ import { PhotoViewer } from "@99mini/interactions";
 
 ## What is inside
 
-| Kind    | Components                                                        |
-| ------- | ----------------------------------------------------------------- |
-| Overlay | `CommandPalette`, `MorphModal`, `PhotoViewer`, `ToastStack`       |
-| Gesture | `CompareSlider`, `ReorderList`, `SwipeCards`                      |
-| Cursor  | `CursorFollower`, `MagneticButton`, `TiltCard`                    |
-| Scroll  | `Parallax`, `ScrollHighlight`, `ScrollReveal`, `StickyStory`      |
-| Text    | `CountUp`, `NumberTicker`, `SplitText`, `TextScramble`            |
-| Layout  | `Accordion`, `AnalogClock`, `LineDraw`, `Marquee`, `SevenSegment` |
-| Hooks   | `useViewTransition`, `useTransitionName`                          |
+| Kind    | Components                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------ |
+| Overlay | `BottomSheet`, `CommandPalette`, `MorphModal`, `PhotoViewer`, `Popover`, `ToastStack`, `Tooltip` |
+| Gesture | `Carousel`, `CompareSlider`, `ReorderList`, `SwipeCards`                                         |
+| Cursor  | `CursorFollower`, `MagneticButton`, `TiltCard`                                                   |
+| Scroll  | `Parallax`, `ScrollHighlight`, `ScrollReveal`, `StickyStory`                                     |
+| Text    | `CountUp`, `NumberTicker`, `SplitText`, `TextScramble`                                           |
+| Layout  | `Accordion`, `AnalogClock`, `LineDraw`, `Marquee`, `SevenSegment`, `Tabs`                        |
+| Hooks   | `useViewTransition`, `useTransitionName`                                                         |
 
 Props are documented in the type declarations. Each component exports its props type (`PhotoViewerProps`…), and components that write their own text take a `labels` prop to translate it.
 

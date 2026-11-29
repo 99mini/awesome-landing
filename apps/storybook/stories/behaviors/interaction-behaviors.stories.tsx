@@ -1,6 +1,18 @@
-import { CountUp, MorphModal, PhotoViewer, SevenSegment, TextScramble } from "@99mini/interactions";
+import {
+  BottomSheet,
+  Carousel,
+  Popover,
+  Tabs,
+  Tooltip,
+  CountUp,
+  MorphModal,
+  PhotoViewer,
+  SevenSegment,
+  TextScramble,
+} from "@99mini/interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
 
 /** 렌더만으로는 알 수 없는 동작을 확인하는 스토리들 */
 const meta = {
@@ -94,6 +106,137 @@ export const PhotoViewerMovesAndReturnsToTheShownPhoto: StoryObj = {
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull(), { timeout: 3000 });
     // 처음 누른 칸이 아니라 마지막에 본 사진의 칸으로
     await waitFor(() => expect(canvas.getByRole("button", { name: "Open Night" })).toHaveFocus());
+    await expect(canvasElement.ownerDocument.documentElement.style.overflow).toBe("");
+  },
+};
+
+export const TabsFollowTheKeyboard: StoryObj = {
+  render: () => (
+    <Tabs
+      label="Settings"
+      items={[
+        { id: "a", label: "Account", content: "Account panel" },
+        { id: "b", label: "Billing", content: "Billing panel", disabled: true },
+        { id: "c", label: "Alerts", content: "Alerts panel" },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const account = canvas.getByRole("tab", { name: "Account" });
+    await userEvent.click(account);
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Account panel");
+    // 꺼진 탭은 건너뛴다
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(canvas.getByRole("tab", { name: "Alerts" })).toHaveFocus();
+    await expect(canvas.getByRole("tab", { name: "Alerts" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Alerts panel");
+    await userEvent.keyboard("{Home}");
+    await expect(account).toHaveAttribute("aria-selected", "true");
+    // 고른 탭만 Tab 순서에 있다
+    await expect(canvas.getByRole("tab", { name: "Alerts" })).toHaveAttribute("tabindex", "-1");
+  },
+};
+
+export const CarouselButtonsMoveOneSlide: StoryObj = {
+  render: () => (
+    <div style={{ width: 320 }}>
+      <Carousel
+        label="Photos"
+        items={["One", "Two", "Three"].map((n) => ({
+          id: n,
+          content: <div style={{ height: 80 }}>{n}</div>,
+        }))}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const next = canvas.getByRole("button", { name: "Next slide" });
+    await expect(canvas.getByRole("button", { name: "Previous slide" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.click(next);
+    await waitFor(() => expect(canvas.getByText("2 of 3", { selector: "p" })).toBeInTheDocument());
+    await userEvent.click(next);
+    await waitFor(() => expect(next).toHaveAttribute("aria-disabled", "true"));
+    await expect(canvas.getByRole("region", { name: "Photos" })).toBeInTheDocument();
+  },
+};
+
+export const TooltipDescribesOnFocusAndHidesOnEscape: StoryObj = {
+  render: () => (
+    <Tooltip content="Copy link">
+      <button type="button">Share</button>
+    </Tooltip>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const button = canvas.getByRole("button", { name: "Share" });
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    const tip = await canvas.findByRole("tooltip");
+    await expect(tip).toHaveTextContent("Copy link");
+    await expect(button).toHaveAccessibleDescription("Copy link");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("tooltip")).toBeNull());
+    await expect(button).toHaveFocus();
+  },
+};
+
+export const PopoverTakesAndReturnsFocus: StoryObj = {
+  render: () => (
+    <Popover label="Options" trigger="Options">
+      <button type="button">Rename</button>
+    </Popover>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole("button", { name: "Options" });
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Rename" })).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("dialog", { name: "Options" })).toBeNull());
+    await expect(trigger).toHaveFocus();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+function SheetHarness() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open sheet
+      </button>
+      <BottomSheet open={open} onOpenChange={setOpen} label="Filters" snapPoints={[0.4, 0.9]}>
+        <p>Sheet body</p>
+      </BottomSheet>
+    </>
+  );
+}
+
+export const BottomSheetResizesWithKeysAndCloses: StoryObj = {
+  render: () => <SheetHarness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const opener = canvas.getByRole("button", { name: "Open sheet" });
+    await userEvent.click(opener);
+    const sheet = await canvas.findByRole("dialog", { name: "Filters" });
+    await waitFor(() => expect(sheet).toHaveFocus());
+    const handle = canvas.getByRole("button", { name: "Resize sheet" });
+    const low = sheet.getBoundingClientRect().top;
+    handle.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await waitFor(() => expect(sheet.getBoundingClientRect().top).toBeLessThan(low - 20));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("dialog", { name: "Filters" })).toBeNull());
+    await waitFor(() => expect(opener).toHaveFocus());
     await expect(canvasElement.ownerDocument.documentElement.style.overflow).toBe("");
   },
 };

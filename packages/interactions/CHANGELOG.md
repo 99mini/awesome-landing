@@ -15,6 +15,7 @@ Text the components write themselves (button names, placeholders, announcements)
 
 ### Added
 
+- New components: `BottomSheet` (snap heights, drag or ↑/↓ to resize, flick down to close), `Tabs` (sliding indicator, WAI-ARIA keyboard), `Carousel` (native scroll snap with buttons, arrow keys and a progress bar), `Tooltip` and `Popover` (anchored, flip to fit, open in the browser's top layer so they work inside modals).
 - Prop types for every component (`AccordionProps`, `PhotoViewerProps`, …) and label types (`CommandPaletteLabels`, `MorphModalLabels`, `ToastStackLabels`, `ReorderListLabels`).
 
 ### Changed

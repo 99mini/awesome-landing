@@ -78,16 +78,22 @@ export const index = style({
   padding: 0,
   listStyle: "none",
   borderTop: rule,
-  "@media": { "(max-width: 520px)": { gridTemplateColumns: "minmax(0, 1fr)" } },
+  "@media": {
+    "(max-width: 520px)": { gridTemplateColumns: "minmax(0, 1fr)" },
+    // 이름이 늘어도 넓은 화면의 첫 화면 안에 들어오게
+    "(min-width: 1600px)": { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+  },
 });
 
 export const entry = style({
+  position: "relative",
   display: "flex",
   alignItems: "baseline",
   justifyContent: "space-between",
   gap: 12,
   width: "100%",
-  padding: "8px 12px",
+  // 이름만 들어 있으므로 위아래도 넉넉히 (글자가 테두리에 붙지 않게)
+  padding: "12px 12px",
   border: 0,
   borderBottom: rule,
   background: "transparent",
@@ -105,19 +111,10 @@ export const entry = style({
 
 export const entryName = style({
   fontFamily: ix.font.display,
-  fontSize: "clamp(1.25rem, 1.8vw, 1.65rem)",
+  fontSize: "clamp(1.2rem, 1.6vw, 1.45rem)",
   fontWeight: 600,
-  lineHeight: 1.1,
+  lineHeight: 1,
   textTransform: "uppercase",
-});
-
-export const entryKind = style({
-  fontSize: "0.9rem",
-  opacity: 0.75,
-  selectors: {
-    // 가리킨 이름의 분류만 — 인터랙션이 늘어도 첫 화면의 글이 두 배로 불지 않게
-    "[aria-pressed=false] > &": { visibility: "hidden" },
-  },
 });
 
 export const stageColumn = style({
@@ -146,8 +143,9 @@ export const stageDemo = style({
 });
 
 export const caption = style({
-  display: "grid",
-  gap: 4,
+  display: "flex",
+  alignItems: "baseline",
+  gap: 12,
   margin: 0,
 });
 
