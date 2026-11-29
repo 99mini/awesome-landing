@@ -1,6 +1,6 @@
 import { createVar, globalStyle, style } from "@vanilla-extract/css";
 
-/** 요소에 붙일 전환 이름 — assignInlineVars 로 인스턴스마다 지정 */
+/** Transition name for the element, set per instance with assignInlineVars */
 export const nameVar = createVar();
 
 export const named = style({

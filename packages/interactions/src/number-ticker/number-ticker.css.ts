@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
-/** 구조만. 글꼴·크기·색은 className 으로 */
+/** Structure only. Set font, size and color with className */
 // 한 칸의 높이. 글자 모양이 1em 보다 위아래로 조금 커서, 딱 1em 이면 굴러가는 동안 옆 숫자가 비친다
 const cell = "1.2em";
 
@@ -17,7 +17,7 @@ export const digits = style({
   display: "inline-flex",
 });
 
-/** 한 자리 높이만 보이는 창 */
+/** Window one digit tall */
 export const column = style({
   display: "inline-block",
   height: cell,
@@ -26,7 +26,7 @@ export const column = style({
   maskImage: "linear-gradient(transparent, currentColor 22%, currentColor 78%, transparent)",
 });
 
-/** 0~9 를 세로로 쌓은 기둥 — 10칸이라 한 칸이 높이의 10% */
+/** Column of 0–9 stacked vertically; 10 cells, so one cell is 10% of its height */
 export const reel = style({
   display: "flex",
   flexDirection: "column",

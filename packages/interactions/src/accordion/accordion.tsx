@@ -9,11 +9,11 @@ export interface AccordionItem {
   content: ReactNode;
 }
 
-interface AccordionProps {
+export interface AccordionProps {
   items: readonly AccordionItem[];
-  /** 여러 개를 동시에 열 수 있는지 */
+  /** Allow several panels open at once */
   multiple?: boolean;
-  /** 열고 닫는 시간(s) */
+  /** Open and close duration (s) */
   duration?: number;
   className?: string;
   itemClassName?: string;
@@ -22,8 +22,8 @@ interface AccordionProps {
 }
 
 /**
- * 레이아웃 애니메이션으로 열고 닫는 아코디언. height 를 직접 애니메이션하지 않는다 —
- * 상자 크기는 바로 바뀌고, 아래 항목들은 layout(transform)으로 미끄러지며, 내용은 페이드한다.
+ * Accordion that opens with layout animation instead of animating height.
+ * The box resizes at once, the items below slide via layout (transform), and the content fades.
  */
 export function Accordion({
   items,

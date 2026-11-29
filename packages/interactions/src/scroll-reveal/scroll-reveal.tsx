@@ -1,9 +1,9 @@
 import { m, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
-interface ScrollRevealProps {
+export interface ScrollRevealProps {
   children: ReactNode;
-  /** 등장 시 이동 거리(px) */
+  /** Distance it travels while appearing (px) */
   offset?: number;
   delay?: number;
   once?: boolean;

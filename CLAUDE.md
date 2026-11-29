@@ -18,6 +18,8 @@
 - `@99mini/interactions` 는 바깥에서 쓸 수 있게 빌드된다(`vite build` + `tsc`, CSS 는 `@layer awesome` 로 감쌈).
   npm 공개 패키지다 — 공개 API(`index.ts` export, props, CSS 변수)를 바꾸면 `packages/interactions` 의 `version` 과 `CHANGELOG.md` 를
   함께 올린다. `pnpm check:package` 가 tarball 내용을 확인한다(CI). 배포는 사람이 Release 워크플로로 한다.
+  공개 규칙: props 타입은 `<Name>Props` 로 export, 문서 주석(`/** */`)은 영어(타입 선언에 실려 npm 사용자에게 보인다, `//` 는 한국어 가능).
+  `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
   `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 — 컴포넌트 구조 스타일을
   바꾸면 Tailwind 클래스가 여전히 덮어쓰는지 거기서 본다.
 - 첫 화면에 바로 보일 수 있는 인터랙션은 `useInView` 로 `animate` 값을 바꾸지 말고 `whileInView` 를 쓴다 —

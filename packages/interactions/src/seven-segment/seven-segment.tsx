@@ -3,14 +3,14 @@ import { COLON_W, DIGIT_H, DIGIT_W, GLYPHS, SEGMENTS } from "./geometry.ts";
 import * as css from "./seven-segment.css.ts";
 import { cx } from "../lib/cx.ts";
 
-interface SevenSegmentProps {
-  /** 표시할 문자열 — 0-9, '-', ' ', ':' */
+export interface SevenSegmentProps {
+  /** Text to show: 0-9, '-', ' ', ':' */
   value: string;
-  /** 꺼진 세그먼트를 희미하게 남긴다 (LCD 잔상) */
+  /** Keep unlit segments faintly visible (LCD ghosting) */
   ghost?: boolean;
-  /** 기울기(deg) — 실제 LCD 처럼 살짝 눕힌다 */
+  /** Slant (deg), like a real LCD */
   skew?: number;
-  /** 글자 높이(px) */
+  /** Character height (px) */
   height?: number;
   className?: string;
 }

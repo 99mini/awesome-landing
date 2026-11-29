@@ -1,8 +1,8 @@
 import { m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import type { ComponentProps, PointerEvent } from "react";
 
-interface MagneticButtonProps extends ComponentProps<typeof m.button> {
-  /** 커서를 따라가는 정도 (0 ~ 1) */
+export interface MagneticButtonProps extends ComponentProps<typeof m.button> {
+  /** How strongly it follows the cursor (0 to 1) */
   strength?: number;
 }
 

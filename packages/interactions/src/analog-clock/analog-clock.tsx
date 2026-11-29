@@ -10,20 +10,20 @@ import { useEffect, useRef, useState } from "react";
 import * as css from "./analog-clock.css.ts";
 import { cx } from "../lib/cx.ts";
 
-interface AnalogClockProps {
-  /** true: 모든 바늘이 연속으로 흐른다 / false: 초침이 1초마다 스프링으로 '틱' */
+export interface AnalogClockProps {
+  /** true: every hand sweeps continuously / false: the second hand ticks once per second with a spring */
   smooth?: boolean;
   secondHand?: boolean;
-  /** 지름(px) */
+  /** Diameter (px) */
   size?: number;
-  /** 스크린 리더가 읽을 이름 */
+  /** Name read by screen readers */
   label?: string;
   className?: string;
 }
 
 const R = 90;
 
-/** 자정부터 흐른 시간으로 각 바늘의 누적 각도를 구한다 (59→0 에서 거꾸로 돌지 않도록 360 으로 나누지 않음) */
+/** Cumulative hand angles from time since midnight (not wrapped at 360, so 59→0 does not spin backwards) */
 function anglesAt(date: Date, smooth: boolean) {
   const ms = smooth ? date.getMilliseconds() / 1000 : 0;
   const s = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() + ms;

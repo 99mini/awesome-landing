@@ -4,38 +4,38 @@ import { cx } from "../lib/cx.ts";
 import { visuallyHidden } from "../lib/visually-hidden.css.ts";
 import * as css from "./reorder-list.css.ts";
 
-/** 스크린 리더가 읽는 문장 — 다른 언어로 바꿀 때 */
-export interface ReorderMessages {
-  /** 손잡이 이름 */
+/** Sentences read by screen readers */
+export interface ReorderListLabels {
+  /** Name of the handle */
   handle: (label: string) => string;
-  /** 옮긴 뒤 알림 (position 은 1부터) */
+  /** Announced after a move (position starts at 1) */
   moved: (label: string, position: number, total: number) => string;
 }
 
-const MESSAGES: ReorderMessages = {
+const LABELS: ReorderListLabels = {
   handle: (label) => `Reorder ${label}. Use arrow up and down.`,
   moved: (label, position, total) => `${label}, position ${position} of ${total}`,
 };
 
-interface ReorderListProps<T extends string> {
+export interface ReorderListProps<T extends string> {
   items: readonly T[];
   onReorder: (items: T[]) => void;
-  /** 항목 내용 */
+  /** Item content */
   renderItem: (item: T) => ReactNode;
-  /** 스크린 리더가 읽을 항목 이름 */
+  /** Name of an item read by screen readers */
   itemLabel?: (item: T) => string;
   className?: string;
   itemClassName?: string;
   handleClassName?: string;
-  messages?: Partial<ReorderMessages>;
+  /** Sentences read by screen readers. Pass them to translate */
+  labels?: Partial<ReorderListLabels>;
 }
 
 const defaultLabel = (item: string) => item;
 
 /**
- * 손잡이를 드래그해 순서를 바꾸는 목록 (Motion Reorder).
- * 드래그만으로는 키보드 사용자가 쓸 수 없으므로, 손잡이에 포커스를 두고 ↑/↓ 로도 옮길 수 있고
- * 바뀐 위치를 스크린 리더에 알린다.
+ * A list reordered by dragging its handles (Motion Reorder).
+ * Keyboard users can't drag, so a focused handle also moves with ↑/↓, and the new position is announced.
  */
 export function ReorderList<T extends string>({
   items,
@@ -45,9 +45,9 @@ export function ReorderList<T extends string>({
   className,
   itemClassName,
   handleClassName,
-  messages,
+  labels,
 }: ReorderListProps<T>) {
-  const text = { ...MESSAGES, ...messages };
+  const text = { ...LABELS, ...labels };
   const [announcement, setAnnouncement] = useState("");
 
   function move(item: T, step: -1 | 1) {

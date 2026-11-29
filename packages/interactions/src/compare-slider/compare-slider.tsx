@@ -7,16 +7,16 @@ import * as css from "./compare-slider.css.ts";
 // 값·키보드는 slider 패턴(aria-valuenow, 화살표·Home·End)을 그대로 따른다
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 
-interface CompareSliderProps {
-  /** 왼쪽(나누는 선 앞)에 보이는 것 */
+export interface CompareSliderProps {
+  /** Shown on the left (before the divider) */
   before: ReactNode;
-  /** 오른쪽(나누는 선 뒤)에 보이는 것 */
+  /** Shown on the right (after the divider) */
   after: ReactNode;
-  /** 손잡이 이름 (스크린 리더) */
+  /** Accessible name of the handle */
   label?: string;
-  /** 처음 위치 0 ~ 100 (%) — 마운트할 때 한 번 읽는다 */
+  /** Starting position 0 to 100 (%), read once on mount */
   initial?: number;
-  /** 화살표 키 한 번에 움직이는 양 (%) */
+  /** How far one arrow key press moves (%) */
   step?: number;
   className?: string;
   handleClassName?: string;
@@ -25,9 +25,9 @@ interface CompareSliderProps {
 const clamp = (n: number) => Math.min(100, Math.max(0, n));
 
 /**
- * 두 화면을 겹쳐 놓고 나누는 선을 옮겨 비교한다.
- * 앞 화면은 clip-path 로 자르고 선은 transform 으로 옮긴다 (레이아웃을 다시 계산하지 않는다).
- * 드래그 대신 손잡이에서 화살표·Home·End 로도 옮긴다.
+ * Compares two views stacked on each other by moving a divider.
+ * The front view is cut with clip-path and the line moves with transform, so layout is never recalculated.
+ * Besides dragging, the handle moves with the arrow keys, Home and End.
  */
 export function CompareSlider({
   before,

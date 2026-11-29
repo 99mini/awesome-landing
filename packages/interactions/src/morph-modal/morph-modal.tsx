@@ -5,32 +5,39 @@ import * as css from "./morph-modal.css.ts";
 import { cx } from "../lib/cx.ts";
 import { trapTab } from "../lib/focus-trap.ts";
 
-interface MorphModalProps {
-  /** 닫혀 있을 때 보이는 카드 내용 */
+export interface MorphModalLabels {
+  /** Text of the close button (also its accessible name) */
+  close: string;
+}
+
+const LABELS: MorphModalLabels = { close: "Close" };
+
+export interface MorphModalProps {
+  /** Card content shown while closed */
   preview: ReactNode;
-  /** 열렸을 때 패널 내용 */
+  /** Panel content shown while open */
   children: ReactNode;
-  /** 다이얼로그 이름 (스크린 리더) */
+  /** Accessible name of the dialog */
   label: string;
-  /** 모핑 시간(s) */
+  /** Morph duration (s) */
   duration?: number;
-  /** 스프링 탄성 0 ~ 1 */
+  /** Spring bounce 0 to 1 */
   bounce?: number;
   /**
-   * true: 가장 가까운 position 이 있는 조상 안에서 열린다 (데모·카드 그리드 안)
-   * false: 화면 전체를 덮는다
+   * true: opens inside the nearest positioned ancestor (a demo or card grid)
+   * false: covers the whole screen
    */
   contained?: boolean;
   className?: string;
   panelClassName?: string;
-  /** 패널 뒤를 덮는 막 — 전체 화면이면 body 아래에 그려지므로 색은 이것으로 준다 */
+  /** The layer behind the panel. Full-screen panels render at the end of body, so color it with this */
   backdropClassName?: string;
-  /** 닫기 버튼 글자 (스크린 리더도 이것을 읽는다) */
-  closeLabel?: string;
+  /** Text the component writes itself. Pass them to translate */
+  labels?: Partial<MorphModalLabels>;
   closeClassName?: string;
 }
 
-/** 카드가 그 자리에서 패널로 늘어나며 열리는 모달 (shared layout) */
+/** A modal that opens by growing the card into a panel in place (shared layout) */
 export function MorphModal({
   preview,
   children,
@@ -41,9 +48,10 @@ export function MorphModal({
   className,
   panelClassName,
   backdropClassName,
-  closeLabel = "Close",
+  labels,
   closeClassName,
 }: MorphModalProps) {
+  const text = { ...LABELS, ...labels };
   const id = useId();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -151,7 +159,7 @@ export function MorphModal({
                   className={cx(css.close, closeClassName)}
                   onClick={close}
                 >
-                  {closeLabel}
+                  {text.close}
                 </button>
               </m.dialog>
             </m.div>

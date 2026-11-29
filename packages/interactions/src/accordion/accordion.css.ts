@@ -4,7 +4,7 @@ export const root = style({
   display: "grid",
 });
 
-/** popLayout 이 닫히는 패널을 absolute 로 띄울 기준 */
+/** The box popLayout positions a closing panel against */
 export const item = style({
   position: "relative",
 });

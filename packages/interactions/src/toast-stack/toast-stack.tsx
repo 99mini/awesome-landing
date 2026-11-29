@@ -15,36 +15,43 @@ export interface Toast {
   body?: ReactNode;
 }
 
-interface ToastStackProps {
-  /** 들어온 순서대로 (마지막이 가장 새 알림) */
+export interface ToastStackLabels {
+  /** Accessible name of each toast's dismiss button */
+  dismiss: string;
+}
+
+const LABELS: ToastStackLabels = { dismiss: "Dismiss" };
+
+export interface ToastStackProps {
+  /** In arrival order (the last is the newest) */
   toasts: Toast[];
   onDismiss: (id: Toast["id"]) => void;
-  /** 저절로 사라지기까지(s). 0 이면 직접 닫을 때까지 남는다 */
+  /** Seconds until a toast dismisses itself; 0 keeps it until dismissed */
   duration?: number;
-  /** 한 번에 보이는 개수 — 더 오래된 것은 숨어 있다가 앞의 것이 사라지면 나온다 */
+  /** How many show at once; older ones wait hidden and appear as newer ones leave */
   limit?: number;
   /**
-   * true: 새 알림이 맨 앞에 오고 오래된 것은 뒤로 작게 겹쳐 쌓인다 (iOS 알림처럼).
-   *       포인터를 올리거나 포커스가 들어오면 목록으로 펼쳐진다.
-   * false: 늘 목록으로 보인다.
+   * true: the newest toast is in front and older ones pile up behind, smaller (like iOS notifications).
+   *       Hovering or focusing expands them into a list.
+   * false: always a list.
    */
   collapse?: boolean;
-  /** 알림 영역 이름 (스크린 리더) */
+  /** Accessible name of the notification region */
   label?: string;
-  /** 닫기 버튼 이름 (스크린 리더) */
-  dismissLabel?: string;
+  /** Text the component writes itself. Pass them to translate */
+  labels?: Partial<ToastStackLabels>;
   className?: string;
   toastClassName?: string;
 }
 
-/** 겹쳐 쌓일 때 뒤 알림이 아래로 비어져 나오는 길이(px)와 한 단계마다 작아지는 비율 */
+/** How far (px) toasts behind peek out below when piled, and how much each step shrinks */
 const PEEK = 10;
 const SHRINK = 0.05;
 
 /**
- * 쌓이고 사라지는 알림. 겹친 더미 ↔ 펼친 목록 전환과, 들어오고 나갈 때 나머지가 자리를 옮기는 것은
- * 모두 layout 애니메이션(transform)이다.
- * 포인터나 포커스가 머무는 동안에는 펼쳐 두고 사라지는 시간도 멈춘다 (읽는 도중 사라지지 않게).
+ * Toasts that stack and leave. Switching between the pile and the list, and the others moving when one
+ * arrives or leaves, are all layout animations (transform).
+ * While the pointer or focus stays on it, the stack stays expanded and the timers pause, so nothing leaves mid-read.
  */
 export function ToastStack({
   toasts,
@@ -53,10 +60,11 @@ export function ToastStack({
   limit = 3,
   collapse = true,
   label = "Notifications",
-  dismissLabel = "Dismiss",
+  labels,
   className,
   toastClassName,
 }: ToastStackProps) {
+  const text = { ...LABELS, ...labels };
   const reduce = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -152,7 +160,7 @@ export function ToastStack({
                   <button
                     type="button"
                     className={css.dismiss}
-                    aria-label={dismissLabel}
+                    aria-label={text.dismiss}
                     // 겹쳐 있는 동안 뒤 알림의 버튼은 Tab 순서에서 뺀다 (앞 알림에 포커스가 가면 펼쳐진다)
                     tabIndex={stacked && depth > 0 ? -1 : undefined}
                     onClick={() => onDismiss(toast.id)}
@@ -171,7 +179,7 @@ export function ToastStack({
   );
 }
 
-/** 남은 시간을 기억하며 멈췄다 이어 가는 타이머 (화면에는 아무것도 그리지 않는다) */
+/** A timer that remembers its remaining time to pause and resume (renders nothing) */
 function ToastTimer({
   id,
   duration,

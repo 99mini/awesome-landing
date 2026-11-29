@@ -1,8 +1,8 @@
 import { globalStyle, style } from "@vanilla-extract/css";
 
 /**
- * 구조 스타일만. 색·모서리·그림자는 toastClassName 으로 준다.
- * 화면 구석에 고정하려면 className 에 position: fixed 와 위치를 준다.
+ * Structural styles only. Give colors, corners and shadows with toastClassName.
+ * To pin it to a corner of the screen, give className position: fixed and an offset.
  */
 export const region = style({
   width: "100%",
@@ -23,7 +23,7 @@ export const list = style({
   listStyle: "none",
 });
 
-/** 겹친 더미 — 모두 같은 칸에 두고, 뒤 알림이 비어져 나올 자리를 아래에 남긴다 */
+/** The collapsed pile: every toast in one cell, with room below for the ones behind to peek out */
 export const stacked = style({
   paddingBottom: 20,
 });

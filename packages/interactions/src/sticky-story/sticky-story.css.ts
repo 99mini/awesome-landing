@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
-/** 구조만 — 단계 높이와 고정 위치는 CSS 변수로 연다 */
+/** Structure only; step height and the sticky offset are CSS variables */
 export const root = style({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",

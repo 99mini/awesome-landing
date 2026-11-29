@@ -4,13 +4,13 @@ import { cx } from "../lib/cx.ts";
 import { visuallyHidden } from "../lib/visually-hidden.css.ts";
 import * as css from "./number-ticker.css.ts";
 
-interface NumberTickerProps {
+export interface NumberTickerProps {
   value: number;
-  /** 자릿수가 굴러가는 시간(s) */
+  /** Time for a digit to roll (s) */
   duration?: number;
-  /** 오른쪽 자리부터 늦게 출발하는 간격(s) — 0 이면 한꺼번에 */
+  /** Delay between digits, starting from the right (s); 0 rolls them together */
   stagger?: number;
-  /** Intl.NumberFormat 옵션 (천 단위 구분 등) */
+  /** Intl.NumberFormat options (grouping…) */
   format?: Intl.NumberFormatOptions;
   locale?: string;
   className?: string;
@@ -19,10 +19,10 @@ interface NumberTickerProps {
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 /**
- * 자릿수마다 0~9 를 세로로 쌓은 기둥을 굴려 숫자를 바꾼다.
- * - 처음에는 화면에 들어올 때 0 에서부터 굴러간다.
- * - 나중에 생긴 자리는 0 을 거치지 않고 제 숫자로 작게 나타나 커지고, 기존 자리는 layout 으로 옆으로 비켜난다.
- * 스크린 리더는 숨긴 텍스트로 숫자 전체를 한 번에 읽고, 굴러가는 기둥은 aria-hidden.
+ * Changes a number by rolling a 0–9 column per digit.
+ * - The first time, digits roll up from 0 when it scrolls into view.
+ * - Digits added later grow in place at their value instead of rolling from 0, and existing digits move aside with layout.
+ * Screen readers read the whole number once from hidden text; the rolling columns are aria-hidden.
  */
 export function NumberTicker({
   value,
@@ -95,11 +95,9 @@ export function NumberTicker({
 }
 
 /**
- * 0~9 기둥. 처음 생길 때의 위치를 기억해 거기서 시작하고, 목표 숫자로 굴린다.
- * whileInView 로 굴린다 — Motion 기능 묶음(LazyMotion)이 늦게 와도 그때 관찰을 시작해 놓치지 않는다.
- * (useInView 로 animate 값을 바꾸면, 페이지 맨 위처럼 기능이 오기 전에 이미 보이는 경우 0 에 멈춰 있었다.
- *  animate() 로 직접 굴리면 애니메이션 엔진이 첫 로드에 끌려 들어온다)
- * 한 번 보인 뒤에는 목표가 바뀌면 그리로 굴러간다. 기둥은 창(column) 밖이 잘려 있어 조금만 보여도 본 것으로 친다.
+ * A 0–9 column. Remembers where it started and rolls to the target digit.
+ * Rolls with whileInView, so it still starts when Motion's features (LazyMotion) arrive late.
+ * Once seen, it rolls to each new target. The column is clipped, so a sliver in view counts as seen.
  */
 function Reel({
   digit,

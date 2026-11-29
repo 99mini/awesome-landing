@@ -1,6 +1,6 @@
 import { globalStyle, style } from "@vanilla-extract/css";
 
-/** 구조 스타일만. 손잡이 색은 handleClassName 으로, 선 색은 color(currentColor) 로 */
+/** Structural styles only. Color the handle with handleClassName and the line with color (currentColor) */
 export const root = style({
   position: "relative",
   display: "grid",
@@ -11,13 +11,13 @@ export const root = style({
   userSelect: "none",
 });
 
-/** 두 화면을 같은 칸에 겹친다 */
+/** Stacks both views in the same cell */
 export const layer = style({
   gridArea: "1 / 1",
   minWidth: 0,
 });
 
-/** 선과 손잡이를 담은 덮개 — 전체 크기로 겹쳐 두고 transform 으로 옮긴다 */
+/** Overlay holding the line and handle, full size and moved with transform */
 export const track = style({
   gridArea: "1 / 1",
   position: "relative",

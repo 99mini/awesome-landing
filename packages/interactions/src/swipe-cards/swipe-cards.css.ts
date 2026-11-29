@@ -5,7 +5,7 @@ export const stack = style({
   display: "grid",
 });
 
-/** 모든 카드를 같은 칸에 겹친다 */
+/** Stacks every card in the same cell */
 export const card = style({
   gridArea: "1 / 1",
   cursor: "grab",

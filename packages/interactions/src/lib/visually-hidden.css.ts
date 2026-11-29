@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
-/** 화면에는 안 보이지만 스크린 리더는 읽는 텍스트 */
+/** Text hidden on screen but read by screen readers */
 export const visuallyHidden = style({
   position: "absolute",
   width: 1,

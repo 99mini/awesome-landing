@@ -62,7 +62,7 @@ export function GalleryPalette() {
       contained={false}
       hotkey={modalOpen ? false : "global"}
       label="Search the gallery"
-      placeholder="Search interactions and filters"
+      labels={{ placeholder: "Search interactions and filters" }}
       className={css.root}
       panelClassName={css.panel}
       trigger={

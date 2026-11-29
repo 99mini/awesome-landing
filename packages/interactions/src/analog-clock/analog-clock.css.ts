@@ -1,6 +1,6 @@
 import { style } from "@vanilla-extract/css";
 
-/** 색은 currentColor 기반 — 부모의 color 로 문자판 전체가 바뀐다. 초침은 --clock-accent */
+/** Colors follow currentColor, so the parent's color recolors the whole face. The second hand uses --clock-accent */
 export const face = style({
   display: "block",
   overflow: "visible",
