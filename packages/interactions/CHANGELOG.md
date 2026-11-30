@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `SegmentedControl`: mutually exclusive options whose highlight slides to the chosen one. Built on native radio buttons (arrow keys, form submission via `name`).
+
 ## 0.2.0
 
 ### Breaking changes
