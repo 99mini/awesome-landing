@@ -17,7 +17,8 @@
   `source` 조건이면 소스, 아니면 빌드 결과(`dist`)로 풀린다 (tsconfig.base 의 `customConditions` 도 같은 이유).
 - `@99mini/interactions` 는 바깥에서 쓸 수 있게 빌드된다(`vite build` + `tsc`, CSS 는 `@layer awesome` 로 감쌈).
   npm 공개 패키지다 — 공개 API(`index.ts` export, props, CSS 변수)를 바꾸면 `packages/interactions` 의 `version` 과 `CHANGELOG.md` 를
-  함께 올린다. `pnpm check:package` 가 tarball 내용을 확인한다(CI). 배포는 사람이 Release 워크플로로 한다.
+  함께 올린다. `pnpm check:package` 가 tarball 내용을 확인한다(CI).
+  배포는 Release 워크플로가 main 병합마다 한다: 버전을 올린 PR 이 병합되면 정식(latest · 태그 · GitHub Release), 그 밖에는 canary.
   공개 규칙: props 타입은 `<Name>Props` 로 export, 문서 주석(`/** */`)은 영어(타입 선언에 실려 npm 사용자에게 보인다, `//` 는 한국어 가능).
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
   `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 — 컴포넌트 구조 스타일을

@@ -1,9 +1,21 @@
-# @99mini/interactions 를 npm 에 올린다. 손으로 실행할 때만 돈다 (Actions → Release → Run workflow).
-# 토큰을 저장하지 않는다 — npm 의 Trusted Publisher(OIDC)로 이 워크플로만 올릴 수 있게 한다.
-# 등록 방법은 README 의 "npm 배포".
+# @99mini/interactions 를 npm 에 올린다. 패키지에 영향을 주는 변경이 main 에 병합될 때마다 돈다.
+#   - packages/interactions 의 version 을 올린 PR 이 병합되면: 정식(latest) + 태그 v<버전> + GitHub Release
+#   - 그 밖의 병합: canary (npm i @99mini/interactions@canary)
+# 무엇을 낼지는 scripts/release-plan.mjs 가 정한다. 토큰을 두지 않는다 — npm Trusted Publisher(OIDC).
 name: Release
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/interactions/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".pnpmfile.mjs"
+      - "scripts/check-package.mjs"
+      - "scripts/release-*.mjs"
+      - ".github/workflows/release.yml"
+  # 실패한 배포를 다시 돌릴 때 (main 에서만)
   workflow_dispatch:
     inputs:
       dry-run:
@@ -14,6 +26,7 @@ on:
 permissions:
   contents: read
 
+# 하나씩 차례로 — 앞의 배포를 끊지 않는다
 concurrency:
   group: release
   cancel-in-progress: false
@@ -24,23 +37,37 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - name: Version is not on npm yet
-        run: |
-          name=$(node -p "require('./packages/interactions/package.json').name")
-          version=$(node -p "require('./packages/interactions/package.json').version")
-          status=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$name/$version")
-          if [ "$status" = 200 ]; then
-            echo "::error::$name@$version 은 이미 npm 에 있습니다. packages/interactions 의 version 과 CHANGELOG.md 를 올려 병합한 뒤 다시 실행하세요."
-            exit 1
-          fi
-      - run: pnpm check
+      - name: Decide stable or canary
+        id: plan
+        run: node scripts/release-plan.mjs
+      # 정식 버전 그대로 검사한다 (CHANGELOG 항목까지) — canary 는 그 뒤에 버전만 바꾼다
       - run: pnpm check:package
+      - name: Set the canary version
+        if: steps.plan.outputs.kind == 'canary'
+        working-directory: packages/interactions
+        run: npm version "${{ steps.plan.outputs.version }}" --no-git-tag-version --ignore-scripts
       - run: pnpm --filter @99mini/interactions pack --pack-destination "$RUNNER_TEMP"
-      # 검사한 tarball 을 그대로 올린다. 이미 있는 버전이면 npm 이 거절한다
       - name: Publish
-        run: npm publish "$RUNNER_TEMP"/99mini-interactions-*.tgz --access public ${{ inputs.dry-run && '--dry-run' || '' }}
+        if: steps.plan.outputs.publish == 'true'
+        run: >-
+          npm publish "$RUNNER_TEMP/99mini-interactions-${{ steps.plan.outputs.version }}.tgz"
+          --access public --tag ${{ steps.plan.outputs.tag }} $DRY_RUN
+      - name: Tag and GitHub Release
+        if: steps.plan.outputs.kind == 'stable' && !inputs.dry-run
+        run: |
+          VERSION="${{ steps.plan.outputs.version }}"
+          node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" "$RUNNER_TEMP/99mini-interactions-$VERSION.tgz" \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Summary
+        run: |
+          echo "### ${{ steps.plan.outputs.kind }} ${{ steps.plan.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "npm publish: ${{ steps.plan.outputs.publish }} ${DRY_RUN}" >> "$GITHUB_STEP_SUMMARY"
