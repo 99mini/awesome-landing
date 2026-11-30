@@ -1,5 +1,6 @@
 import {
   BottomSheet,
+  SegmentedControl,
   CommandPalette,
   ToastStack,
   type Toast,
@@ -371,5 +372,37 @@ export const PhotoViewerFollowsActiveIdAndZooms: StoryObj = {
     await waitFor(() => expect(canvas.getByText("open: none")).toBeInTheDocument(), {
       timeout: 3000,
     });
+  },
+};
+
+export const SegmentedControlIsARadioGroup: StoryObj = {
+  render: () => (
+    <form aria-label="Filters">
+      <SegmentedControl
+        label="Range"
+        name="range"
+        options={[
+          { value: "day", label: "Day" },
+          { value: "week", label: "Week", disabled: true },
+          { value: "month", label: "Month" },
+        ]}
+      />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("group", { name: "Range" });
+    const day = within(group).getByRole("radio", { name: "Day" });
+    await expect(day).toBeChecked();
+    await userEvent.click(day);
+    // 화살표는 브라우저 라디오 그룹 동작 그대로 — 꺼진 칸은 건너뛴다
+    await userEvent.keyboard("{ArrowRight}");
+    const month = within(group).getByRole("radio", { name: "Month" });
+    await expect(month).toBeChecked();
+    await expect(month).toHaveFocus();
+    await expect(month.closest("label")).toHaveAttribute("data-checked");
+    // 폼에 이름으로 실린다
+    const form = canvasElement.querySelector("form")!;
+    await expect(new FormData(form).get("range")).toBe("month");
   },
 };

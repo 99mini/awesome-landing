@@ -50,6 +50,11 @@ export {
   ScrollHighlight,
   type ScrollHighlightProps,
 } from "./scroll-highlight/scroll-highlight.tsx";
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentedOption,
+} from "./segmented-control/segmented-control.tsx";
 export { SevenSegment, type SevenSegmentProps } from "./seven-segment/seven-segment.tsx";
 export { SplitText, type SplitTextProps } from "./split-text/split-text.tsx";
 export { StickyStory, type StickyStoryProps } from "./sticky-story/sticky-story.tsx";
