@@ -1,0 +1,11 @@
+// 사용법: node scripts/release-notes.mjs <버전>
+// CHANGELOG.md 에서 그 버전의 항목만 꺼내 출력한다 (GitHub Release 본문)
+import { readFileSync } from "node:fs";
+
+const version = process.argv[2];
+const text = readFileSync("packages/interactions/CHANGELOG.md", "utf8");
+const start = text.indexOf(`\n## ${version}\n`);
+if (start < 0) throw new Error(`CHANGELOG.md 에 ${version} 항목이 없다`);
+const body = text.slice(start + `\n## ${version}\n`.length);
+const end = body.search(/\n## \d/);
+console.log((end < 0 ? body : body.slice(0, end)).trim());
