@@ -25,7 +25,7 @@ export { CountUp, type CountUpProps } from "./count-up/count-up.tsx";
 export { CursorFollower, type CursorFollowerProps } from "./cursor-follower/cursor-follower.tsx";
 export { MagneticButton, type MagneticButtonProps } from "./magnetic-button/magnetic-button.tsx";
 export { LineDraw, type LineDrawProps } from "./line-draw/line-draw.tsx";
-export { Marquee, type MarqueeProps } from "./marquee/marquee.tsx";
+export { Marquee, type MarqueeLabels, type MarqueeProps } from "./marquee/marquee.tsx";
 export {
   MorphModal,
   type MorphModalLabels,

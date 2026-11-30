@@ -2,6 +2,7 @@ import {
   BottomSheet,
   SegmentedControl,
   ScrollProgress,
+  Marquee,
   CommandPalette,
   ToastStack,
   type Toast,
@@ -433,5 +434,27 @@ export const ScrollProgressReportsHowFarYouAre: StoryObj = {
     const box = canvas.getByRole("region", { name: "Box" });
     box.scrollTop = box.scrollHeight;
     await waitFor(() => expect(bar).toHaveValue(100));
+  },
+};
+
+export const MarqueePausesWithItsButtonAndFocus: StoryObj = {
+  render: () => (
+    <Marquee control duration={4}>
+      <a href="#one">One</a>
+      <span>Two</span>
+    </Marquee>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const track = canvasElement.querySelector<HTMLElement>("[aria-hidden]")!.parentElement!;
+    const state = () => getComputedStyle(track).animationPlayState;
+    await expect(state()).toBe("running");
+    await userEvent.click(canvas.getByRole("button", { name: "Pause scrolling" }));
+    await expect(state()).toBe("paused");
+    await userEvent.click(canvas.getByRole("button", { name: "Resume scrolling" }));
+    await expect(state()).toBe("running");
+    // 안의 링크에 포커스가 가도 멈춘다 (키보드로 읽는 동안)
+    canvas.getAllByRole("link", { name: "One" })[0]!.focus();
+    await expect(state()).toBe("paused");
   },
 };
