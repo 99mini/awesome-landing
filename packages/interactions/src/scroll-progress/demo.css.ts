@@ -8,25 +8,20 @@ export const area = style({
   minHeight: 300,
 });
 
-export const box = style({
+// 머리글 + 스크롤 상자를 한 장의 카드로
+export const card = style({
+  display: "grid",
   width: "min(100%, 420px)",
-  height: 260,
-  overflowY: "auto",
+  overflow: "hidden",
   borderRadius: vars.radius.md,
   background: vars.color.surface,
   color: vars.color.text,
-  selectors: { "&:focus-visible": { outline: `2px solid ${vars.color.accent}`, outlineOffset: 2 } },
 });
 
-// 위에 붙어 있는 머리글 — 글이 그 밑으로 지나간다
 export const header = style({
-  position: "sticky",
-  top: 0,
-  zIndex: 1,
   display: "grid",
   gap: 8,
   paddingTop: 12,
-  background: vars.color.surface,
 });
 
 export const title = style({ paddingInline: 20, fontWeight: 700 });
@@ -35,6 +30,14 @@ export const progress = style({
   height: 4,
   color: vars.color.signal,
   background: vars.color.border,
+});
+
+export const box = style({
+  height: 216,
+  overflowY: "auto",
+  selectors: {
+    "&:focus-visible": { outline: `2px solid ${vars.color.accent}`, outlineOffset: -2 },
+  },
 });
 
 export const paragraph = style({

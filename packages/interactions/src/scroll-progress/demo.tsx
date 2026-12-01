@@ -16,15 +16,9 @@ export default function Demo({ smooth = 1 }: ControlValues) {
   const box = useRef<HTMLElement>(null);
   return (
     <div className={css.area}>
-      <section
-        ref={box}
-        className={css.box}
-        aria-label="Reading box"
-        // 스크롤되는 상자는 키보드로도 들어와 내릴 수 있어야 한다
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
-      >
-        <header className={css.header}>
+      <div className={css.card}>
+        {/* 머리글은 스크롤 상자 밖 — 막대는 아래 상자의 스크롤을 잰다 */}
+        <div className={css.header}>
           <span className={css.title}>How the bar works</span>
           <ScrollProgress
             container={box}
@@ -32,13 +26,22 @@ export default function Demo({ smooth = 1 }: ControlValues) {
             smooth={smooth === 1}
             className={css.progress}
           />
-        </header>
-        {PARAGRAPHS.map((text) => (
-          <p key={text} className={css.paragraph}>
-            {text}
-          </p>
-        ))}
-      </section>
+        </div>
+        <section
+          ref={box}
+          className={css.box}
+          aria-label="Reading box"
+          // 스크롤되는 상자는 키보드로도 들어와 내릴 수 있어야 한다
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+        >
+          {PARAGRAPHS.map((text) => (
+            <p key={text} className={css.paragraph}>
+              {text}
+            </p>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }
