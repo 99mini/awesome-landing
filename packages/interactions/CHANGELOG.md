@@ -5,6 +5,7 @@
 ### Added
 
 - `SegmentedControl`: mutually exclusive options whose highlight slides to the chosen one. Built on native radio buttons (arrow keys, form submission via `name`).
+- `ScrollProgress`: a bar that fills as you scroll the page, a box (`container`) or one element (`target`). With `label` it is a progressbar for screen readers.
 
 ## 0.2.0
 

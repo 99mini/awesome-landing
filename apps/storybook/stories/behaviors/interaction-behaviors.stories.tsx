@@ -1,6 +1,7 @@
 import {
   BottomSheet,
   SegmentedControl,
+  ScrollProgress,
   CommandPalette,
   ToastStack,
   type Toast,
@@ -16,7 +17,7 @@ import {
 } from "@99mini/interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 /** 렌더만으로는 알 수 없는 동작을 확인하는 스토리들 */
 const meta = {
@@ -404,5 +405,33 @@ export const SegmentedControlIsARadioGroup: StoryObj = {
     // 폼에 이름으로 실린다
     const form = canvasElement.querySelector("form")!;
     await expect(new FormData(form).get("range")).toBe("month");
+  },
+};
+
+function ScrollBox() {
+  const box = useRef<HTMLElement>(null);
+  return (
+    <section
+      ref={box}
+      aria-label="Box"
+      style={{ height: 120, overflowY: "auto" }}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+    >
+      <ScrollProgress container={box} label="Reading progress" smooth={false} />
+      <div style={{ height: 600 }} />
+    </section>
+  );
+}
+
+export const ScrollProgressReportsHowFarYouAre: StoryObj = {
+  render: () => <ScrollBox />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = canvas.getByRole("progressbar", { name: "Reading progress" });
+    await expect(bar).toHaveValue(0);
+    const box = canvas.getByRole("region", { name: "Box" });
+    box.scrollTop = box.scrollHeight;
+    await waitFor(() => expect(bar).toHaveValue(100));
   },
 };

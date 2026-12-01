@@ -45,6 +45,7 @@ export {
 } from "./reorder-list/reorder-list.tsx";
 export { Parallax, type ParallaxProps } from "./parallax/parallax.tsx";
 export { NumberTicker, type NumberTickerProps } from "./number-ticker/number-ticker.tsx";
+export { ScrollProgress, type ScrollProgressProps } from "./scroll-progress/scroll-progress.tsx";
 export { ScrollReveal, type ScrollRevealProps } from "./scroll-reveal/scroll-reveal.tsx";
 export {
   ScrollHighlight,
