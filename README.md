@@ -84,10 +84,10 @@ Tailwind 에서 `layer(...)` 없이 가져오면 `awesome` 레이어가 utilitie
 
 배포는 `.github/workflows/release.yml` 이 패키지에 영향을 주는 변경이 main 에 병합될 때마다 한다.
 
-| 병합한 것                                                         | 배포                                                                             |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `packages/interactions` 의 `version` 과 `CHANGELOG.md` 를 올린 PR | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전) |
-| 그 밖의 변경                                                      | canary: `<다음 패치>-canary.<시각>.g<커밋>`, `npm i @99mini/interactions@canary` |
+| 병합한 것                                                         | 배포                                                                                                                  |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `packages/interactions` 의 `version` 과 `CHANGELOG.md` 를 올린 PR | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전)                                      |
+| 그 밖의 변경                                                      | canary: npm `<다음 패치>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 패치>-<커밋 8자리>` |
 
 어느 쪽인지는 태그 `v<버전>` 이 이미 있는지로 정한다(`scripts/release-plan.mjs`). 실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run).
 
