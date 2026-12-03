@@ -7,7 +7,7 @@ const WORDS = ["React", "Motion", "Vanilla Extract", "Vite", "TypeScript"];
 
 export default function Demo({ duration }: ControlValues) {
   return (
-    <Marquee className={css.marquee} duration={duration}>
+    <Marquee control className={css.marquee} controlClassName={css.control} duration={duration}>
       {WORDS.map((word) => (
         <Fragment key={word}>
           <span className={css.item}>{word}</span>

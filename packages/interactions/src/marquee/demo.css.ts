@@ -14,3 +14,10 @@ export const item = style({
 export const dot = style({
   color: vars.color.signal,
 });
+
+export const control = style({
+  border: `1px solid ${vars.color.border}`,
+  background: vars.color.surface,
+  color: vars.color.text,
+  selectors: { "&:focus-visible": { outline: `2px solid ${vars.color.accent}`, outlineOffset: 2 } },
+});

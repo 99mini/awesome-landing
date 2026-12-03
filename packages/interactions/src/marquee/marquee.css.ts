@@ -1,4 +1,4 @@
-import { createVar, keyframes, style } from "@vanilla-extract/css";
+import { createVar, globalStyle, keyframes, style } from "@vanilla-extract/css";
 
 export const durationVar = createVar();
 export const gapVar = createVar();
@@ -9,6 +9,8 @@ const scroll = keyframes({
 });
 
 export const viewport = style({
+  flex: 1,
+  minWidth: 0,
   overflow: "hidden",
   // 양 끝을 부드럽게 흐리게
   // mask 는 알파만 쓰므로 불투명한 currentColor 로 충분하다
@@ -33,7 +35,39 @@ export const reverse = style({
 export const pausable = style({
   selectors: {
     [`${viewport}:hover &`]: { animationPlayState: "paused" },
+    // 안의 링크 등에 포커스가 있을 때도 — 키보드로 읽는 동안 흘러가지 않게
+    [`${viewport}:focus-within &`]: { animationPlayState: "paused" },
   },
+});
+
+export const paused = style({ animationPlayState: "paused" });
+
+/** Holds the band and the pause button side by side (only with `control`) */
+export const root = style({
+  display: "flex",
+  alignItems: "center",
+  gap: 8,
+  minWidth: 0,
+});
+
+export const control = style({
+  display: "grid",
+  placeItems: "center",
+  flexShrink: 0,
+  width: 32,
+  height: 32,
+  cursor: "pointer",
+  selectors: { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 } },
+  // 동작 줄이기에서는 처음부터 멈춰 있으므로 버튼도 필요 없다
+  "@media": { "(prefers-reduced-motion: reduce)": { display: "none" } },
+});
+
+globalStyle(`:where(${control})`, {
+  padding: 0,
+  border: "1px solid currentColor",
+  borderRadius: 999,
+  background: "transparent",
+  color: "inherit",
 });
 
 export const group = style({

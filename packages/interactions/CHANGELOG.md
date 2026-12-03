@@ -6,6 +6,11 @@
 
 - `SegmentedControl`: mutually exclusive options whose highlight slides to the chosen one. Built on native radio buttons (arrow keys, form submission via `name`).
 - `ScrollProgress`: a bar that fills as you scroll the page, a box (`container`) or one element (`target`). With `label` it is a progressbar for screen readers.
+- `Marquee`: `control` shows a pause / resume button (content moving for more than five seconds needs a way to stop it, WCAG 2.2.2), `paused` / `onPausedChange` to drive it yourself, and `labels`. It also pauses while focus is inside it, not only on hover.
+
+### Fixed
+
+- `Marquee`: the hidden duplicate copy (used for the seamless loop) is now `inert`, so links inside it no longer take keyboard focus.
 
 ## 0.2.0
 
