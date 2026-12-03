@@ -1,6 +1,6 @@
 # @99mini/interactions 를 npm 에 올린다. 패키지에 영향을 주는 변경이 main 에 병합될 때마다 돈다.
 #   - packages/interactions 의 version 을 올린 PR 이 병합되면: 정식(latest) + 태그 v<버전> + GitHub Release
-#   - 그 밖의 병합: canary (npm i @99mini/interactions@canary)
+#   - 그 밖의 병합: canary (npm i @99mini/interactions@canary) + 태그 v<다음 패치>-<커밋 8자리>
 # 무엇을 낼지는 scripts/release-plan.mjs 가 정한다. 토큰을 두지 않는다 — npm Trusted Publisher(OIDC).
 name: Release
 
@@ -67,7 +67,17 @@ jobs:
           node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" "$RUNNER_TEMP/99mini-interactions-$VERSION.tgz" \
             --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      # 이미 있으면(같은 커밋을 다시 돌린 경우) 그대로 둔다
+      - name: Tag the canary
+        if: steps.plan.outputs.kind == 'canary' && !inputs.dry-run
+        run: |
+          TAG="${{ steps.plan.outputs.gitTag }}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          fi
       - name: Summary
         run: |
-          echo "### ${{ steps.plan.outputs.kind }} ${{ steps.plan.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ${{ steps.plan.outputs.kind }} ${{ steps.plan.outputs.version }} (${{ steps.plan.outputs.gitTag }})" >> "$GITHUB_STEP_SUMMARY"
           echo "npm publish: ${{ steps.plan.outputs.publish }} ${DRY_RUN}" >> "$GITHUB_STEP_SUMMARY"
