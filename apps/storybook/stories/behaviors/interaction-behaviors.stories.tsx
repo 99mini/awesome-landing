@@ -43,7 +43,10 @@ export const TextScrambleResolves: StoryObj = {
 export const CountUpReachesTarget: StoryObj = {
   render: () => <CountUp to={12800} duration={0.4} locale="en-US" />,
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement).toHaveTextContent("12,800"), { timeout: 3000 });
+    // 화면에 들어와야 센다 (IntersectionObserver) — CI 의 브라우저에서 들어온 신호가 늦게 오는 일이 있어
+    // 확실히 화면 안에 두고, 넉넉히 기다린다
+    canvasElement.scrollIntoView({ block: "center" });
+    await waitFor(() => expect(canvasElement).toHaveTextContent("12,800"), { timeout: 10_000 });
   },
 };
 
