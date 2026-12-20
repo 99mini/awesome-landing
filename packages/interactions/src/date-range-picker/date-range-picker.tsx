@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  type ChangeEvent,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, type ChangeEvent, type ReactNode } from "react";
 import { cx } from "../lib/cx.ts";
 import * as css from "./date-range-picker.css.ts";
 
@@ -132,7 +126,9 @@ export function DateRangePickerPresets({ presets, className }: DateRangePickerPr
         <button
           key={preset.id}
           type="button"
-          onClick={() => setRange(typeof preset.range === "function" ? preset.range() : preset.range)}
+          onClick={() =>
+            setRange(typeof preset.range === "function" ? preset.range() : preset.range)
+          }
         >
           {preset.label}
         </button>
@@ -154,9 +150,7 @@ export function DateRangePickerSummary({
 }: DateRangePickerSummaryProps) {
   const { value } = useDateRangePicker();
   const text =
-    value.start || value.end
-      ? `${value.start ?? "…"}${separator}${value.end ?? "…"}`
-      : emptyLabel;
+    value.start || value.end ? `${value.start ?? "…"}${separator}${value.end ?? "…"}` : emptyLabel;
 
   return <span className={className}>{text}</span>;
 }

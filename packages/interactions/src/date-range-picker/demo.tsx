@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { Popover } from "../popover/popover.tsx";
-import {
-  DateRangePicker,
-  type DateRange,
-  type DateRangePreset,
-} from "./date-range-picker.tsx";
+import { DateRangePicker, type DateRange, type DateRangePreset } from "./date-range-picker.tsx";
 import * as css from "./demo.css.ts";
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
@@ -25,7 +21,11 @@ export default function Demo() {
 
   return (
     <Popover
-      trigger={<DateRangePicker.Root value={range}><DateRangePicker.Summary /></DateRangePicker.Root>}
+      trigger={
+        <DateRangePicker.Root value={range}>
+          <DateRangePicker.Summary />
+        </DateRangePicker.Root>
+      }
       label="Date range"
       panelClassName={css.panel}
     >
