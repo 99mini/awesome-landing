@@ -89,6 +89,7 @@ export {
   type ComboboxContentProps,
   type ComboboxOptionProps,
   type ComboboxValuesProps,
+  type ComboboxLabels,
 } from "./combobox/combobox";
 
 export {

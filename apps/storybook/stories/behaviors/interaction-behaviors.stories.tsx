@@ -15,6 +15,9 @@ import {
   PhotoViewer,
   SevenSegment,
   TextScramble,
+  Select,
+  Combobox,
+  DateRangePicker,
 } from "@99mini/interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
@@ -476,5 +479,108 @@ export const MarqueePausesWithItsButtonAndFocus: StoryObj = {
     // 안의 링크에 포커스가 가도 멈춘다 (키보드로 읽는 동안)
     canvas.getAllByRole("link", { name: "One" })[0]!.focus();
     await expect(state()).toBe("paused");
+  },
+};
+
+export const SelectIsReachableAndSubmitsItsValue: StoryObj = {
+  render: () => (
+    <form aria-label="Filters">
+      <button type="button">Before</button>
+      <Select.Root label="Status" name="status">
+        <Select.Option value="draft" disabled>
+          Draft
+        </Select.Option>
+        <Select.Option value="active">Active</Select.Option>
+        <Select.Option value="paused">Paused</Select.Option>
+      </Select.Root>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvasElement.querySelector("form")!;
+    await expect(new FormData(form).get("status")).toBe("");
+    // 아직 고르지 않았어도 Tab 으로 들어온다 — 꺼진 옵션은 건너뛰고 첫 켜진 옵션으로
+    await userEvent.click(canvas.getByRole("button", { name: "Before" }));
+    await userEvent.tab();
+    await expect(canvas.getByRole("option", { name: "Active" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(canvas.getByRole("option", { name: "Paused" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(new FormData(form).get("status")).toBe("paused");
+  },
+};
+
+export const SelectDisabledTurnsEverythingOff: StoryObj = {
+  render: () => (
+    <form aria-label="Filters">
+      <Select.Root label="Status" name="status" defaultValue="active" disabled>
+        <Select.Option value="active">Active</Select.Option>
+        <Select.Option value="paused">Paused</Select.Option>
+      </Select.Root>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const options = canvas.getAllByRole<HTMLButtonElement>("option");
+    await expect(options.every((option) => option.disabled)).toBe(true);
+    // 꺼진 필드는 폼에 실리지 않는다 (네이티브 필드와 같다)
+    await expect(new FormData(canvasElement.querySelector("form")!).has("status")).toBe(false);
+  },
+};
+
+export const ComboboxSubmitsEveryChosenValue: StoryObj = {
+  render: () => (
+    <form aria-label="Filters">
+      <Combobox.Root label="People" name="people" multiple defaultValue={["ada"]}>
+        <Combobox.Values />
+        <Combobox.Input placeholder="Search" />
+        <Combobox.Content>
+          <Combobox.Option value="ada" label="Ada Lovelace" />
+          <Combobox.Option value="grace" label="Grace Hopper" />
+        </Combobox.Content>
+      </Combobox.Root>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const form = canvasElement.querySelector("form")!;
+    const input = canvas.getByRole("combobox", { name: "People" });
+    await expect(canvas.getByRole("group", { name: "People" })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("option", { name: "Grace Hopper" }));
+    await expect(new FormData(form).getAll("people")).toEqual(["ada", "grace"]);
+    // 첫 옵션에서 ↑ 는 검색창으로
+    await userEvent.click(input);
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(canvas.getByRole("option", { name: "Ada Lovelace" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(input).toHaveFocus();
+    // 고른 값 목록에서 지우면 폼에서도 빠진다
+    const values = canvas.getByRole("group", { name: "Selected values" });
+    await userEvent.click(within(values).getByRole("button", { name: /ada/ }));
+    await expect(new FormData(form).getAll("people")).toEqual(["grace"]);
+  },
+};
+
+export const DateRangePickerFieldsHaveFormNames: StoryObj = {
+  render: () => (
+    <form aria-label="Filters">
+      <DateRangePicker.Root defaultValue={{ start: "2026-01-01", end: "2026-01-31" }}>
+        <DateRangePicker.Fields startName="from" endName="to" />
+      </DateRangePicker.Root>
+      <DateRangePicker.Root disabled defaultValue={{ start: "2026-02-01" }}>
+        <DateRangePicker.Fields startName="off" />
+        <DateRangePicker.Presets presets={[{ id: "none", label: "Clear", range: {} }]} />
+      </DateRangePicker.Root>
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const data = new FormData(canvasElement.querySelector("form")!);
+    await expect(data.get("from")).toBe("2026-01-01");
+    await expect(data.get("to")).toBe("2026-01-31");
+    await expect(data.has("off")).toBe(false);
+    await expect(canvas.getByRole("button", { name: "Clear" })).toBeDisabled();
   },
 };

@@ -14,6 +14,7 @@ interface DateRangeContextValue {
   setRange: (value: DateRange) => void;
   min?: string;
   max?: string;
+  disabled: boolean;
 }
 
 const DateRangeContext = createContext<DateRangeContextValue | null>(null);
@@ -30,6 +31,8 @@ export interface DateRangePickerRootProps {
   onValueChange?: (value: DateRange) => void;
   min?: string;
   max?: string;
+  /** Turns off the date fields and the presets, and leaves the dates out of form submission */
+  disabled?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -40,6 +43,7 @@ export function DateRangePickerRoot({
   onValueChange,
   min,
   max,
+  disabled = false,
   children,
   className,
 }: DateRangePickerRootProps) {
@@ -57,6 +61,7 @@ export function DateRangePickerRoot({
         value,
         min,
         max,
+        disabled,
         setStart: (start) => setRange({ ...value, start: start || undefined }),
         setEnd: (end) => setRange({ ...value, end: end || undefined }),
         setRange,
@@ -70,15 +75,21 @@ export function DateRangePickerRoot({
 export interface DateRangePickerFieldsProps {
   startLabel?: string;
   endLabel?: string;
+  /** Form field name of the start date (submitted as `YYYY-MM-DD`, or empty) */
+  startName?: string;
+  /** Form field name of the end date (submitted as `YYYY-MM-DD`, or empty) */
+  endName?: string;
   className?: string;
 }
 
 export function DateRangePickerFields({
   startLabel = "Start date",
   endLabel = "End date",
+  startName,
+  endName,
   className,
 }: DateRangePickerFieldsProps) {
-  const { value, setStart, setEnd, min, max } = useDateRangePicker();
+  const { value, setStart, setEnd, min, max, disabled } = useDateRangePicker();
 
   return (
     <div className={cx(css.fields, className)}>
@@ -86,6 +97,8 @@ export function DateRangePickerFields({
         <span>{startLabel}</span>
         <input
           type="date"
+          name={startName}
+          disabled={disabled}
           value={value.start ?? ""}
           min={min}
           max={value.end ?? max}
@@ -96,6 +109,8 @@ export function DateRangePickerFields({
         <span>{endLabel}</span>
         <input
           type="date"
+          name={endName}
+          disabled={disabled}
           value={value.end ?? ""}
           min={value.start ?? min}
           max={max}
@@ -118,7 +133,7 @@ export interface DateRangePickerPresetsProps {
 }
 
 export function DateRangePickerPresets({ presets, className }: DateRangePickerPresetsProps) {
-  const { setRange } = useDateRangePicker();
+  const { setRange, disabled } = useDateRangePicker();
 
   return (
     <div className={cx(css.presets, className)}>
@@ -126,6 +141,7 @@ export function DateRangePickerPresets({ presets, className }: DateRangePickerPr
         <button
           key={preset.id}
           type="button"
+          disabled={disabled}
           onClick={() =>
             setRange(typeof preset.range === "function" ? preset.range() : preset.range)
           }

@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -13,8 +14,13 @@ import * as css from "./select.css";
 // <select>·<option> 으로는 이 구성을 만들 수 없다
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
 
+const ENABLED_OPTION = '[role="option"]:not([aria-disabled="true"])';
+
 interface SelectContextValue {
   value?: string;
+  // Tab 으로 들어올 옵션 — 고른 값, 없거나 꺼져 있으면 첫 번째 켜진 옵션
+  tabStop?: string;
+  disabled: boolean;
   onValueChange: (value: string) => void;
 }
 
@@ -25,6 +31,10 @@ export interface SelectRootProps {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   label: string;
+  /** Form field name; the chosen value is submitted with the form (an empty string when nothing is chosen) */
+  name?: string;
+  /** Turns off every option and leaves the value out of form submission */
+  disabled?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -34,12 +44,26 @@ export function SelectRoot({
   defaultValue,
   onValueChange,
   label,
+  name,
+  disabled = false,
   children,
   className,
 }: SelectRootProps) {
   const [inner, setInner] = useState(defaultValue);
   const value = controlled ?? inner;
   const rootRef = useRef<HTMLDivElement>(null);
+  const [tabStop, setTabStop] = useState<string>();
+
+  // 고른 값이 없으면 옵션이 모두 tabIndex -1 이라 Tab 으로 들어올 수 없다 — 첫 켜진 옵션을 찾아 둔다
+  // (옵션은 children 이라 무엇이 있는지 DOM 을 봐야 안다 — 값·children 이 바뀔 때마다)
+  useLayoutEffect(() => {
+    const options = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>(ENABLED_OPTION) ?? [],
+    );
+    const stop = options.find((option) => option.dataset.value === value) ?? options[0];
+    setTabStop(stop?.dataset.value);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- 옵션의 DOM 이 바뀌는 때를 알리는 값들
+  }, [value, disabled, children]);
 
   const setValue = (next: string) => {
     if (controlled === undefined) setInner(next);
@@ -51,9 +75,7 @@ export function SelectRoot({
     target: "first" | "last" | "next" | "previous",
   ) => {
     const options = Array.from(
-      rootRef.current?.querySelectorAll<HTMLElement>(
-        '[role="option"]:not([aria-disabled="true"])',
-      ) ?? [],
+      rootRef.current?.querySelectorAll<HTMLElement>(ENABLED_OPTION) ?? [],
     );
     if (!options.length) return;
     const current = options.indexOf(document.activeElement as HTMLElement);
@@ -70,12 +92,15 @@ export function SelectRoot({
   };
 
   return (
-    <SelectContext.Provider value={{ value, onValueChange: setValue }}>
+    <SelectContext.Provider
+      value={{ value, tabStop: tabStop ?? value, disabled, onValueChange: setValue }}
+    >
       {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- 포커스는 옵션이 roving tabindex 로 받는다 */}
       <div
         ref={rootRef}
         role="listbox"
         aria-label={label}
+        aria-disabled={disabled || undefined}
         className={cx(css.root, className)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") focusOption(event, "next");
@@ -86,6 +111,9 @@ export function SelectRoot({
       >
         {children}
       </div>
+      {name !== undefined && (
+        <input type="hidden" name={name} value={value ?? ""} disabled={disabled} />
+      )}
     </SelectContext.Provider>
   );
 }
@@ -101,15 +129,16 @@ export function SelectOption({ value, children, disabled = false, className }: S
   const context = useContext(SelectContext);
   if (!context) throw new Error("Select.Option must be used inside Select.Root");
 
-  const selected = context.value === value;
+  const off = disabled || context.disabled;
   return (
     <button
       type="button"
       role="option"
-      aria-selected={selected}
-      aria-disabled={disabled || undefined}
-      disabled={disabled}
-      tabIndex={selected ? 0 : -1}
+      data-value={value}
+      aria-selected={context.value === value}
+      aria-disabled={off || undefined}
+      disabled={off}
+      tabIndex={context.tabStop === value ? 0 : -1}
       className={cx(css.option, className)}
       onClick={() => context.onValueChange(value)}
     >
