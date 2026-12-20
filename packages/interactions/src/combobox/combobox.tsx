@@ -29,13 +29,33 @@ type ComboboxSelectionProps =
       onValueChange?: (value: string[]) => void;
     };
 
+export interface ComboboxLabels {
+  /** Accessible name of the list of chosen values (`Combobox.Values`) */
+  selectedValues: string;
+  /** Read after each chosen value on its remove button */
+  remove: string;
+}
+
+const LABELS: ComboboxLabels = { selectedValues: "Selected values", remove: "Remove" };
+
 export type ComboboxRootProps = ComboboxSelectionProps & {
+  /** Accessible name of the group and of its search input */
   label: string;
+  /** Form field name; each chosen value is submitted under it (nothing when none is chosen) */
+  name?: string;
+  /** Turns off the input, the options and the remove buttons, and leaves the values out of form submission */
+  disabled?: boolean;
+  labels?: Partial<ComboboxLabels>;
   children: ReactNode;
   className?: string;
 };
 
+const ENABLED_OPTION = '[role="option"]:not([aria-hidden="true"]):not([aria-disabled="true"])';
+
 interface ComboboxContextValue {
+  label: string;
+  labels: ComboboxLabels;
+  disabled: boolean;
   query: string;
   setQuery: (query: string) => void;
   selected: string[];
@@ -54,7 +74,7 @@ function useCombobox() {
 }
 
 export function ComboboxRoot(props: ComboboxRootProps) {
-  const { label, children, className } = props;
+  const { label, name, disabled = false, labels, children, className } = props;
   // multiple 을 구조분해하면 props 의 판별 유니온 narrowing 이 끊긴다 — props.multiple 로 직접 분기
   const multiple = props.multiple === true;
   const [query, setQuery] = useState("");
@@ -84,10 +104,31 @@ export function ComboboxRoot(props: ComboboxRootProps) {
 
   return (
     <ComboboxContext.Provider
-      value={{ query, setQuery, selected, multiple, choose, listId, rootRef }}
+      value={{
+        label,
+        labels: { ...LABELS, ...labels },
+        disabled,
+        query,
+        setQuery,
+        selected,
+        multiple,
+        choose,
+        listId,
+        rootRef,
+      }}
     >
-      <div ref={rootRef} aria-label={label} className={cx(css.root, className)}>
+      <div
+        ref={rootRef}
+        role="group"
+        aria-label={label}
+        aria-disabled={disabled || undefined}
+        className={cx(css.root, className)}
+      >
         {children}
+        {name !== undefined &&
+          selected.map((value) => (
+            <input key={value} type="hidden" name={name} value={value} disabled={disabled} />
+          ))}
       </div>
     </ComboboxContext.Provider>
   );
@@ -99,12 +140,10 @@ export interface ComboboxInputProps {
 }
 
 export function ComboboxInput({ placeholder, className }: ComboboxInputProps) {
-  const { query, setQuery, listId, rootRef } = useCombobox();
+  const { label, disabled, query, setQuery, listId, rootRef } = useCombobox();
 
   const focusFirstOption = (event: KeyboardEvent<HTMLInputElement>) => {
-    const option = rootRef.current?.querySelector<HTMLElement>(
-      '[role="option"]:not([aria-hidden="true"]):not([aria-disabled="true"])',
-    );
+    const option = rootRef.current?.querySelector<HTMLElement>(ENABLED_OPTION);
     if (!option) return;
     event.preventDefault();
     option.focus();
@@ -117,6 +156,8 @@ export function ComboboxInput({ placeholder, className }: ComboboxInputProps) {
       aria-autocomplete="list"
       aria-expanded="true"
       aria-controls={listId}
+      aria-label={label}
+      disabled={disabled}
       value={query}
       placeholder={placeholder}
       className={cx(css.input, className)}
@@ -162,21 +203,25 @@ export function ComboboxOption({
   disabled = false,
   className,
 }: ComboboxOptionProps) {
-  const { query, selected, choose, rootRef } = useCombobox();
+  const { disabled: allOff, query, selected, choose, rootRef } = useCombobox();
+  const off = disabled || allOff;
   const hidden = query.length > 0 && !label.toLocaleLowerCase().includes(query.toLocaleLowerCase());
   const checked = selected.includes(value);
 
   const move = (event: KeyboardEvent<HTMLButtonElement>, delta: number) => {
     const options = Array.from(
-      rootRef.current?.querySelectorAll<HTMLElement>(
-        '[role="option"]:not([aria-hidden="true"]):not([aria-disabled="true"])',
-      ) ?? [],
+      rootRef.current?.querySelectorAll<HTMLElement>(ENABLED_OPTION) ?? [],
     );
     const current = options.indexOf(event.currentTarget);
     if (current < 0 || options.length === 0) return;
     event.preventDefault();
+    // 첫 옵션에서 ↑ 는 검색창으로 돌아간다 (↓ 로 들어왔던 곳)
+    if (current === 0 && delta < 0) return focusInput();
     options[(current + delta + options.length) % options.length]?.focus();
   };
+
+  const focusInput = () =>
+    rootRef.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
 
   return (
     <button
@@ -184,8 +229,8 @@ export function ComboboxOption({
       role="option"
       aria-selected={checked}
       aria-hidden={hidden || undefined}
-      aria-disabled={disabled || undefined}
-      disabled={disabled}
+      aria-disabled={off || undefined}
+      disabled={off}
       hidden={hidden}
       className={cx(css.option, className)}
       onClick={() => choose(value)}
@@ -205,16 +250,22 @@ export interface ComboboxValuesProps {
 }
 
 export function ComboboxValues({ renderValue = (value) => value, className }: ComboboxValuesProps) {
-  const { selected, choose, multiple } = useCombobox();
+  const { selected, choose, multiple, disabled, labels } = useCombobox();
   if (!multiple || selected.length === 0) return null;
 
   return (
-    <div className={cx(css.values, className)} aria-label="Selected values">
+    <div role="group" className={cx(css.values, className)} aria-label={labels.selectedValues}>
       {selected.map((value) => (
-        <button key={value} type="button" className={css.value} onClick={() => choose(value)}>
+        <button
+          key={value}
+          type="button"
+          disabled={disabled}
+          className={css.value}
+          onClick={() => choose(value)}
+        >
           {renderValue(value)}
           <span aria-hidden="true"> ×</span>
-          <span className={css.srOnly}>Remove</span>
+          <span className={css.srOnly}> {labels.remove}</span>
         </button>
       ))}
     </div>
