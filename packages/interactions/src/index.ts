@@ -79,3 +79,11 @@ export { cx } from "./lib/cx.ts";
 export type { Placement } from "./lib/floating.ts";
 export { MotionProvider } from "./motion/motion-provider.tsx";
 export type { InteractionMeta, InteractionCategory } from "./types.ts";
+
+export {
+  Select,
+  SelectRoot,
+  SelectOption,
+  type SelectRootProps,
+  type SelectOptionProps,
+} from "./select/select.tsx";
