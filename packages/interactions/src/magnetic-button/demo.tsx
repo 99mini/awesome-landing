@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { MagneticButton } from "./magnetic-button.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { MagneticButton } from "./magnetic-button";
+import * as css from "./demo.css";
 
 export default function Demo({ strength }: ControlValues) {
   return (

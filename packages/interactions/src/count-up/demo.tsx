@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { CountUp } from "./count-up.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { CountUp } from "./count-up";
+import * as css from "./demo.css";
 
 export default function Demo({ to = 12800, duration }: ControlValues) {
   return (

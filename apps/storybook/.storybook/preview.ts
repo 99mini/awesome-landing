@@ -1,7 +1,7 @@
 import { MotionProvider } from "@99mini/interactions/motion";
 import type { Preview } from "@storybook/react-vite";
 import { createElement } from "react";
-import "./preview.css.ts";
+import "./preview.css";
 
 const preview: Preview = {
   // 툴바에서 테마를 고른다. 고르지 않으면 시스템 설정을 따른다

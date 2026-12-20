@@ -1,5 +1,5 @@
 import { createVar, globalStyle, style } from "@vanilla-extract/css";
-import { PADDING } from "./geometry.ts";
+import { PADDING } from "./geometry";
 
 /** Photo width ÷ height */
 export const aspectVar = createVar();

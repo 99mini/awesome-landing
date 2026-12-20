@@ -6,8 +6,8 @@ import {
   type Toast,
 } from "@99mini/interactions";
 import { useRef, useState } from "react";
-import * as css from "./app.css.ts";
-import { COUNTS, DESTINATIONS, NOTE, STEPS, THREAD } from "./content.ts";
+import * as css from "./app.css";
+import { COUNTS, DESTINATIONS, NOTE, STEPS, THREAD } from "./content";
 
 /** 릴리스 노트 한 장 — 히어로와 비교 슬라이더의 "뒤" 화면 */
 function NoteCard() {

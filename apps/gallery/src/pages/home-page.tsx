@@ -1,15 +1,15 @@
 import { findInteraction, interactions } from "@99mini/interactions/registry";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { EmptyResult, GalleryFilters } from "../components/gallery-filters.tsx";
-import { InteractionMasonry } from "../components/interaction-masonry.tsx";
-import { InteractionModal } from "../components/interaction-modal.tsx";
-import { Tags } from "../components/tags.tsx";
-import { useGalleryFilters } from "../hooks/use-gallery-filters.ts";
-import { useSelectedInteraction } from "../hooks/use-selected-interaction.ts";
-import { landings } from "../landings.ts";
-import { landingUrl } from "../site.ts";
-import * as css from "./home-page.css.ts";
+import { EmptyResult, GalleryFilters } from "../components/gallery-filters";
+import { InteractionMasonry } from "../components/interaction-masonry";
+import { InteractionModal } from "../components/interaction-modal";
+import { Tags } from "../components/tags";
+import { useGalleryFilters } from "../hooks/use-gallery-filters";
+import { useSelectedInteraction } from "../hooks/use-selected-interaction";
+import { landings } from "../landings";
+import { landingUrl } from "../site";
+import * as css from "./home-page.css";
 
 interface ModalSession {
   /** 모달을 연 인터랙션 — 이동해도 모달은 이 key 로 계속 떠 있다 */

@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures.ts";
+import { expect, test } from "./fixtures";
 
 test.describe("photo viewer", () => {
   test("moves with keys and returns to the cell of the photo last shown", async ({ page }) => {

@@ -1,9 +1,9 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { useState } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { useTransitionName, useViewTransition } from "./view-transition.tsx";
-import * as vt from "./view-transition.css.ts";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { useTransitionName, useViewTransition } from "./view-transition";
+import * as vt from "./view-transition.css";
 
 const TILES = [
   { key: "one", label: "One" },

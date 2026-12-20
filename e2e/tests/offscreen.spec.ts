@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures.ts";
+import { expect, test } from "./fixtures";
 
 test("offscreen cards pause their demo and keep their height", async ({ page }) => {
   await page.goto("/");

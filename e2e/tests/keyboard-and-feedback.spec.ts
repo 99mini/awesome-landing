@@ -1,4 +1,4 @@
-import { expect, modal, test } from "./fixtures.ts";
+import { expect, modal, test } from "./fixtures";
 
 test.describe("command palette", () => {
   test("filter, choose with ↓, run with Enter; focus goes back to the trigger", async ({

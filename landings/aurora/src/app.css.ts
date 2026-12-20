@@ -1,5 +1,5 @@
 import { style } from "@vanilla-extract/css";
-import { au } from "./theme.css.ts";
+import { au } from "./theme.css";
 
 /*
  * Hallmark · waive 29 · the drifting green bloom behind the headline is the motion this landing

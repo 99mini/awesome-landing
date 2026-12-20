@@ -4,7 +4,7 @@
 /* Hallmark · waive 72 · the ticker band is full bleed and its track is clipped at the page edge · the ticker of kinetic type, slow motion and restraint runs past the edge of the page on purpose */
 
 import { style } from "@vanilla-extract/css";
-import { ed } from "./theme.css.ts";
+import { ed } from "./theme.css";
 
 const rule = `1px solid ${ed.color.rule}`;
 

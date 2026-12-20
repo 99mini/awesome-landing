@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, modal, test } from "./fixtures.ts";
+import { expect, modal, test } from "./fixtures";
 
 /** 요소 가운데를 잡고 dx, dy 만큼 끈다 (여러 단계로 움직여 실제 드래그처럼) */
 async function drag(page: Page, target: Locator, dx: number, dy: number) {

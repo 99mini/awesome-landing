@@ -1,6 +1,6 @@
 import { vars } from "@awesome/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
-import { focusRing } from "../styles/ui.css.ts";
+import { focusRing } from "../styles/ui.css";
 
 export const viewer = style({
   overflow: "hidden",

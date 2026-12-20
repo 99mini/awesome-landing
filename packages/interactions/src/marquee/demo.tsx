@@ -1,7 +1,7 @@
 import { Fragment } from "react";
-import type { ControlValues } from "../types.ts";
-import { Marquee } from "./marquee.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { Marquee } from "./marquee";
+import * as css from "./demo.css";
 
 const WORDS = ["React", "Motion", "Vanilla Extract", "Vite", "TypeScript"];
 

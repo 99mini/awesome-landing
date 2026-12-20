@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { Parallax } from "./parallax.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { Parallax } from "./parallax";
 
 /** 뒤 → 앞으로 갈수록 빠르다 — 라벨의 배율은 실제 speed 값이다 */
 const LAYERS = [

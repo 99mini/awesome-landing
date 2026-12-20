@@ -1,6 +1,6 @@
 import { vars } from "@awesome/theme";
 import { style } from "@vanilla-extract/css";
-import { focusRing } from "../styles/ui.css.ts";
+import { focusRing } from "../styles/ui.css";
 
 export const toolbar = style({
   display: "flex",

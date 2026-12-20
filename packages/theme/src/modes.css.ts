@@ -1,6 +1,6 @@
 import { assignVars } from "@vanilla-extract/css";
-import { colorSchemes } from "./color-schemes.ts";
-import { shape, vars } from "./theme.css.ts";
+import { colorSchemes } from "./color-schemes";
+import { shape, vars } from "./theme.css";
 
 /**
  * 라이트 테마 — 이 모듈을 import 한 앱만 켜진다 (갤러리·Storybook. 랜딩은 자기 테마를 쓴다).

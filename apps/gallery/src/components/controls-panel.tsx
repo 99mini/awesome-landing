@@ -1,5 +1,5 @@
 import type { ControlValues, InteractionControls } from "@99mini/interactions/registry";
-import * as css from "./controls-panel.css.ts";
+import * as css from "./controls-panel.css";
 
 interface ControlsPanelProps {
   controls: InteractionControls;

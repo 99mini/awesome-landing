@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Monitor, Moon, Sun } from "./icons.tsx";
-import * as css from "./theme-toggle.css.ts";
+import { Monitor, Moon, Sun } from "./icons";
+import * as css from "./theme-toggle.css";
 
 type Theme = "system" | "light" | "dark";
 

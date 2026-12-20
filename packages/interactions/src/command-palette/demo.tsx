@@ -1,7 +1,7 @@
 import { m, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import { CommandPalette, type Command } from "./command-palette.tsx";
-import * as css from "./demo.css.ts";
+import { CommandPalette, type Command } from "./command-palette";
+import * as css from "./demo.css";
 
 const COMMANDS: Command[] = [
   {

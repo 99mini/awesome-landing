@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { Tabs } from "./tabs.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { Tabs } from "./tabs";
 
 const ITEMS = [
   {

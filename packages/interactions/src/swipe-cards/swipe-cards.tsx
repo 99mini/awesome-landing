@@ -7,8 +7,8 @@ import {
   type PanInfo,
 } from "motion/react";
 import { useState, type ReactNode } from "react";
-import { cx } from "../lib/cx.ts";
-import * as css from "./swipe-cards.css.ts";
+import { cx } from "../lib/cx";
+import * as css from "./swipe-cards.css";
 
 export type SwipeDirection = "left" | "right";
 

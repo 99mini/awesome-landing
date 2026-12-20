@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { AnalogClock } from "./analog-clock.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { AnalogClock } from "./analog-clock";
+import * as css from "./demo.css";
 
 export default function Demo({ smooth, secondHand, size }: ControlValues) {
   return (

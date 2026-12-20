@@ -1,4 +1,4 @@
-import { expect, firstCharOpacity, modal, test } from "./fixtures.ts";
+import { expect, firstCharOpacity, modal, test } from "./fixtures";
 
 test.describe("replay, source viewer and controls", () => {
   test("replay restarts the demo in the card without opening the modal", async ({ page }) => {

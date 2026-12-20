@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Popover } from "../popover/popover.tsx";
-import { Combobox } from "./combobox.tsx";
-import * as css from "./demo.css.ts";
+import { Popover } from "../popover/popover";
+import { Combobox } from "./combobox";
+import * as css from "./demo.css";
 
 const PEOPLE = [
   ["ada", "Ada Lovelace"],

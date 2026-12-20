@@ -1,7 +1,7 @@
 import { MagneticButton, ScrollReveal, SplitText } from "@99mini/interactions";
 import { m, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import * as css from "./app.css.ts";
+import * as css from "./app.css";
 
 const COMMAND = 'pnpm new:landing my-page "My page"';
 

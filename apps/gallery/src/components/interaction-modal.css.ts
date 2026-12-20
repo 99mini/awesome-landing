@@ -1,6 +1,6 @@
 import { vars } from "@awesome/theme";
 import { style } from "@vanilla-extract/css";
-import { iconButton, muted, stage } from "../styles/ui.css.ts";
+import { iconButton, muted, stage } from "../styles/ui.css";
 
 export const backdrop = style({
   position: "fixed",

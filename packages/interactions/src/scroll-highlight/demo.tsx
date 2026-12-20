@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { ScrollHighlight } from "./scroll-highlight.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { ScrollHighlight } from "./scroll-highlight";
 
 const TEXT =
   "Each word waits in the dark until the paragraph scrolls past it, then lights up and stays lit.";

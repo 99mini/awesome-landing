@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { TagSelect, type SelectOption } from "../../../gallery/src/components/tag-select.tsx";
+import { TagSelect, type SelectOption } from "../../../gallery/src/components/tag-select";
 
 const OPTIONS: SelectOption[] = [
   { value: null, label: "Any" },

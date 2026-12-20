@@ -1,7 +1,7 @@
 import { m, useReducedMotion } from "motion/react";
-import { COLON_W, DIGIT_H, DIGIT_W, GLYPHS, SEGMENTS } from "./geometry.ts";
-import * as css from "./seven-segment.css.ts";
-import { cx } from "../lib/cx.ts";
+import { COLON_W, DIGIT_H, DIGIT_W, GLYPHS, SEGMENTS } from "./geometry";
+import * as css from "./seven-segment.css";
+import { cx } from "../lib/cx";
 
 export interface SevenSegmentProps {
   /** Text to show: 0-9, '-', ' ', ':' */

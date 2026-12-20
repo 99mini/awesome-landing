@@ -62,6 +62,13 @@ try {
         .join("/");
       expect(base in declared, `${file}: ${base} 가 dependencies 에 없다`);
     }
+    // .d.ts 의 상대 경로는 `.js` 로 끝나고 실제 .d.ts 를 가리킨다 — 아니면 node16/nodenext 사용자는 타입이 any 가 된다
+    if (file.endsWith(".d.ts"))
+      for (const [, path] of code.matchAll(/(?:from|import\()\s*"(\.{1,2}\/[^"]*)"/g))
+        expect(
+          path.endsWith(".js") && existsSync(join(pkg, file, "..", path.replace(/\.js$/, ".d.ts"))),
+          `${file}: "${path}" 가 .js 로 끝나는 실제 .d.ts 경로가 아니다`,
+        );
     // "use client" 는 서버 컴포넌트 환경에 주는 얇은 파일에만
     if (file.endsWith(".js"))
       expect(

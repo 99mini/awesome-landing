@@ -4,7 +4,7 @@
 /* Hallmark · dismissed 26a · focus rings live in vanilla-extract selectors the static tier cannot read; checked in the browser, 2px ink outline, instant */
 
 import { style } from "@vanilla-extract/css";
-import { ix } from "./theme.css.ts";
+import { ix } from "./theme.css";
 
 const rule = `1px solid ${ix.color.rule}`;
 const gutter = "max(clamp(16px, 4vw, 56px), calc((100% - 1360px) / 2))";

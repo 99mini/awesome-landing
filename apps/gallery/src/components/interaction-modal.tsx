@@ -1,15 +1,15 @@
 import { controlDefaults, type InteractionDemoModule } from "@99mini/interactions/registry";
 import { m } from "motion/react";
 import { Fragment, Suspense, lazy, useEffect, useRef, useState } from "react";
-import { ControlsPanel } from "./controls-panel.tsx";
-import { ReplayButton, useReplay } from "./replay-button.tsx";
-import { Tags } from "./tags.tsx";
-import * as ui from "../styles/ui.css.ts";
-import * as css from "./interaction-modal.css.ts";
+import { ControlsPanel } from "./controls-panel";
+import { ReplayButton, useReplay } from "./replay-button";
+import { Tags } from "./tags";
+import * as ui from "../styles/ui.css";
+import * as css from "./interaction-modal.css";
 
 /** 소스 보기(하이라이터 포함)는 모달을 열 때만 받는다 */
 const SourceViewer = lazy(() =>
-  import("./source-viewer.tsx").then((mod) => ({ default: mod.SourceViewer })),
+  import("./source-viewer").then((mod) => ({ default: mod.SourceViewer })),
 );
 
 interface InteractionModalProps {

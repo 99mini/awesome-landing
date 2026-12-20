@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { SwipeCards, type SwipeDirection } from "./swipe-cards.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { SwipeCards, type SwipeDirection } from "./swipe-cards";
 
 const CARDS = [
   { id: "one", title: "Spring", tone: "toneA" },

@@ -1,7 +1,7 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { useState, type ReactNode } from "react";
-import * as css from "./marquee.css.ts";
-import { cx } from "../lib/cx.ts";
+import * as css from "./marquee.css";
+import { cx } from "../lib/cx";
 
 export interface MarqueeLabels {
   /** Accessible name of the button while it moves */

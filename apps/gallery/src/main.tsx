@@ -3,9 +3,9 @@ import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { createBrowserRouter, Navigate, RouterProvider, useParams } from "react-router";
-import { Layout } from "./components/layout.tsx";
-import { HomePage } from "./pages/home-page.tsx";
-import "./styles/global.css.ts";
+import { Layout } from "./components/layout";
+import { HomePage } from "./pages/home-page";
+import "./styles/global.css";
 
 /** 예전 `/interactions/:slug` 링크 호환 → `/?interaction=:slug` */
 function LegacyInteractionRedirect() {

@@ -1,7 +1,7 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { cx } from "../lib/cx.ts";
-import * as css from "./toast-stack.css.ts";
+import { cx } from "../lib/cx";
+import * as css from "./toast-stack.css";
 
 // - 포인터·포커스가 머무는 동안 펼치고 시간을 멈추는 감싸개는 조작 요소가 아니라 키보드 동작이 따로 없다
 //   (포커스는 onFocus 로 같이 받는다).

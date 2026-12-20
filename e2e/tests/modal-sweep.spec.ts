@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures.ts";
+import { expect, test } from "./fixtures";
 
 /**
  * 모든 인터랙션에 같은 순서를 돌린다 — 새 인터랙션을 추가하면 검사도 따라온다.

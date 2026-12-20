@@ -1,8 +1,8 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { Fragment, useRef } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { StickyStory } from "./sticky-story.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { StickyStory } from "./sticky-story";
 
 const STEPS = [
   {

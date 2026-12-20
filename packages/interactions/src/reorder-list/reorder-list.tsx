@@ -1,8 +1,8 @@
 import { Reorder, useDragControls, useReducedMotion } from "motion/react";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
-import { cx } from "../lib/cx.ts";
-import { visuallyHidden } from "../lib/visually-hidden.css.ts";
-import * as css from "./reorder-list.css.ts";
+import { cx } from "../lib/cx";
+import { visuallyHidden } from "../lib/visually-hidden.css";
+import * as css from "./reorder-list.css";
 
 /** Sentences read by screen readers */
 export interface ReorderListLabels {

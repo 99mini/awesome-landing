@@ -1,9 +1,9 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { cx } from "../lib/cx.ts";
-import { NUDGE, ORIGIN, showInTopLayer, useFloating, type Placement } from "../lib/floating.ts";
-import { tabbables } from "../lib/focus-trap.ts";
-import * as css from "./popover.css.ts";
+import { cx } from "../lib/cx";
+import { NUDGE, ORIGIN, showInTopLayer, useFloating, type Placement } from "../lib/floating";
+import { tabbables } from "../lib/focus-trap";
+import * as css from "./popover.css";
 
 export interface PopoverProps {
   /** Content of the button that opens it */

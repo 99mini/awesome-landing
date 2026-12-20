@@ -1,6 +1,6 @@
 import { vars } from "@awesome/theme";
 import { globalStyle, style } from "@vanilla-extract/css";
-import { focusRing } from "../styles/ui.css.ts";
+import { focusRing } from "../styles/ui.css";
 
 /** 태그 선택·검색 자동완성이 함께 쓰는 드롭다운 리스트박스 */
 

@@ -1,8 +1,8 @@
 import { m, useReducedMotion } from "motion/react";
-import * as css from "./line-draw.css.ts";
+import * as css from "./line-draw.css";
 
-import { smoothPath } from "./path.ts";
-import { cx } from "../lib/cx.ts";
+import { smoothPath } from "./path";
+import { cx } from "../lib/cx";
 
 // m.svg 는 <svg> 다 — 차트 그림에 role="img" + aria-label 이 맞는 표기인데, 린트는 m.svg 를 svg 로 알아보지 못한다
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */

@@ -1,7 +1,7 @@
-import type { ControlValues } from "../types.ts";
-import { visuallyHidden } from "../lib/visually-hidden.css.ts";
-import * as css from "./demo.css.ts";
-import { PhotoViewer, type PhotoViewerItem } from "./photo-viewer.tsx";
+import type { ControlValues } from "../types";
+import { visuallyHidden } from "../lib/visually-hidden.css";
+import * as css from "./demo.css";
+import { PhotoViewer, type PhotoViewerItem } from "./photo-viewer";
 
 /** 사진 대신 CSS 로 그린 풍경 — 비율이 서로 달라 펼쳐지는 모양을 볼 수 있다 */
 const SCENES = [

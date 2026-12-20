@@ -1,4 +1,4 @@
-import type { SourceFile } from "./types.ts";
+import type { SourceFile } from "./types";
 
 /**
  * 소스 보기용 원문 — 모달을 열 때만 불러온다.
@@ -25,4 +25,4 @@ function sourceRank(name: string) {
   return name.endsWith(".css.ts") ? 1 : 0;
 }
 
-export type { SourceFile } from "./types.ts";
+export type { SourceFile } from "./types";

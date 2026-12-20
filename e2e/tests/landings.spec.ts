@@ -1,5 +1,5 @@
-import { expect, test } from "./fixtures.ts";
-import { URLS } from "./urls.ts";
+import { expect, test } from "./fixtures";
+import { URLS } from "./urls";
 
 const LANDINGS = ["aurora", "editorial", "index", "ochre"] as const;
 

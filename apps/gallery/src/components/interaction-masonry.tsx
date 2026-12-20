@@ -2,11 +2,11 @@ import { controlDefaults, type InteractionDemoModule } from "@99mini/interaction
 import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { m } from "motion/react";
 import { Suspense, useEffect, useRef } from "react";
-import { useLastHeight, useVisibility } from "../hooks/use-visibility.ts";
-import { ReplayButton, useReplay } from "./replay-button.tsx";
-import { Tags } from "./tags.tsx";
-import * as ui from "../styles/ui.css.ts";
-import * as css from "./interaction-masonry.css.ts";
+import { useLastHeight, useVisibility } from "../hooks/use-visibility";
+import { ReplayButton, useReplay } from "./replay-button";
+import { Tags } from "./tags";
+import * as ui from "../styles/ui.css";
+import * as css from "./interaction-masonry.css";
 
 interface InteractionMasonryProps {
   items: InteractionDemoModule[];

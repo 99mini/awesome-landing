@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { Accordion } from "./accordion.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { Accordion } from "./accordion";
+import * as css from "./demo.css";
 
 const ITEMS = [
   {

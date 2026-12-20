@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { Tooltip } from "./tooltip.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { Tooltip } from "./tooltip";
 
 const BUTTONS = [
   {

@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { TextScramble } from "./text-scramble.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { TextScramble } from "./text-scramble";
+import * as css from "./demo.css";
 
 export default function Demo({ duration }: ControlValues) {
   return (

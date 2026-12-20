@@ -1,7 +1,7 @@
 import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import type { PointerEvent, ReactNode } from "react";
-import * as css from "./tilt-card.css.ts";
-import { cx } from "../lib/cx.ts";
+import * as css from "./tilt-card.css";
+import { cx } from "../lib/cx";
 
 export interface TiltCardProps {
   children: ReactNode;

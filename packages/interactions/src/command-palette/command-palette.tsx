@@ -9,9 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { cx } from "../lib/cx.ts";
-import { isComposing } from "../lib/is-composing.ts";
-import * as css from "./command-palette.css.ts";
+import { cx } from "../lib/cx";
+import { isComposing } from "../lib/is-composing";
+import * as css from "./command-palette.css";
 
 // 입력칸이 포커스를 갖고 aria-activedescendant 로 고른 줄을 알리는 combobox 패턴 —
 // <dialog>·<select>·<option> 으로는 이 동작(걸러지는 목록, 입력칸 포커스 유지)을 만들 수 없다.

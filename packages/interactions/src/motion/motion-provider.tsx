@@ -1,7 +1,7 @@
 import { LazyMotion } from "motion/react";
 import type { ReactNode } from "react";
 
-const loadFeatures = () => import("./motion-features.ts").then((mod) => mod.default);
+const loadFeatures = () => import("./motion-features").then((mod) => mod.default);
 
 /**
  * The interactions use the lightweight `m.*` components instead of `motion.*`; this provider loads the

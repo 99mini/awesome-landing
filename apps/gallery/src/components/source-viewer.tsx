@@ -1,7 +1,7 @@
 import { loadSources, type SourceFile } from "@99mini/interactions/sources";
 import { useEffect, useMemo, useState } from "react";
 import { highlight } from "sugar-high";
-import * as css from "./source-viewer.css.ts";
+import * as css from "./source-viewer.css";
 
 export function SourceViewer({ slug }: { slug: string }) {
   const [files, setFiles] = useState<SourceFile[] | null>(null);

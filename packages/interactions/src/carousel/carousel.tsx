@@ -1,8 +1,8 @@
 import { m, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { cx } from "../lib/cx.ts";
-import { visuallyHidden } from "../lib/visually-hidden.css.ts";
-import * as css from "./carousel.css.ts";
+import { cx } from "../lib/cx";
+import { visuallyHidden } from "../lib/visually-hidden.css";
+import * as css from "./carousel.css";
 
 export interface CarouselItem {
   id: string;

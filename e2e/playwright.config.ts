@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { URLS } from "./tests/urls.ts";
+import { URLS } from "./tests/urls";
 
 const CI = Boolean(process.env.CI);
 

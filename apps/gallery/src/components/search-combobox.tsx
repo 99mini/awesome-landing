@@ -7,9 +7,9 @@
 import { interactions } from "@99mini/interactions/registry";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { CATEGORIES, TAGS, categoryCount, tagCount } from "../hooks/use-gallery-filters.ts";
-import { Search } from "./icons.tsx";
-import * as css from "./listbox.css.ts";
+import { CATEGORIES, TAGS, categoryCount, tagCount } from "../hooks/use-gallery-filters";
+import { Search } from "./icons";
+import * as css from "./listbox.css";
 
 type Kind = "interaction" | "tag" | "category";
 

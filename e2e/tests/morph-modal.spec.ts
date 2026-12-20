@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures.ts";
+import { expect, test } from "./fixtures";
 
 test.describe("morph modal inside the gallery", () => {
   test("opens in the card without opening the gallery modal and returns focus", async ({

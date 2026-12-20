@@ -1,4 +1,4 @@
-import { expect, modal, test } from "./fixtures.ts";
+import { expect, modal, test } from "./fixtures";
 
 test.describe("gallery routing and modal", () => {
   test("lists every interaction and the count matches", async ({ page }) => {

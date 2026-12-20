@@ -8,8 +8,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { cx } from "../lib/cx.ts";
-import * as css from "./combobox.css.ts";
+import { cx } from "../lib/cx";
+import * as css from "./combobox.css";
 
 // 걸러지는 목록과 여러 개 고르기를 조합형으로 만들려고 listbox/option role 을 직접 쓴다 —
 // <select>·<datalist>·<option> 으로는 이 구성을 만들 수 없다

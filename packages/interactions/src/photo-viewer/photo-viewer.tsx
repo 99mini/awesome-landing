@@ -9,10 +9,10 @@ import {
   type SyntheticEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import * as css from "./photo-viewer.css.ts";
-import { closedFrame, fit, openFrame, type Frame } from "./geometry.ts";
-import { cx } from "../lib/cx.ts";
-import { trapTab } from "../lib/focus-trap.ts";
+import * as css from "./photo-viewer.css";
+import { closedFrame, fit, openFrame, type Frame } from "./geometry";
+import { cx } from "../lib/cx";
+import { trapTab } from "../lib/focus-trap";
 
 export interface PhotoViewerItem {
   id: string;

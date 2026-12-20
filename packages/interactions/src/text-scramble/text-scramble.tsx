@@ -1,8 +1,8 @@
 import { useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { visuallyHidden } from "../lib/visually-hidden.css.ts";
-import * as css from "./text-scramble.css.ts";
-import { cx } from "../lib/cx.ts";
+import { visuallyHidden } from "../lib/visually-hidden.css";
+import * as css from "./text-scramble.css";
+import { cx } from "../lib/cx";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?<>/[]{}";
 
