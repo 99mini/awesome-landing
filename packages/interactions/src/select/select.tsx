@@ -1,0 +1,107 @@
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { cx } from "../lib/cx.ts";
+import * as css from "./select.css.ts";
+
+interface SelectContextValue {
+  value?: string;
+  onValueChange: (value: string) => void;
+}
+
+const SelectContext = createContext<SelectContextValue | null>(null);
+
+export interface SelectRootProps {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}
+
+export function SelectRoot({
+  value: controlled,
+  defaultValue,
+  onValueChange,
+  label,
+  children,
+  className,
+}: SelectRootProps) {
+  const [inner, setInner] = useState(defaultValue);
+  const value = controlled ?? inner;
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const setValue = (next: string) => {
+    if (controlled === undefined) setInner(next);
+    onValueChange?.(next);
+  };
+
+  const move = (event: KeyboardEvent<HTMLDivElement>, delta: number) => {
+    const options = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])') ?? [],
+    );
+    if (!options.length) return;
+    const current = options.indexOf(document.activeElement as HTMLElement);
+    const next = current < 0 ? 0 : (current + delta + options.length) % options.length;
+    event.preventDefault();
+    options[next]?.focus();
+  };
+
+  return (
+    <SelectContext.Provider value={{ value, onValueChange: setValue }}>
+      <div
+        ref={rootRef}
+        role="listbox"
+        aria-label={label}
+        className={cx(css.root, className)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") move(event, 1);
+          if (event.key === "ArrowUp") move(event, -1);
+          if (event.key === "Home") move(event, Number.NEGATIVE_INFINITY);
+          if (event.key === "End") move(event, Number.POSITIVE_INFINITY);
+        }}
+      >
+        {children}
+      </div>
+    </SelectContext.Provider>
+  );
+}
+
+export interface SelectOptionProps {
+  value: string;
+  children: ReactNode;
+  disabled?: boolean;
+  className?: string;
+}
+
+export function SelectOption({ value, children, disabled = false, className }: SelectOptionProps) {
+  const context = useContext(SelectContext);
+  if (!context) throw new Error("Select.Option must be used inside Select.Root");
+
+  const selected = context.value === value;
+  return (
+    <button
+      type="button"
+      role="option"
+      aria-selected={selected}
+      aria-disabled={disabled || undefined}
+      disabled={disabled}
+      tabIndex={selected ? 0 : -1}
+      className={cx(css.option, className)}
+      onClick={() => context.onValueChange(value)}
+    >
+      {children}
+    </button>
+  );
+}
+
+export const Select = {
+  Root: SelectRoot,
+  Option: SelectOption,
+} as const;
