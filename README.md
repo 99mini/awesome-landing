@@ -86,14 +86,16 @@ Tailwind 에서 `layer(...)` 없이 가져오면 `awesome` 레이어가 utilitie
 `pnpm changeset` 으로 `.changeset/*.md` 를 하나 더한다 (올릴 단계 patch / minor / major 와 영어 설명 — CHANGELOG 에 그대로 실린다).
 version 과 `CHANGELOG.md` 는 직접 고치지 않는다.
 
-1. changeset 이 main 에 병합되면 `.github/workflows/version.yml` 이 "version packages" PR 을 만들거나 갱신한다
-   (`changeset version` 결과: version 과 CHANGELOG). 이 PR 은 Actions 가 만들어서 CI 가 저절로 돌지 않는다 — 닫았다 다시 열면 돈다.
-2. 그 PR 을 병합하면 `.github/workflows/release.yml` 이 정식으로 낸다.
+내기로 한 PR 에 `release` 라벨을 붙이면 `.github/workflows/version.yml` 이 그 브랜치에서 `changeset version` 을 돌려
+version · CHANGELOG 커밋(`chore(interactions): <버전>`)을 PR 에 더하고 라벨을 뗀다 (봇 커밋의 CI 는 승인을 기다린다).
+main 에 먼저 쌓인 changeset 도 함께 들어가니, 브랜치를 main 위로 올린 뒤 라벨을 붙인다.
+그 PR 이 병합되면 `.github/workflows/release.yml` 이 정식으로 낸다. GitHub Release 본문은 CHANGELOG 의 그 버전에
+직전 정식 태그부터 이번 태그까지 병합된 PR 목록과 비교 링크(`v<이전>...v<이번>`)가 붙는다.
 
-| 병합한 것                                    | 배포                                                                                                                  |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| "version packages" PR (version 이 바뀐 커밋) | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전)                                      |
-| 그 밖에 `packages/interactions` 를 바꾼 PR   | canary: npm `<다음 패치>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 패치>-<커밋 8자리>` |
+| 병합한 것                                  | 배포                                                                                                                  |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `release` 라벨로 version 커밋이 들어간 PR  | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전 + PR 목록)                            |
+| 그 밖에 `packages/interactions` 를 바꾼 PR | canary: npm `<다음 패치>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 패치>-<커밋 8자리>` |
 
 어느 쪽인지는 태그 `v<버전>` 이 이미 있는지로 정한다(`scripts/release-plan.mjs`). 실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run).
 
