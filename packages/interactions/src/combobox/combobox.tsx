@@ -11,6 +11,10 @@ import {
 import { cx } from "../lib/cx.ts";
 import * as css from "./combobox.css.ts";
 
+// 걸러지는 목록과 여러 개 고르기를 조합형으로 만들려고 listbox/option role 을 직접 쓴다 —
+// <select>·<datalist>·<option> 으로는 이 구성을 만들 수 없다
+/* oxlint-disable jsx-a11y/prefer-tag-over-role */
+
 type ComboboxSelectionProps =
   | {
       multiple?: false;
@@ -50,19 +54,25 @@ function useCombobox() {
 }
 
 export function ComboboxRoot(props: ComboboxRootProps) {
-  const { label, children, className, multiple = false } = props;
+  const { label, children, className } = props;
+  // multiple 을 구조분해하면 props 의 판별 유니온 narrowing 이 끊긴다 — props.multiple 로 직접 분기
+  const multiple = props.multiple === true;
   const [query, setQuery] = useState("");
-  const [single, setSingle] = useState(!multiple ? props.defaultValue : undefined);
-  const [many, setMany] = useState<string[]>(multiple ? (props.defaultValue ?? []) : []);
+  const [single, setSingle] = useState(props.multiple ? undefined : props.defaultValue);
+  const [many, setMany] = useState<string[]>(props.multiple ? (props.defaultValue ?? []) : []);
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const selected = multiple ? (props.value ?? many) : [props.value ?? single].filter(Boolean) as string[];
+  const selected = props.multiple
+    ? (props.value ?? many)
+    : [props.value ?? single].filter((value): value is string => Boolean(value));
 
   const choose = (next: string) => {
-    if (multiple) {
+    if (props.multiple) {
       const current = props.value ?? many;
-      const values = current.includes(next) ? current.filter((value) => value !== next) : [...current, next];
+      const values = current.includes(next)
+        ? current.filter((value) => value !== next)
+        : [...current, next];
       if (props.value === undefined) setMany(values);
       props.onValueChange?.(values);
       return;
