@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { CursorFollower } from "./cursor-follower.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { CursorFollower } from "./cursor-follower";
+import * as css from "./demo.css";
 
 export default function Demo({ size, stiffness }: ControlValues) {
   return (

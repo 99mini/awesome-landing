@@ -1,8 +1,8 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useState, type PointerEvent, type ReactNode } from "react";
-import * as css from "./cursor-follower.css.ts";
-import { cx } from "../lib/cx.ts";
+import * as css from "./cursor-follower.css";
+import { cx } from "../lib/cx";
 
 export interface CursorFollowerProps {
   children?: ReactNode;

@@ -6,8 +6,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { cx } from "../lib/cx.ts";
-import * as css from "./select.css.ts";
+import { cx } from "../lib/cx";
+import * as css from "./select.css";
 
 // 조합형(Root·Option) 으로 옵션 안에 아무 내용이나 넣고 스타일을 입히려고 listbox/option role 을 직접 쓴다 —
 // <select>·<option> 으로는 이 구성을 만들 수 없다

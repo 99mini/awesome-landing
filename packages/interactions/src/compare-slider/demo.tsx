@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { CompareSlider } from "./compare-slider.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { CompareSlider } from "./compare-slider";
+import * as css from "./demo.css";
 
 function Screen({ finished }: { finished: boolean }) {
   const tone = finished ? css.finished : css.sketch;

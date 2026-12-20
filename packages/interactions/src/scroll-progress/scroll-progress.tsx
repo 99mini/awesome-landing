@@ -7,8 +7,8 @@ import {
   type MotionValue,
 } from "motion/react";
 import { useState, type RefObject } from "react";
-import { cx } from "../lib/cx.ts";
-import * as css from "./scroll-progress.css.ts";
+import { cx } from "../lib/cx";
+import * as css from "./scroll-progress.css";
 
 export interface ScrollProgressProps {
   /** The scrolling box, when it scrolls inside a box rather than the page */

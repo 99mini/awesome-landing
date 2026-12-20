@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { ToastStack, type Toast } from "./toast-stack.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { ToastStack, type Toast } from "./toast-stack";
 
 // 본문은 한 줄로 — 겹쳐 쌓일 때 알림 높이가 같아야 뒤 알림이 고르게 비어져 나온다
 const MESSAGES = [

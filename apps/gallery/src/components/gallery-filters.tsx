@@ -5,10 +5,10 @@ import {
   categoryCount,
   tagCount,
   type useGalleryFilters,
-} from "../hooks/use-gallery-filters.ts";
-import * as css from "./gallery-filters.css.ts";
-import { SearchCombobox } from "./search-combobox.tsx";
-import { TagSelect, type SelectOption } from "./tag-select.tsx";
+} from "../hooks/use-gallery-filters";
+import * as css from "./gallery-filters.css";
+import { SearchCombobox } from "./search-combobox";
+import { TagSelect, type SelectOption } from "./tag-select";
 
 type Filters = ReturnType<typeof useGalleryFilters>;
 

@@ -1,7 +1,7 @@
-import type { ControlValues } from "../types.ts";
-import { MorphModal } from "./morph-modal.tsx";
-import * as css from "./demo.css.ts";
-import { cx } from "../lib/cx.ts";
+import type { ControlValues } from "../types";
+import { MorphModal } from "./morph-modal";
+import * as css from "./demo.css";
+import { cx } from "../lib/cx";
 
 const ITEMS = [
   {

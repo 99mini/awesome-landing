@@ -6,8 +6,8 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/click-events-have-key-events */
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Check, Chevron } from "./icons.tsx";
-import * as css from "./listbox.css.ts";
+import { Check, Chevron } from "./icons";
+import * as css from "./listbox.css";
 
 export interface SelectOption {
   value: string | null;

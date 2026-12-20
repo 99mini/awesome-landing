@@ -16,9 +16,9 @@ import {
 } from "react";
 import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { createPortal } from "react-dom";
-import { cx } from "../lib/cx.ts";
-import { trapTab } from "../lib/focus-trap.ts";
-import * as css from "./bottom-sheet.css.ts";
+import { cx } from "../lib/cx";
+import { trapTab } from "../lib/focus-trap";
+import * as css from "./bottom-sheet.css";
 
 export interface BottomSheetLabels {
   /** Accessible name of the close button */

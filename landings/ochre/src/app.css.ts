@@ -3,7 +3,7 @@
  * built: the project · redesign: new · v2.0.0 */
 /* Hallmark · dismissed F7 · the pill selectors it counts are the two buttons, the compare handle and the toast close button, which are controls; the only non-control pill is the change tag */
 import { globalStyle, style } from "@vanilla-extract/css";
-import { oc } from "./theme.css.ts";
+import { oc } from "./theme.css";
 
 const page = {
   width: "min(1120px, 100%)",

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { ControlValues } from "../types.ts";
-import { SevenSegment } from "./seven-segment.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { SevenSegment } from "./seven-segment";
+import * as css from "./demo.css";
 
 function now() {
   const d = new Date();

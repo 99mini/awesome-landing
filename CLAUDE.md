@@ -3,13 +3,15 @@
 랜딩 페이지 예제 + UX 인터랙션 컬렉션. 구조/명령은 README.md 참고.
 
 - 툴 버전은 mise(`mise.toml`)로 관리. corepack 사용 안 함.
+- 상대 import 에 `.ts`/`.tsx` 확장자를 붙이지 않는다 (`allowImportingTsExtensions` 를 꺼 두어 tsc 가 막는다).
+  `@99mini/interactions` 의 `.d.ts` 는 build 가 `packages/interactions/scripts/dts-extensions.mjs` 로 상대 경로에 `.js` 를 붙인다 (node16/nodenext 사용자용, `check:package` 가 확인).
 - 파일명은 kebab-case (`interaction-modal.tsx`, `use-selected-interaction.ts`). oxlint `unicorn/filename-case` 가 error 로 검사한다. 컴포넌트 이름(export)은 PascalCase 그대로.
 - 의존성 추가 시 `pnpm-workspace.yaml` catalog 에 버전을 넣고 패키지에선 `"catalog:"`.
 - 애니메이션은 `motion/react` import. 모든 인터랙션은 `useReducedMotion` 대응.
   컴포넌트는 `motion.*` 가 아니라 `m.*` (oxlint `no-restricted-imports` 가 막는다). 기능 묶음은 `MotionProvider`
   (`@99mini/interactions/motion`, `LazyMotion`)가 나중에 받으니, 새 앱·스토리 루트는 이것으로 감싼다.
   `@99mini/interactions` 는 `sideEffects` 를 `.css.ts` 로 한정 — barrel 에서 하나만 가져와도 다른 컴포넌트가 따라오지 않는다.
-- 스타일은 vanilla-extract `*.css.ts` (컴포넌트 옆, `import * as css from "./X.css.ts"`). 토큰은 `@awesome/theme` 의 `vars`.
+- 스타일은 vanilla-extract `*.css.ts` (컴포넌트 옆, `import * as css from "./X.css"`). 토큰은 `@awesome/theme` 의 `vars`.
   인터랙션 컴포넌트(`packages/interactions/src/<slug>/<slug>.tsx`)는 테마 import 금지 — 데모(`demo.css.ts`)만 사용.
   motion value 와 layout 애니메이션용 `borderRadius` 만 inline style 허용.
 - 새 Vite 앱은 `vanillaExtractPlugin()` 필수. 워크스페이스 패키지의 `.css.ts` 는 앱 플러그인이 컴파일한다.

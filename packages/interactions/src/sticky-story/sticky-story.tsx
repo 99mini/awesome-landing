@@ -1,7 +1,7 @@
 import { useInView } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { cx } from "../lib/cx.ts";
-import * as css from "./sticky-story.css.ts";
+import { cx } from "../lib/cx";
+import * as css from "./sticky-story.css";
 
 export interface StickyStoryProps {
   /** Steps read in order */

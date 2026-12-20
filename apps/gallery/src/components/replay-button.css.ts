@@ -1,5 +1,5 @@
 import { styleVariants } from "@vanilla-extract/css";
-import { iconButton } from "../styles/ui.css.ts";
+import { iconButton } from "../styles/ui.css";
 
 export const size = styleVariants({
   md: [iconButton],

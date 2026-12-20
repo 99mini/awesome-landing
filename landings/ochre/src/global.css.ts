@@ -1,6 +1,6 @@
 import "@awesome/theme/reset";
 import { globalStyle } from "@vanilla-extract/css";
-import { oc } from "./theme.css.ts";
+import { oc } from "./theme.css";
 
 globalStyle("body", {
   background: oc.color.ground,

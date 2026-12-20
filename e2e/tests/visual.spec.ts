@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures.ts";
-import { URLS } from "./urls.ts";
+import { expect, test } from "./fixtures";
+import { URLS } from "./urls";
 
 /**
  * 화면 회귀. 기준 이미지는 CI 의 Playwright 컨테이너에서만 만든다 —

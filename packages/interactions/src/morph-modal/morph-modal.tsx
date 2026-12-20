@@ -1,9 +1,9 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import * as css from "./morph-modal.css.ts";
-import { cx } from "../lib/cx.ts";
-import { trapTab } from "../lib/focus-trap.ts";
+import * as css from "./morph-modal.css";
+import { cx } from "../lib/cx";
+import { trapTab } from "../lib/focus-trap";
 
 export interface MorphModalLabels {
   /** Text of the close button (also its accessible name) */

@@ -7,8 +7,8 @@ import {
   type MotionValue,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import * as css from "./analog-clock.css.ts";
-import { cx } from "../lib/cx.ts";
+import * as css from "./analog-clock.css";
+import { cx } from "../lib/cx";
 
 export interface AnalogClockProps {
   /** true: every hand sweeps continuously / false: the second hand ticks once per second with a spring */

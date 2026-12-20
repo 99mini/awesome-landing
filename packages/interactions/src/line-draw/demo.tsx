@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { LineDraw } from "./line-draw.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { LineDraw } from "./line-draw";
+import * as css from "./demo.css";
 
 /** 매번 같은 모양이 나오도록 고정 시드로 만든 데이터 */
 function series(seed: number, length: number, scale: number) {

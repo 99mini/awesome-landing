@@ -7,7 +7,7 @@ import {
   TextScramble,
 } from "@99mini/interactions";
 import { Fragment } from "react";
-import * as css from "./app.css.ts";
+import * as css from "./app.css";
 
 const TOPICS = ["Kinetic type", "Slow motion", "Negative space", "Rhythm", "Restraint"];
 

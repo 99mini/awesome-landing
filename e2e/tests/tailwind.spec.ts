@@ -1,5 +1,5 @@
-import { expect, test } from "./fixtures.ts";
-import { URLS } from "./urls.ts";
+import { expect, test } from "./fixtures";
+import { URLS } from "./urls";
 
 /**
  * examples/tailwind — 미리 빌드된 패키지(dist)를 vanilla-extract 플러그인 없이 Tailwind v4 앱에서 쓴다.

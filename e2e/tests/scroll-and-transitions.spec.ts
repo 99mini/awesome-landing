@@ -1,4 +1,4 @@
-import { expect, modal, test } from "./fixtures.ts";
+import { expect, modal, test } from "./fixtures";
 
 test.describe("scroll-driven and view-transition demos", () => {
   test("sticky story swaps the pinned visual as steps pass the middle", async ({ page }) => {

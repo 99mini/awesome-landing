@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ChangeEvent, type ReactNode } from "react";
-import { cx } from "../lib/cx.ts";
-import * as css from "./date-range-picker.css.ts";
+import { cx } from "../lib/cx";
+import * as css from "./date-range-picker.css";
 
 export interface DateRange {
   start?: string;

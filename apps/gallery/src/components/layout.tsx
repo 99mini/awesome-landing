@@ -1,7 +1,7 @@
 import { Link, Outlet } from "react-router";
-import { GalleryPalette } from "./gallery-palette.tsx";
-import { ThemeToggle } from "./theme-toggle.tsx";
-import * as css from "./layout.css.ts";
+import { GalleryPalette } from "./gallery-palette";
+import { ThemeToggle } from "./theme-toggle";
+import * as css from "./layout.css";
 
 export function Layout() {
   return (

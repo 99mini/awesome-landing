@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Popover } from "../popover/popover.tsx";
-import { DateRangePicker, type DateRange, type DateRangePreset } from "./date-range-picker.tsx";
-import * as css from "./demo.css.ts";
+import { Popover } from "../popover/popover";
+import { DateRangePicker, type DateRange, type DateRangePreset } from "./date-range-picker";
+import * as css from "./demo.css";
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 const daysAgo = (days: number) => {

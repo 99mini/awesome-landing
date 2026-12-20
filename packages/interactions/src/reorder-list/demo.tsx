@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ReorderList } from "./reorder-list.tsx";
-import * as css from "./demo.css.ts";
+import { ReorderList } from "./reorder-list";
+import * as css from "./demo.css";
 
 const INITIAL = ["Design", "Prototype", "Test", "Ship"] as const;
 

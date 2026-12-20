@@ -8,9 +8,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { cx } from "../lib/cx.ts";
-import { NUDGE, ORIGIN, showInTopLayer, useFloating, type Placement } from "../lib/floating.ts";
-import * as css from "./tooltip.css.ts";
+import { cx } from "../lib/cx";
+import { NUDGE, ORIGIN, showInTopLayer, useFloating, type Placement } from "../lib/floating";
+import * as css from "./tooltip.css";
 
 export interface TooltipProps {
   /** The element it describes; it gets `aria-describedby`. Use one focusable element (a button or link) */

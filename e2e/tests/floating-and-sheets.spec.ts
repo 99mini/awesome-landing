@@ -1,4 +1,4 @@
-import { expect, modal, test } from "./fixtures.ts";
+import { expect, modal, test } from "./fixtures";
 
 // 갤러리 모달 안에서 — 데모의 키가 모달로 새지 않고, 모달의 포커스 가두기와도 부딪히지 않는지
 const stage = (page: import("@playwright/test").Page) => modal(page).locator("[data-demo-stage]");

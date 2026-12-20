@@ -4,7 +4,7 @@ import type {
   InteractionControls,
   InteractionDemoModule,
   InteractionMeta,
-} from "./types.ts";
+} from "./types";
 
 /**
  * `src/<slug>/meta.ts` 를 자동 수집한다 — 새 인터랙션은 폴더만 추가하면 갤러리에 노출된다.
@@ -39,4 +39,4 @@ export type {
   InteractionMeta,
   NumberControl,
   SourceFile,
-} from "./types.ts";
+} from "./types";

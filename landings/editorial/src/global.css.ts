@@ -1,6 +1,6 @@
 import "@awesome/theme/reset";
 import { globalStyle } from "@vanilla-extract/css";
-import { ed } from "./theme.css.ts";
+import { ed } from "./theme.css";
 
 globalStyle("body", {
   background: ed.color.paper,

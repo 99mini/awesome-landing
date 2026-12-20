@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Popover } from "../popover/popover.tsx";
-import { Select } from "./select.tsx";
-import * as css from "./demo.css.ts";
+import { Popover } from "../popover/popover";
+import { Select } from "./select";
+import * as css from "./demo.css";
 
 const OPTIONS = [
   ["all", "All statuses"],

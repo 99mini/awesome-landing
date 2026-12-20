@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { NumberTicker } from "./number-ticker.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { NumberTicker } from "./number-ticker";
 
 export default function Demo({ duration, stagger }: ControlValues) {
   const [value, setValue] = useState(1280);

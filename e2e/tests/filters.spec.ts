@@ -1,4 +1,4 @@
-import { expect, modal, test } from "./fixtures.ts";
+import { expect, modal, test } from "./fixtures";
 
 const search = (page: import("@playwright/test").Page) =>
   page.getByRole("combobox", { name: "Search interactions" });

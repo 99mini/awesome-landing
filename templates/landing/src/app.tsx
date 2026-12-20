@@ -1,5 +1,5 @@
 import { ScrollReveal, SplitText } from "@99mini/interactions";
-import * as css from "./app.css.ts";
+import * as css from "./app.css";
 
 export function App() {
   return (

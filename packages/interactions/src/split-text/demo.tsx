@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { SplitText } from "./split-text.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { SplitText } from "./split-text";
+import * as css from "./demo.css";
 
 export default function Demo({ stagger }: ControlValues) {
   return (

@@ -8,7 +8,7 @@ import {
 import { cx } from "@99mini/interactions";
 import { m, useReducedMotion } from "motion/react";
 import { Suspense, useState } from "react";
-import * as css from "./app.css.ts";
+import * as css from "./app.css";
 
 /** 공개 사이트에서는 빌드할 때 정한 주소, 로컬에서는 dev 서버 (.github/workflows/pages.yml) */
 const GALLERY = (import.meta.env.VITE_GALLERY_URL as string | undefined) ?? "http://localhost:5173";

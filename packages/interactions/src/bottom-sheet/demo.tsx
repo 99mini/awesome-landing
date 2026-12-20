@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { ControlValues } from "../types.ts";
-import { BottomSheet } from "./bottom-sheet.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { BottomSheet } from "./bottom-sheet";
+import * as css from "./demo.css";
 
 const STOPS = [
   "City Hall",

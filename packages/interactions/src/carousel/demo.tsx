@@ -1,7 +1,7 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
-import type { ControlValues } from "../types.ts";
-import { Carousel } from "./carousel.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { Carousel } from "./carousel";
+import * as css from "./demo.css";
 
 const SLIDES = [
   {

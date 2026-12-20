@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { SearchCombobox } from "../../../gallery/src/components/search-combobox.tsx";
+import { SearchCombobox } from "../../../gallery/src/components/search-combobox";
 
 /**
  * 부모(갤러리에서는 URL)가 값을 늦게 돌려주는 상황 — 라우터가 따라오기 전에 다음 키가 들어오면

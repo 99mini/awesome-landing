@@ -1,4 +1,4 @@
-import type { LandingMeta } from "./landings.ts";
+import type { LandingMeta } from "./landings";
 
 /**
  * 공개 사이트(GitHub Pages)에서는 VITE_LANDINGS_URL 아래에 랜딩이 놓인다 (`/awesome-landing/landings/<name>/`).

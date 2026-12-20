@@ -7,7 +7,7 @@ const PREFIX = "\0source:";
 const SUFFIX = ".source.js";
 
 /**
- * `import code from "./X.css.ts?source"` → 파일 원문 문자열.
+ * `import code from "./X.css?source"` → 파일 원문 문자열.
  *
  * `?raw` 를 쓰지 않는 이유: vanilla-extract 플러그인이 쿼리와 상관없이 `.css.ts` 를
  * 가로채 스타일 모듈로 컴파일해서 원문을 얻을 수 없다.

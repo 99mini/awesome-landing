@@ -1,8 +1,8 @@
 import { AnimatePresence, m, useInView, useReducedMotion, type Transition } from "motion/react";
 import { useMemo, useRef, useState } from "react";
-import { cx } from "../lib/cx.ts";
-import { visuallyHidden } from "../lib/visually-hidden.css.ts";
-import * as css from "./number-ticker.css.ts";
+import { cx } from "../lib/cx";
+import { visuallyHidden } from "../lib/visually-hidden.css";
+import * as css from "./number-ticker.css";
 
 export interface NumberTickerProps {
   value: number;

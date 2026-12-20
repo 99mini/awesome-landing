@@ -1,6 +1,6 @@
-import type { ControlValues } from "../types.ts";
-import { TiltCard } from "./tilt-card.tsx";
-import * as css from "./demo.css.ts";
+import type { ControlValues } from "../types";
+import { TiltCard } from "./tilt-card";
+import * as css from "./demo.css";
 
 export default function Demo({ maxTilt }: ControlValues) {
   return (

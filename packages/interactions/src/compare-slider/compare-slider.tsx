@@ -1,7 +1,7 @@
 import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { cx } from "../lib/cx.ts";
-import * as css from "./compare-slider.css.ts";
+import { cx } from "../lib/cx";
+import * as css from "./compare-slider.css";
 
 // 손잡이는 덮개와 함께 transform 으로 움직이는 그림이라 <input type="range"> 대신 role="slider".
 // 값·키보드는 slider 패턴(aria-valuenow, 화살표·Home·End)을 그대로 따른다

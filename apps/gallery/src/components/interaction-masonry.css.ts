@@ -1,6 +1,6 @@
 import { vars } from "@awesome/theme";
 import { createVar, style } from "@vanilla-extract/css";
-import { focusRing, stage } from "../styles/ui.css.ts";
+import { focusRing, stage } from "../styles/ui.css";
 
 export const masonry = style({
   columns: "3 300px",

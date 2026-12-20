@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures.ts";
-import { URLS } from "./urls.ts";
+import { expect, test } from "./fixtures";
+import { URLS } from "./urls";
 
 /**
  * 갤러리와 랜딩 화면의 접근성 (데모는 Storybook 이 스토리마다 axe 로 본다).

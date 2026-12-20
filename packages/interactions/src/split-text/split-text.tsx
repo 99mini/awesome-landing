@@ -1,7 +1,7 @@
 import { m, useReducedMotion } from "motion/react";
-import { visuallyHidden } from "../lib/visually-hidden.css.ts";
-import * as css from "./split-text.css.ts";
-import { cx } from "../lib/cx.ts";
+import { visuallyHidden } from "../lib/visually-hidden.css";
+import * as css from "./split-text.css";
+import { cx } from "../lib/cx";
 
 export interface SplitTextProps {
   text: string;

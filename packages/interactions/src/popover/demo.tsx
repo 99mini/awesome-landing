@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { Popover } from "./popover.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { Popover } from "./popover";
 
 const PEOPLE = ["Ada", "Grace", "Linus"];
 

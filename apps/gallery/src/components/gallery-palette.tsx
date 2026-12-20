@@ -2,9 +2,9 @@ import { CommandPalette, type Command } from "@99mini/interactions";
 import { interactions } from "@99mini/interactions/registry";
 import { startTransition } from "react";
 import { useSearchParams } from "react-router";
-import { CATEGORIES, categoryCount } from "../hooks/use-gallery-filters.ts";
-import { Search } from "./icons.tsx";
-import * as css from "./gallery-palette.css.ts";
+import { CATEGORIES, categoryCount } from "../hooks/use-gallery-filters";
+import { Search } from "./icons";
+import * as css from "./gallery-palette.css";
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 

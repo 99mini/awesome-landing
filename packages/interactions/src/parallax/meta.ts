@@ -1,4 +1,4 @@
-import type { InteractionMeta } from "../types.ts";
+import type { InteractionMeta } from "../types";
 
 export const meta: InteractionMeta = {
   slug: "parallax",

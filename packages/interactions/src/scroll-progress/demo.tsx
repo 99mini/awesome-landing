@@ -1,7 +1,7 @@
 import { useRef } from "react";
-import type { ControlValues } from "../types.ts";
-import * as css from "./demo.css.ts";
-import { ScrollProgress } from "./scroll-progress.tsx";
+import type { ControlValues } from "../types";
+import * as css from "./demo.css";
+import { ScrollProgress } from "./scroll-progress";
 
 const PARAGRAPHS = [
   "The bar follows the scroll position of this box. Scroll it with a wheel, a trackpad, the keyboard or a finger.",

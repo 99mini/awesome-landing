@@ -1,6 +1,6 @@
 import "@awesome/theme/reset";
 import { globalStyle } from "@vanilla-extract/css";
-import { ix } from "./theme.css.ts";
+import { ix } from "./theme.css";
 
 globalStyle(":root", {
   fontSynthesis: "none",
