@@ -18,6 +18,7 @@ import {
 } from "@99mini/interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { LazyMotion } from "motion/react";
 import { useRef, useState } from "react";
 
 /** 렌더만으로는 알 수 없는 동작을 확인하는 스토리들 */
@@ -47,6 +48,22 @@ export const CountUpReachesTarget: StoryObj = {
     // 확실히 화면 안에 두고, 넉넉히 기다린다
     canvasElement.scrollIntoView({ block: "center" });
     await waitFor(() => expect(canvasElement).toHaveTextContent("12,800"), { timeout: 10_000 });
+  },
+};
+
+// Motion 기능 묶음이 오기 전에 값이 끝나도(테스트에서는 애니메이션이 즉시 끝난다) 목표 숫자를 보여 준다.
+// 기능 묶음이 끝내 오지 않는 LazyMotion 으로 그 순간을 붙잡아 둔다
+const neverLoads = () => new Promise<never>(() => {});
+
+export const CountUpBeforeMotionFeatures: StoryObj = {
+  render: () => (
+    <LazyMotion features={neverLoads}>
+      <CountUp to={12800} duration={0.4} locale="en-US" />
+    </LazyMotion>
+  ),
+  play: async ({ canvasElement }) => {
+    canvasElement.scrollIntoView({ block: "center" });
+    await waitFor(() => expect(canvasElement).toHaveTextContent("12,800"), { timeout: 5000 });
   },
 };
 

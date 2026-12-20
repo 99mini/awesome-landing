@@ -1,11 +1,4 @@
-import {
-  animate,
-  m,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from "motion/react";
+import { animate, useInView, useMotionValue, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
 
 export interface CountUpProps {
@@ -29,7 +22,18 @@ export function CountUp({ to, from = 0, duration = 1.6, format, locale, classNam
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 0, ...format }),
     [locale, format],
   );
-  const text = useTransform(value, (v) => formatter.format(v));
+
+  // 숫자를 글자 노드에 직접 쓴다. m.span 에 motion value 를 자식으로 넘기면 motion 은 바뀔 때만 구독하고
+  // 구독을 시작할 때 현재 값으로 맞추지 않는다 — LazyMotion 기능 묶음이 늦게 오면 그 전에 끝난 값(줄인 동작이면 즉시)을
+  // 놓쳐 처음 숫자에 머문다. 구독할 때 현재 값부터 쓴다
+  useEffect(() => {
+    const write = (v: number) => {
+      const node = ref.current?.firstChild;
+      if (node instanceof Text) node.data = formatter.format(v);
+    };
+    write(value.get());
+    return value.on("change", write);
+  }, [value, formatter]);
 
   useEffect(() => {
     if (!inView) return;
@@ -42,8 +46,9 @@ export function CountUp({ to, from = 0, duration = 1.6, format, locale, classNam
   }, [inView, reduce, value, to, duration]);
 
   return (
-    <m.span ref={ref} className={className}>
-      {text}
-    </m.span>
+    <span ref={ref} className={className}>
+      {/* 다시 그려질 때도 지금 값 (처음엔 from) */}
+      {formatter.format(value.get())}
+    </span>
   );
 }
