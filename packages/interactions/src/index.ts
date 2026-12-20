@@ -101,3 +101,17 @@ export {
   type ComboboxOptionProps,
   type ComboboxValuesProps,
 } from "./combobox/combobox.tsx";
+
+export {
+  DateRangePicker,
+  DateRangePickerRoot,
+  DateRangePickerFields,
+  DateRangePickerPresets,
+  DateRangePickerSummary,
+  type DateRange,
+  type DateRangePreset,
+  type DateRangePickerRootProps,
+  type DateRangePickerFieldsProps,
+  type DateRangePickerPresetsProps,
+  type DateRangePickerSummaryProps,
+} from "./date-range-picker/date-range-picker.tsx";
