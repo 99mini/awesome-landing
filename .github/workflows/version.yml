@@ -1,44 +1,56 @@
-# main 에 changeset(.changeset/*.md)이 쌓이면 "Version Packages" PR 을 만들거나 갱신한다.
-# 그 PR 은 `changeset version` 결과(packages/interactions 의 version 과 CHANGELOG.md)를 담는다.
-# 병합되면 version 이 바뀌었으니 Release 워크플로가 정식(latest)으로 낸다 — npm 배포는 여기서 하지 않는다.
-# 저장소 설정 Actions > General 의 "Allow GitHub Actions to create and approve pull requests" 가 켜져 있어야 한다.
+# `release` 라벨: 이 PR 을 병합하면 정식으로 내겠다는 표시.
+# PR 브랜치에서 `changeset version` 을 돌려(쌓인 changeset → packages/interactions 의 version · CHANGELOG.md)
+# 그 결과를 PR 에 커밋하고 라벨을 뗀다. 병합되면 version 이 바뀌었으니 Release 워크플로가 정식(latest)으로 낸다.
+# 봇이 푸시한 커밋의 CI 는 사람의 승인을 기다린다 (update-snapshots 와 같다).
+# PR 의 코드(pnpm install)를 쓰기 권한으로 돌리므로 포크의 PR 에서는 돌지 않는다. 라벨은 쓰기 권한이 있는 사람만 붙인다.
 name: Version
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".changeset/**"
-  workflow_dispatch:
+  pull_request:
+    types: [labeled]
 
 permissions:
   contents: read
 
 concurrency:
-  group: version
+  group: version-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   version:
-    name: version packages PR
+    name: version packages
+    if: >-
+      github.event.label.name == 'release'
+      && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.head_ref }}
+      PR: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v4
-      # Version PR 이 병합되면 changeset 이 지워지면서 여기가 다시 돈다 — 남은 게 없으면 할 일이 없다
-      - name: Any changesets?
-        id: pending
-        run: |
-          if find .changeset -name '*.md' ! -name README.md | grep -q .; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.pending.outputs.found == 'true'
-        uses: ./.github/actions/setup
-      - if: steps.pending.outputs.found == 'true'
-        uses: changesets/action/version@v2
         with:
-          script: pnpm changeset version
-          commit-message: "chore(interactions): version packages"
-          pr-title: "chore(interactions): version packages"
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: ./.github/actions/setup
+      - name: Version, commit and push
+        run: |
+          drop_label() { gh api --silent -X DELETE "repos/$GH_REPO/issues/$PR/labels/release"; }
+          if ! find .changeset -name '*.md' ! -name README.md | grep -q .; then
+            gh pr comment "$PR" --body "\`release\` 라벨: 이 브랜치에 changeset 이 없어 올릴 버전이 없습니다. \`pnpm changeset\` 으로 더하거나, main 에 쌓인 changeset 을 받으려면 브랜치를 main 위로 올려 주세요."
+            drop_label
+            exit 1
+          fi
+          pnpm changeset version
+          git add -A .changeset packages/interactions/package.json packages/interactions/CHANGELOG.md
+          VERSION=$(node -p 'require("./packages/interactions/package.json").version')
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "chore(interactions): ${VERSION}"
+          # 그사이 브랜치가 앞서갔으면 밀어 넣지 않고 실패한다
+          git push origin "HEAD:refs/heads/$BRANCH"
+          drop_label
+          echo "### @99mini/interactions ${VERSION}" >> "$GITHUB_STEP_SUMMARY"
