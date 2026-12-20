@@ -42,15 +42,25 @@ export function SelectRoot({
     onValueChange?.(next);
   };
 
-  const move = (event: KeyboardEvent<HTMLDivElement>, delta: number) => {
+  const focusOption = (
+    event: KeyboardEvent<HTMLDivElement>,
+    target: "first" | "last" | "next" | "previous",
+  ) => {
     const options = Array.from(
       rootRef.current?.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])') ?? [],
     );
     if (!options.length) return;
     const current = options.indexOf(document.activeElement as HTMLElement);
-    const next = current < 0 ? 0 : (current + delta + options.length) % options.length;
+    const index =
+      target === "first"
+        ? 0
+        : target === "last"
+          ? options.length - 1
+          : current < 0
+            ? 0
+            : (current + (target === "next" ? 1 : -1) + options.length) % options.length;
     event.preventDefault();
-    options[next]?.focus();
+    options[index]?.focus();
   };
 
   return (
@@ -61,10 +71,10 @@ export function SelectRoot({
         aria-label={label}
         className={cx(css.root, className)}
         onKeyDown={(event) => {
-          if (event.key === "ArrowDown") move(event, 1);
-          if (event.key === "ArrowUp") move(event, -1);
-          if (event.key === "Home") move(event, Number.NEGATIVE_INFINITY);
-          if (event.key === "End") move(event, Number.POSITIVE_INFINITY);
+          if (event.key === "ArrowDown") focusOption(event, "next");
+          if (event.key === "ArrowUp") focusOption(event, "previous");
+          if (event.key === "Home") focusOption(event, "first");
+          if (event.key === "End") focusOption(event, "last");
         }}
       >
         {children}
