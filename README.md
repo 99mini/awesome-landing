@@ -95,9 +95,10 @@ main 에 먼저 쌓인 changeset 도 함께 들어가니, 브랜치를 main 위�
 | 병합한 것                                  | 배포                                                                                                                  |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `release` 라벨로 version 커밋이 들어간 PR  | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전 + PR 목록)                            |
-| 그 밖에 `packages/interactions` 를 바꾼 PR | canary: npm `<다음 패치>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 패치>-<커밋 8자리>` |
+| 그 밖에 `packages/interactions` 를 바꾼 PR | canary: npm `<다음 버전>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 버전>-<커밋 8자리>` |
 
-어느 쪽인지는 태그 `v<버전>` 이 이미 있는지로 정한다(`scripts/release-plan.mjs`). 실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run).
+어느 쪽인지는 태그 `v<버전>` 이 이미 있는지로 정한다(`scripts/release-plan.mjs`). canary 의 다음 버전은 main 에 쌓인 changeset 중
+가장 큰 단계로 계산한다 — minor 가 하나라도 있으면 `0.4.0-canary.…`, 없거나 patch 뿐이면 다음 패치 (이미 나간 정식보다 낮아지지 않게). 실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run).
 
 토큰은 쓰지 않는다. npmjs.com 의 패키지 Settings → Trusted publishing → GitHub Actions 에 한 번 등록한다:
 `99mini` / `awesome-landing` / `release.yml`, Environment 는 비우고 Allowed actions 에서 `npm publish` 를 켠다.

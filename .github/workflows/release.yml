@@ -1,6 +1,7 @@
 # @99mini/interactions 를 npm 에 올린다. 패키지에 영향을 주는 변경이 main 에 병합될 때마다 돈다.
 #   - packages/interactions 의 version 을 올린 PR 이 병합되면: 정식(latest) + 태그 v<버전> + GitHub Release
-#   - 그 밖의 병합: canary (npm i @99mini/interactions@canary) + 태그 v<다음 패치>-<커밋 8자리>
+#   - 그 밖의 병합: canary (npm i @99mini/interactions@canary) + 태그 v<다음 버전>-<커밋 8자리>
+#     (다음 버전: main 에 쌓인 changeset 의 가장 큰 단계. 없으면 다음 패치 — scripts/release-plan.mjs)
 # 무엇을 낼지는 scripts/release-plan.mjs 가 정한다. 토큰을 두지 않는다 — npm Trusted Publisher(OIDC).
 name: Release
 
