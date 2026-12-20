@@ -26,6 +26,7 @@
     "vendor:interactions": "node scripts/vendor.mjs"
   },
   "devDependencies": {
+    "@changesets/cli": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:"

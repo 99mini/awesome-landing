@@ -18,9 +18,11 @@
   또 `resolve.conditions: ["source", ...defaultClientConditions]` 를 넣는다 — `@99mini/interactions` 의 exports 는
   `source` 조건이면 소스, 아니면 빌드 결과(`dist`)로 풀린다 (tsconfig.base 의 `customConditions` 도 같은 이유).
 - `@99mini/interactions` 는 바깥에서 쓸 수 있게 빌드된다(`vite build` + `tsc`, CSS 는 `@layer awesome` 로 감쌈).
-  npm 공개 패키지다 — 공개 API(`index.ts` export, props, CSS 변수)를 바꾸면 `packages/interactions` 의 `version` 과 `CHANGELOG.md` 를
-  함께 올린다. `pnpm check:package` 가 tarball 내용을 확인한다(CI).
-  배포는 Release 워크플로가 main 병합마다 한다: 버전을 올린 PR 이 병합되면 정식(latest · 태그 · GitHub Release), 그 밖에는 canary.
+  npm 공개 패키지다 — 사용자에게 보이는 변경(`index.ts` export, props, CSS 변수, 동작, 타입)이 있으면 `pnpm changeset` 으로
+  `.changeset/*.md` 를 더한다 (단계와 영어 설명, CHANGELOG 에 그대로 실린다). `version`·`CHANGELOG.md` 는 직접 고치지 않는다.
+  `pnpm check:package` 가 tarball 내용을 확인한다(CI).
+  배포: changeset 이 main 에 쌓이면 Version 워크플로가 "version packages" PR 을 갱신하고, 그 PR 이 병합되면 Release 워크플로가
+  정식(latest · 태그 · GitHub Release)으로 낸다. 그 밖에 패키지를 바꾼 병합은 canary.
   공개 규칙: props 타입은 `<Name>Props` 로 export, 문서 주석(`/** */`)은 영어(타입 선언에 실려 npm 사용자에게 보인다, `//` 는 한국어 가능).
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
   `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 — 컴포넌트 구조 스타일을

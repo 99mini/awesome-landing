@@ -82,12 +82,18 @@ Tailwind 에서 `layer(...)` 없이 가져오면 `awesome` 레이어가 utilitie
 배포물은 빌드 결과(JS · 타입 · CSS)와 README · LICENSE · CHANGELOG 뿐이다. 레지스트리·데모·소스 경로는 저장소 안에서만 쓰이고
 (`publishConfig.exports` 가 지운다), 개발용 항목은 `.pnpmfile.mjs` 가 뺀다. `pnpm check:package` 가 tarball 을 만들어 확인한다 (CI).
 
-배포는 `.github/workflows/release.yml` 이 패키지에 영향을 주는 변경이 main 에 병합될 때마다 한다.
+변경 기록은 [changesets](https://changesets.dev) 로 남긴다. 패키지 사용자에게 보이는 변경(export · props · CSS 변수 · 동작 · 타입)이 있는 PR 은
+`pnpm changeset` 으로 `.changeset/*.md` 를 하나 더한다 (올릴 단계 patch / minor / major 와 영어 설명 — CHANGELOG 에 그대로 실린다).
+version 과 `CHANGELOG.md` 는 직접 고치지 않는다.
 
-| 병합한 것                                                         | 배포                                                                                                                  |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `packages/interactions` 의 `version` 과 `CHANGELOG.md` 를 올린 PR | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전)                                      |
-| 그 밖의 변경                                                      | canary: npm `<다음 패치>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 패치>-<커밋 8자리>` |
+1. changeset 이 main 에 병합되면 `.github/workflows/version.yml` 이 "version packages" PR 을 만들거나 갱신한다
+   (`changeset version` 결과: version 과 CHANGELOG). 이 PR 은 Actions 가 만들어서 CI 가 저절로 돌지 않는다 — 닫았다 다시 열면 돈다.
+2. 그 PR 을 병합하면 `.github/workflows/release.yml` 이 정식으로 낸다.
+
+| 병합한 것                                    | 배포                                                                                                                  |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| "version packages" PR (version 이 바뀐 커밋) | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전)                                      |
+| 그 밖에 `packages/interactions` 를 바꾼 PR   | canary: npm `<다음 패치>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 패치>-<커밋 8자리>` |
 
 어느 쪽인지는 태그 `v<버전>` 이 이미 있는지로 정한다(`scripts/release-plan.mjs`). 실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run).
 
