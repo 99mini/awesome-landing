@@ -87,3 +87,17 @@ export {
   type SelectRootProps,
   type SelectOptionProps,
 } from "./select/select.tsx";
+
+export {
+  Combobox,
+  ComboboxRoot,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxOption,
+  ComboboxValues,
+  type ComboboxRootProps,
+  type ComboboxInputProps,
+  type ComboboxContentProps,
+  type ComboboxOptionProps,
+  type ComboboxValuesProps,
+} from "./combobox/combobox.tsx";
