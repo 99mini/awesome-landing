@@ -1,7 +1,8 @@
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { visuallyHidden } from "../lib/visually-hidden.css";
 import * as css from "./split-text.css";
 import { cx } from "../lib/cx";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface SplitTextProps {
   text: string;
@@ -11,7 +12,7 @@ export interface SplitTextProps {
 }
 
 export function SplitText({ text, stagger = 0.03, className }: SplitTextProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   // 줄바꿈은 단어 사이에서만 일어나도록 글자를 단어 단위로 묶는다
   const words = text.split(" ");
   let index = 0;

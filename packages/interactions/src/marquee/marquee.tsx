@@ -2,6 +2,7 @@ import { assignInlineVars } from "@vanilla-extract/dynamic";
 import { useState, type ReactNode } from "react";
 import * as css from "./marquee.css";
 import { cx } from "../lib/cx";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface MarqueeLabels {
   /** Accessible name of the button while it moves */
@@ -54,6 +55,7 @@ export function Marquee({
   const text = { ...LABELS, ...labels };
   const [inner, setInner] = useState(false);
   const stopped = paused ?? inner;
+  const reduce = useReduceMotion();
 
   function toggle() {
     if (paused === undefined) setInner(!stopped);
@@ -65,6 +67,7 @@ export function Marquee({
     direction === "right" && css.reverse,
     pauseOnHover && css.pausable,
     stopped && css.paused,
+    reduce && css.still,
   );
 
   const band = (
@@ -83,7 +86,8 @@ export function Marquee({
     </div>
   );
 
-  if (!control) return band;
+  // 동작 줄이기에서는 처음부터 멈춰 있으므로 버튼도 필요 없다
+  if (!control || reduce) return band;
   return (
     <div className={css.root}>
       {band}

@@ -1,7 +1,8 @@
-import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import * as css from "./accordion.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface AccordionItem {
   id: string;
@@ -35,7 +36,7 @@ export function Accordion({
   panelClassName,
 }: AccordionProps) {
   const id = useId();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [open, setOpen] = useState<string[]>([]);
   const transition = { duration: reduce ? 0 : duration, ease: [0.22, 1, 0.36, 1] as const };
 

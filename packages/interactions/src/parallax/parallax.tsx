@@ -1,5 +1,6 @@
-import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { m, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode, type RefObject } from "react";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface ParallaxProps {
   children: ReactNode;
@@ -24,7 +25,7 @@ export function Parallax({
   className,
 }: ParallaxProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     container,

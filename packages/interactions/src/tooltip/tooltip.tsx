@@ -1,4 +1,4 @@
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import {
   cloneElement,
   useEffect,
@@ -11,6 +11,7 @@ import {
 import { cx } from "../lib/cx";
 import { NUDGE, ORIGIN, showInTopLayer, useFloating, type Placement } from "../lib/floating";
 import * as css from "./tooltip.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface TooltipProps {
   /** The element it describes; it gets `aria-describedby`. Use one focusable element (a button or link) */
@@ -39,7 +40,7 @@ export function Tooltip({
   className,
 }: TooltipProps) {
   const id = useId();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLSpanElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);

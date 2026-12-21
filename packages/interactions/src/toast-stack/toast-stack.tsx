@@ -1,7 +1,8 @@
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import * as css from "./toast-stack.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 // - 포인터·포커스가 머무는 동안 펼치고 시간을 멈추는 감싸개는 조작 요소가 아니라 키보드 동작이 따로 없다
 //   (포커스는 onFocus 로 같이 받는다).
@@ -70,7 +71,7 @@ export function ToastStack({
   toastClassName,
 }: ToastStackProps) {
   const text = { ...LABELS, ...labels };
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   // 터치 화면에는 hover 가 없다 — 더미를 탭하면 펼쳐 두고, 바깥을 탭하면 다시 접는다
@@ -161,7 +162,9 @@ export function ToastStack({
                   aria-busy={toast.status === "loading" || undefined}
                   data-status={toast.status}
                 >
-                  {toast.status === "loading" && <span className={css.spinner} aria-hidden />}
+                  {toast.status === "loading" && (
+                    <span className={cx(css.spinner, reduce && css.still)} aria-hidden />
+                  )}
                   <div className={css.text}>
                     <span className={css.title}>{toast.title}</span>
                     {toast.body && <span className={css.body}>{toast.body}</span>}

@@ -7,7 +7,9 @@
   `@99mini/interactions` 의 `.d.ts` 는 build 가 `packages/interactions/scripts/dts-extensions.mjs` 로 상대 경로에 `.js` 를 붙인다 (node16/nodenext 사용자용, `check:package` 가 확인).
 - 파일명은 kebab-case (`interaction-modal.tsx`, `use-selected-interaction.ts`). oxlint `unicorn/filename-case` 가 error 로 검사한다. 컴포넌트 이름(export)은 PascalCase 그대로.
 - 의존성 추가 시 `pnpm-workspace.yaml` catalog 에 버전을 넣고 패키지에선 `"catalog:"`.
-- 애니메이션은 `motion/react` import. 모든 인터랙션은 `useReducedMotion` 대응.
+- 애니메이션은 `motion/react` import. 모든 인터랙션은 동작 줄이기 대응 — `lib/reduced-motion` 의 `useReduceMotion` 을 쓴다
+  (OS 설정 + 앱의 `MotionConfig reducedMotion="always"`. Motion 의 `useReducedMotion` 은 패키지 안에서 oxlint 가 막는다).
+  CSS 로만 움직이는 것도 `@media (prefers-reduced-motion)` 와 함께 이 값으로 멈추는 클래스를 단다 (Marquee·ToastStack 참고).
   컴포넌트는 `motion.*` 가 아니라 `m.*` (oxlint `no-restricted-imports` 가 막는다). 기능 묶음은 `MotionProvider`
   (`@99mini/interactions/motion`, `LazyMotion`)가 나중에 받으니, 새 앱·스토리 루트는 이것으로 감싼다.
   `@99mini/interactions` 는 `sideEffects` 를 `.css.ts` 로 한정 — barrel 에서 하나만 가져와도 다른 컴포넌트가 따라오지 않는다.

@@ -1,5 +1,5 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
-import { AnimatePresence, m, useReducedMotion, type PanInfo } from "motion/react";
+import { AnimatePresence, m, type PanInfo } from "motion/react";
 import {
   useEffect,
   useRef,
@@ -13,6 +13,7 @@ import * as css from "./photo-viewer.css";
 import { closedFrame, fit, openFrame, type Frame } from "./geometry";
 import { cx } from "../lib/cx";
 import { trapTab } from "../lib/focus-trap";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface PhotoViewerItem {
   id: string;
@@ -138,7 +139,7 @@ export function PhotoViewer({
   counterClassName,
 }: PhotoViewerProps) {
   const text = { ...LABELS, ...labels };
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReduceMotion();
   const [activeId, setActiveId] = useState<string | null>(null);
   /** The photo opened and its cell's shape; only this photo grows out of its cell */
   const [opened, setOpened] = useState<{ id: string; from: Frame } | null>(null);

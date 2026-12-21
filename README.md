@@ -161,7 +161,7 @@ Claude Code 에서는 `/hallmark audit <path>`, 새 페이지는 `/hallmark cust
 ## 규칙
 
 - 의존성 버전은 `pnpm-workspace.yaml` 의 `catalog` 에서만 관리하고 각 패키지에선 `"catalog:"` 로 참조.
-- 애니메이션은 `motion/react` 사용, `useReducedMotion` 으로 접근성 대응.
+- 애니메이션은 `motion/react` 사용, `useReduceMotion`(`packages/interactions/src/lib/reduced-motion.ts`) 으로 접근성 대응.
 - 컴포넌트는 가벼운 `m.*` 를 쓰고, 애니메이션 기능은 `MotionProvider`(`LazyMotion`)가 첫 화면 뒤에 받는다.
   인터랙션을 쓰는 앱은 루트를 한 번 감싼다:
 

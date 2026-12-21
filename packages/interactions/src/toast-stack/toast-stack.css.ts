@@ -100,3 +100,6 @@ export const spinner = style({
     "(prefers-reduced-motion: reduce)": { animation: "none" },
   },
 });
+
+// 앱이 MotionConfig reducedMotion="always" 로 동작을 줄였을 때 (OS 설정은 spinner 의 @media 가 맡는다)
+export const still = style({ animation: "none" });

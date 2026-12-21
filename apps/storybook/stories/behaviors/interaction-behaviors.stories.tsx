@@ -21,7 +21,7 @@ import {
 } from "@99mini/interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { LazyMotion } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
 import { useRef, useState } from "react";
 
 /** 렌더만으로는 알 수 없는 동작을 확인하는 스토리들 */
@@ -582,5 +582,24 @@ export const DateRangePickerFieldsHaveFormNames: StoryObj = {
     await expect(data.get("to")).toBe("2026-01-31");
     await expect(data.has("off")).toBe(false);
     await expect(canvas.getByRole("button", { name: "Clear" })).toBeDisabled();
+  },
+};
+
+export const MarqueeFollowsTheAppReducedMotionSetting: StoryObj = {
+  render: () => (
+    // 게임·앱 안의 "동작 줄이기" 설정 — OS 설정과 상관없이 멈춘다
+    <MotionConfig reducedMotion="always">
+      <Marquee control duration={4}>
+        <span>One</span>
+        <span>Two</span>
+      </Marquee>
+    </MotionConfig>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const track = canvasElement.querySelector<HTMLElement>("[aria-hidden]")!.parentElement!;
+    await expect(getComputedStyle(track).animationName).toBe("none");
+    // 처음부터 멈춰 있으니 멈춤 버튼도 없다
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
   },
 };

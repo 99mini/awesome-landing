@@ -1,9 +1,10 @@
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import * as css from "./morph-modal.css";
 import { cx } from "../lib/cx";
 import { trapTab } from "../lib/focus-trap";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface MorphModalLabels {
   /** Text of the close button (also its accessible name) */
@@ -53,7 +54,7 @@ export function MorphModal({
 }: MorphModalProps) {
   const text = { ...LABELS, ...labels };
   const id = useId();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);

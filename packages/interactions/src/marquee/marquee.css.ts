@@ -28,6 +28,9 @@ export const track = style({
   },
 });
 
+// 앱이 MotionConfig reducedMotion="always" 로 동작을 줄였을 때 (OS 설정은 위 @media 가 맡는다)
+export const still = style({ animation: "none" });
+
 export const reverse = style({
   animationDirection: "reverse",
 });

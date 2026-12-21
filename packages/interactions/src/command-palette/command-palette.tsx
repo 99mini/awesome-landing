@@ -1,4 +1,4 @@
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import {
   useEffect,
   useId,
@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { cx } from "../lib/cx";
 import { isComposing } from "../lib/is-composing";
 import * as css from "./command-palette.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 // 입력칸이 포커스를 갖고 aria-activedescendant 로 고른 줄을 알리는 combobox 패턴 —
 // <dialog>·<select>·<option> 으로는 이 동작(걸러지는 목록, 입력칸 포커스 유지)을 만들 수 없다.
@@ -182,7 +183,7 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   const text = { ...LABELS, ...labels };
   const id = useId();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);

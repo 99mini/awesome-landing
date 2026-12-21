@@ -1,8 +1,9 @@
-import { m, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { m, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef, type RefObject } from "react";
 import { cx } from "../lib/cx";
 import { visuallyHidden } from "../lib/visually-hidden.css";
 import * as css from "./scroll-highlight.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface ScrollHighlightProps {
   text: string;
@@ -19,7 +20,7 @@ export interface ScrollHighlightProps {
 /** Words light up one by one while the paragraph scrolls past */
 export function ScrollHighlight({ text, dim = 0.5, container, className }: ScrollHighlightProps) {
   const ref = useRef<HTMLParagraphElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     container,
