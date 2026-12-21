@@ -1,8 +1,9 @@
-import { m, useReducedMotion, useScroll } from "motion/react";
+import { m, useScroll } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { visuallyHidden } from "../lib/visually-hidden.css";
 import * as css from "./carousel.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface CarouselItem {
   id: string;
@@ -54,7 +55,7 @@ export function Carousel({
 }: CarouselProps) {
   const text = { ...LABELS, ...labels };
   const id = useId();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const rootRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);

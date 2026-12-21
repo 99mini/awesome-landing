@@ -3,12 +3,12 @@ import {
   useAnimationFrame,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   type MotionValue,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import * as css from "./analog-clock.css";
 import { cx } from "../lib/cx";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface AnalogClockProps {
   /** true: every hand sweeps continuously / false: the second hand ticks once per second with a spring */
@@ -37,7 +37,7 @@ export function AnalogClock({
   label = "Analog clock",
   className,
 }: AnalogClockProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   // 첫 렌더에 한 번만 현재 시각을 읽는다
   const [initial] = useState(() => anglesAt(new Date(), smooth));
   const hour = useMotionValue(initial.hour);

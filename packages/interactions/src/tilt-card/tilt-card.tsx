@@ -1,7 +1,8 @@
-import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { m, useMotionValue, useSpring, useTransform } from "motion/react";
 import type { PointerEvent, ReactNode } from "react";
 import * as css from "./tilt-card.css";
 import { cx } from "../lib/cx";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface TiltCardProps {
   children: ReactNode;
@@ -11,7 +12,7 @@ export interface TiltCardProps {
 }
 
 export function TiltCard({ children, maxTilt = 12, className }: TiltCardProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const spring = { stiffness: 200, damping: 20 };

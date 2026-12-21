@@ -1,14 +1,8 @@
-import {
-  AnimatePresence,
-  m,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type PanInfo,
-} from "motion/react";
+import { AnimatePresence, m, useMotionValue, useTransform, type PanInfo } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import * as css from "./swipe-cards.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export type SwipeDirection = "left" | "right";
 
@@ -91,7 +85,7 @@ function Card({
   onSwipe: (direction: SwipeDirection) => void;
   children: ReactNode;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 0, 200], [-tilt, 0, tilt]);
   const top = depth === 0;

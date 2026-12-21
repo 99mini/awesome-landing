@@ -66,7 +66,7 @@ export { Tooltip, type TooltipProps } from "./tooltip/tooltip";
 export { useTransitionName, useViewTransition } from "./view-transition/view-transition";
 export { cx } from "./lib/cx";
 export type { Placement } from "./lib/floating";
-export { MotionProvider } from "./motion/motion-provider";
+export { MotionProvider, type MotionProviderProps } from "./motion/motion-provider";
 export type { InteractionMeta, InteractionCategory } from "./types";
 
 export {

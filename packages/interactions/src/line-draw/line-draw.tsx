@@ -1,8 +1,9 @@
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import * as css from "./line-draw.css";
 
 import { smoothPath } from "./path";
 import { cx } from "../lib/cx";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 // m.svg 는 <svg> 다 — 차트 그림에 role="img" + aria-label 이 맞는 표기인데, 린트는 m.svg 를 svg 로 알아보지 못한다
 /* oxlint-disable jsx-a11y/prefer-tag-over-role */
@@ -35,7 +36,7 @@ export function LineDraw({
   className,
   lineClassName,
 }: LineDrawProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const all = series.flat();
   const max = Math.max(...all, 0);
   const min = Math.min(...all, 0);

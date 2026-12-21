@@ -31,6 +31,12 @@ root.render(
 );
 ```
 
+Every interaction follows the OS "reduce motion" setting. For an in-app setting, pass `reducedMotion="always"` (or wrap the app in Motion's `<MotionConfig reducedMotion="always">`):
+
+```tsx
+<MotionProvider reducedMotion={settings.reduceMotion ? "always" : "user"}>
+```
+
 With Tailwind v4, import the stylesheet into the `components` layer so that your utilities win:
 
 ```css

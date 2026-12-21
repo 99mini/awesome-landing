@@ -43,6 +43,28 @@
   "ignorePatterns": ["**/dist/**", "templates/**", ".claude/**", ".hallmark/**"],
   "overrides": [
     {
+      "files": ["packages/interactions/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "m 을 쓴다 — 애니메이션 기능은 MotionProvider(LazyMotion)가 나중에 받는다. 첫 로드에 Motion 전체가 들어가지 않게."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["useReducedMotion", "useReducedMotionConfig"],
+                "message": "lib/reduced-motion 의 useReduceMotion 을 쓴다 — 앱의 <MotionConfig reducedMotion=\"always\"> 도 따르게."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["e2e/**"],
       "rules": {
         "no-await-in-loop": "off"

@@ -1,5 +1,6 @@
-import { m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { m, useMotionValue, useSpring } from "motion/react";
 import type { ComponentProps, PointerEvent } from "react";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface MagneticButtonProps extends ComponentProps<typeof m.button> {
   /** How strongly it follows the cursor (0 to 1) */
@@ -7,7 +8,7 @@ export interface MagneticButtonProps extends ComponentProps<typeof m.button> {
 }
 
 export function MagneticButton({ strength = 0.35, style, ...props }: MagneticButtonProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const x = useSpring(useMotionValue(0), { stiffness: 250, damping: 18 });
   const y = useSpring(useMotionValue(0), { stiffness: 250, damping: 18 });
 

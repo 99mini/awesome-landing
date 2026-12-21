@@ -1,6 +1,6 @@
-import { useReducedMotion } from "motion/react";
 import { useCallback, useId } from "react";
 import { flushSync } from "react-dom";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 /**
  * Wraps a state change in the browser's View Transitions API.
@@ -8,7 +8,7 @@ import { flushSync } from "react-dom";
  * Without the API (older browsers) or with reduced motion, it just changes.
  */
 export function useViewTransition(duration = 0.35) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   return useCallback(
     (update: () => void) => {
       if (reduce || typeof document === "undefined" || !document.startViewTransition) {

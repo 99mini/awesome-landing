@@ -1,7 +1,8 @@
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { useState } from "react";
 import { CommandPalette, type Command } from "./command-palette";
 import * as css from "./demo.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 const COMMANDS: Command[] = [
   {
@@ -23,7 +24,7 @@ const COMMANDS: Command[] = [
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 export default function Demo() {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [round, setRound] = useState(false);
   const [teal, setTeal] = useState(false);
   const [turns, setTurns] = useState(0);

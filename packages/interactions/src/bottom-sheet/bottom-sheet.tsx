@@ -1,11 +1,4 @@
-import {
-  AnimatePresence,
-  m,
-  useDragControls,
-  useMotionValue,
-  useReducedMotion,
-  type PanInfo,
-} from "motion/react";
+import { AnimatePresence, m, useDragControls, useMotionValue, type PanInfo } from "motion/react";
 import {
   useEffect,
   useLayoutEffect,
@@ -19,6 +12,7 @@ import { createPortal } from "react-dom";
 import { cx } from "../lib/cx";
 import { trapTab } from "../lib/focus-trap";
 import * as css from "./bottom-sheet.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface BottomSheetLabels {
   /** Accessible name of the close button */
@@ -123,7 +117,7 @@ function Sheet({
   contained: boolean;
 }) {
   const text = { ...LABELS, ...labels };
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const layerRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const [area, setArea] = useState(0);

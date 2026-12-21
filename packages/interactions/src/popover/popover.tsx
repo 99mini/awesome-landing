@@ -1,9 +1,10 @@
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { NUDGE, ORIGIN, showInTopLayer, useFloating, type Placement } from "../lib/floating";
 import { tabbables } from "../lib/focus-trap";
 import * as css from "./popover.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface PopoverProps {
   /** Content of the button that opens it */
@@ -39,7 +40,7 @@ export function Popover({
   panelClassName,
 }: PopoverProps) {
   const id = useId();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [inner, setInner] = useState(false);
   const open = controlled ?? inner;
   const buttonRef = useRef<HTMLButtonElement>(null);

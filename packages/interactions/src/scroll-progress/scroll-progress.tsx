@@ -1,14 +1,8 @@
-import {
-  m,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  type MotionValue,
-} from "motion/react";
+import { m, useMotionValueEvent, useScroll, useSpring, type MotionValue } from "motion/react";
 import { useState, type RefObject } from "react";
 import { cx } from "../lib/cx";
 import * as css from "./scroll-progress.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface ScrollProgressProps {
   /** The scrolling box, when it scrolls inside a box rather than the page */
@@ -33,7 +27,7 @@ export function ScrollProgress({
   smooth = true,
   className,
 }: ScrollProgressProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const { scrollYProgress } = useScroll({
     container,
     target,

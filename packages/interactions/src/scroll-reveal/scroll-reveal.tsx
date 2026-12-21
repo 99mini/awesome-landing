@@ -1,5 +1,6 @@
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import type { ReactNode } from "react";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface ScrollRevealProps {
   children: ReactNode;
@@ -10,7 +11,7 @@ export interface ScrollRevealProps {
 }
 
 export function ScrollReveal({ children, offset = 40, delay = 0, once = true }: ScrollRevealProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
 
   return (
     <m.div

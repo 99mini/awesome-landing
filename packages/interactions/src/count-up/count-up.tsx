@@ -1,5 +1,6 @@
-import { animate, useInView, useMotionValue, useReducedMotion } from "motion/react";
+import { animate, useInView, useMotionValue } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface CountUpProps {
   to: number;
@@ -16,7 +17,7 @@ export interface CountUpProps {
 export function CountUp({ to, from = 0, duration = 1.6, format, locale, className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const value = useMotionValue(from);
   const formatter = useMemo(
     () => new Intl.NumberFormat(locale, { maximumFractionDigits: 0, ...format }),

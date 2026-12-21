@@ -1,7 +1,8 @@
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { COLON_W, DIGIT_H, DIGIT_W, GLYPHS, SEGMENTS } from "./geometry";
 import * as css from "./seven-segment.css";
 import { cx } from "../lib/cx";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface SevenSegmentProps {
   /** Text to show: 0-9, '-', ' ', ':' */
@@ -24,7 +25,7 @@ export function SevenSegment({
   height = 64,
   className,
 }: SevenSegmentProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const chars = [...value];
   let x = 0;
   const cells = chars.map((char) => {

@@ -1,8 +1,9 @@
-import { AnimatePresence, m, useInView, useReducedMotion, type Transition } from "motion/react";
+import { AnimatePresence, m, useInView, type Transition } from "motion/react";
 import { useMemo, useRef, useState } from "react";
 import { cx } from "../lib/cx";
 import { visuallyHidden } from "../lib/visually-hidden.css";
 import * as css from "./number-ticker.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface NumberTickerProps {
   value: number;
@@ -32,7 +33,7 @@ export function NumberTicker({
   locale,
   className,
 }: NumberTickerProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const ref = useRef<HTMLSpanElement>(null);
   // 한 번 화면에 들어오면 계속 true — 그 전의 자리들은 0 에서, 그 뒤에 생긴 자리는 제 숫자에서 시작한다
   const started = useInView(ref, { once: true, amount: 0.5 });

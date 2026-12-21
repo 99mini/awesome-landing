@@ -1,8 +1,9 @@
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { Fragment, useRef } from "react";
 import type { ControlValues } from "../types";
 import * as css from "./demo.css";
 import { StickyStory } from "./sticky-story";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 const STEPS = [
   {
@@ -15,7 +16,7 @@ const STEPS = [
 
 export default function Demo({ fade = 0.3 }: ControlValues) {
   const scroller = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
 
   return (
     <div className={css.root}>

@@ -1,8 +1,9 @@
 import { assignInlineVars } from "@vanilla-extract/dynamic";
-import { m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { m, useMotionValue, useSpring } from "motion/react";
 import { useState, type PointerEvent, type ReactNode } from "react";
 import * as css from "./cursor-follower.css";
 import { cx } from "../lib/cx";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface CursorFollowerProps {
   children?: ReactNode;
@@ -23,7 +24,7 @@ export function CursorFollower({
   className,
   dotClassName,
 }: CursorFollowerProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [visible, setVisible] = useState(false);
   const spring = { stiffness, damping: 28, mass: 0.6 };
   const x = useSpring(useMotionValue(0), spring);

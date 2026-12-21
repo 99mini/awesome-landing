@@ -1,8 +1,9 @@
-import { Reorder, useDragControls, useReducedMotion } from "motion/react";
+import { Reorder, useDragControls } from "motion/react";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { visuallyHidden } from "../lib/visually-hidden.css";
 import * as css from "./reorder-list.css";
+import { useReduceMotion } from "../lib/reduced-motion";
 
 /** Sentences read by screen readers */
 export interface ReorderListLabels {
@@ -105,7 +106,7 @@ function Item<T extends string>({
   children: ReactNode;
 }) {
   const controls = useDragControls();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
