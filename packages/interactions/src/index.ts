@@ -73,7 +73,9 @@ export {
   Select,
   SelectRoot,
   SelectOption,
+  SelectGroup,
   type SelectRootProps,
+  type SelectGroupProps,
   type SelectOptionProps,
 } from "./select/select";
 
@@ -83,12 +85,18 @@ export {
   ComboboxInput,
   ComboboxContent,
   ComboboxOption,
+  ComboboxGroup,
+  ComboboxValue,
   ComboboxValues,
+  containsFilter,
   type ComboboxRootProps,
   type ComboboxInputProps,
   type ComboboxContentProps,
   type ComboboxOptionProps,
   type ComboboxValuesProps,
+  type ComboboxGroupProps,
+  type ComboboxValueProps,
+  type ComboboxFilterOption,
   type ComboboxLabels,
 } from "./combobox/combobox";
 

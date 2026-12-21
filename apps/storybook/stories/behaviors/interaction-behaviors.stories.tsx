@@ -532,7 +532,13 @@ export const SelectDisabledTurnsEverythingOff: StoryObj = {
 
 export const ComboboxSubmitsEveryChosenValue: StoryObj = {
   render: () => (
-    <form aria-label="Filters">
+    <form
+      aria-label="Filters"
+      onSubmit={(event) => {
+        event.preventDefault();
+        throw new Error("Enter submitted the form");
+      }}
+    >
       <Combobox.Root label="People" name="people" multiple defaultValue={["ada"]}>
         <Combobox.Values />
         <Combobox.Input placeholder="Search" />
@@ -550,16 +556,15 @@ export const ComboboxSubmitsEveryChosenValue: StoryObj = {
     await expect(canvas.getByRole("group", { name: "People" })).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("option", { name: "Grace Hopper" }));
     await expect(new FormData(form).getAll("people")).toEqual(["ada", "grace"]);
-    // 첫 옵션에서 ↑ 는 검색창으로
+    // 키보드로 고른다 — 포커스는 입력창에 남고, 폼 안이어도 Enter 가 제출하지 않는다
     await userEvent.click(input);
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(canvas.getByRole("option", { name: "Ada Lovelace" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowUp}");
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     await expect(input).toHaveFocus();
+    await expect(new FormData(form).getAll("people")).toEqual(["ada"]);
     // 고른 값 목록에서 지우면 폼에서도 빠진다
     const values = canvas.getByRole("group", { name: "Selected values" });
     await userEvent.click(within(values).getByRole("button", { name: /ada/ }));
-    await expect(new FormData(form).getAll("people")).toEqual(["grace"]);
+    await expect(new FormData(form).getAll("people")).toEqual([]);
   },
 };
 
@@ -601,5 +606,122 @@ export const MarqueeFollowsTheAppReducedMotionSetting: StoryObj = {
     await expect(getComputedStyle(track).animationName).toBe("none");
     // 처음부터 멈춰 있으니 멈춤 버튼도 없다
     await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+  },
+};
+
+// 한글 초성: 가(0xAC00)부터 588자마다 초성이 바뀐다
+const CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const choseong = (text: string) =>
+  Array.from(text, (char) => {
+    const code = char.charCodeAt(0) - 0xac00;
+    return code >= 0 && code < 11172 ? CHOSEONG[Math.floor(code / 588)] : char;
+  }).join("");
+
+export const ComboboxKeepsTypingWhileArrowsMove: StoryObj = {
+  render: () => (
+    <Combobox.Root
+      label="Column"
+      // 초성으로도 찾는다 (사용하는 쪽이 고르는 검색 방식)
+      filter={(option, query) =>
+        option.label.includes(query) || choseong(option.label).includes(query)
+      }
+    >
+      <p>
+        Chosen: <Combobox.Value placeholder="none" />
+      </p>
+      <Combobox.Input />
+      <Combobox.Content>
+        <Combobox.Group label="Orders">
+          <Combobox.Option value="seller" label="판매자" />
+          <Combobox.Option value="buyer" label="구매자" />
+        </Combobox.Group>
+        <Combobox.Group label="Items">
+          <Combobox.Option value="price" label="가격" />
+          <Combobox.Option value="stock" label="재고" disabled />
+        </Combobox.Group>
+      </Combobox.Content>
+    </Combobox.Root>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox", { name: "Column" });
+    const option = (name: string) => canvas.getByRole("option", { name });
+    const activeIs = (name: string) =>
+      expect(input).toHaveAttribute("aria-activedescendant", option(name).id);
+
+    await expect(canvasElement.querySelector("p")).toHaveTextContent("Chosen: none");
+    await userEvent.click(input);
+    await expect(input).not.toHaveAttribute("aria-activedescendant");
+    // ↓·↑ 는 가리키는 옵션만 옮기고, 꺼진 옵션은 건너뛰며 끝에서 돈다
+    await userEvent.keyboard("{ArrowDown}");
+    await activeIs("판매자");
+    await userEvent.keyboard("{End}");
+    await activeIs("가격");
+    await userEvent.keyboard("{ArrowDown}");
+    await activeIs("판매자");
+    await userEvent.keyboard("{ArrowUp}{Home}");
+    await activeIs("판매자");
+    // 그 사이에도 계속 칠 수 있다 — 처음 맞는 옵션을 가리킨다
+    await userEvent.keyboard("ㅍㅁ");
+    await expect(input).toHaveValue("ㅍㅁ");
+    await activeIs("판매자");
+    await expect(canvas.queryByRole("option", { name: "구매자" })).not.toBeInTheDocument();
+    // 맞는 옵션이 없는 묶음은 제목까지 숨는다
+    await expect(canvas.queryByRole("group", { name: "Items" })).not.toBeInTheDocument();
+    await userEvent.keyboard("{Enter}");
+    await expect(option("판매자")).toHaveAttribute("aria-selected", "true");
+    await expect(canvasElement.querySelector("p")).toHaveTextContent("Chosen: seller");
+    // Esc 는 검색어를 지운다
+    await userEvent.keyboard("{Escape}");
+    await expect(input).toHaveValue("");
+    await expect(input).not.toHaveAttribute("aria-activedescendant");
+    await expect(canvas.getByRole("group", { name: "Items" })).toBeInTheDocument();
+  },
+};
+
+export const ComboboxInPopoverClearsBeforeClosing: StoryObj = {
+  render: () => (
+    <Popover trigger="Columns" label="Columns">
+      <Combobox.Root label="Column">
+        <Combobox.Input />
+        <Combobox.Content>
+          <Combobox.Option value="a" label="Alpha" />
+        </Combobox.Content>
+      </Combobox.Root>
+    </Popover>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Columns" });
+    await userEvent.click(trigger);
+    const body = within(canvasElement.ownerDocument.body);
+    const input = await body.findByRole("combobox", { name: "Column" });
+    await waitFor(() => expect(input).toHaveFocus());
+    await userEvent.keyboard("al{Escape}");
+    // 첫 Esc 는 검색어만, 다음 Esc 가 닫는다
+    await expect(input).toHaveValue("");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+  },
+};
+
+export const SelectGroupsMoveAsOneList: StoryObj = {
+  render: () => (
+    <Select.Root label="Status" defaultValue="active">
+      <Select.Group label="Open">
+        <Select.Option value="active">Active</Select.Option>
+      </Select.Group>
+      <Select.Group label="Closed">
+        <Select.Option value="archived">Archived</Select.Option>
+      </Select.Group>
+    </Select.Root>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("group", { name: "Closed" })).toBeInTheDocument();
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(canvas.getByRole("option", { name: "Archived" })).toHaveFocus();
   },
 };

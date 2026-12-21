@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -9,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "../lib/cx";
+import { isComposing } from "../lib/is-composing";
 import * as css from "./combobox.css";
 
 // 걸러지는 목록과 여러 개 고르기를 조합형으로 만들려고 listbox/option role 을 직접 쓴다 —
@@ -38,6 +40,17 @@ export interface ComboboxLabels {
 
 const LABELS: ComboboxLabels = { selectedValues: "Selected values", remove: "Remove" };
 
+/** What `filter` gets for each option */
+export interface ComboboxFilterOption {
+  value: string;
+  label: string;
+}
+
+/** Default `filter`: the label contains the query, ignoring case */
+export function containsFilter(option: ComboboxFilterOption, query: string): boolean {
+  return option.label.toLocaleLowerCase().includes(query.toLocaleLowerCase());
+}
+
 export type ComboboxRootProps = ComboboxSelectionProps & {
   /** Accessible name of the group and of its search input */
   label: string;
@@ -45,12 +58,18 @@ export type ComboboxRootProps = ComboboxSelectionProps & {
   name?: string;
   /** Turns off the input, the options and the remove buttons, and leaves the values out of form submission */
   disabled?: boolean;
+  /**
+   * Decides which options stay visible for the typed query (not called while the query is empty).
+   * Defaults to `containsFilter`. Pass your own for fuzzy or initial-consonant (e.g. Hangul choseong) search.
+   */
+  filter?: (option: ComboboxFilterOption, query: string) => boolean;
   labels?: Partial<ComboboxLabels>;
   children: ReactNode;
   className?: string;
 };
 
-const ENABLED_OPTION = '[role="option"]:not([aria-hidden="true"]):not([aria-disabled="true"])';
+// 화살표가 지나가는 옵션: 걸러져 숨지 않았고 꺼지지 않은 것
+const NAVIGABLE = '[role="option"]:not([hidden]):not([aria-disabled="true"])';
 
 interface ComboboxContextValue {
   label: string;
@@ -58,9 +77,13 @@ interface ComboboxContextValue {
   disabled: boolean;
   query: string;
   setQuery: (query: string) => void;
+  matches: (option: ComboboxFilterOption) => boolean;
   selected: string[];
   multiple: boolean;
   choose: (value: string) => void;
+  /** id of the option the arrow keys point at (aria-activedescendant) */
+  active?: string;
+  setActive: (id: string | undefined) => void;
   listId: string;
   rootRef: React.RefObject<HTMLDivElement | null>;
 }
@@ -73,11 +96,24 @@ function useCombobox() {
   return context;
 }
 
+/**
+ * A searchable listbox. Focus stays in `Combobox.Input` while ↑/↓ (and Home/End once an option is active)
+ * move the active option, Enter chooses it and Esc clears the query.
+ */
 export function ComboboxRoot(props: ComboboxRootProps) {
-  const { label, name, disabled = false, labels, children, className } = props;
+  const {
+    label,
+    name,
+    disabled = false,
+    filter = containsFilter,
+    labels,
+    children,
+    className,
+  } = props;
   // multiple 을 구조분해하면 props 의 판별 유니온 narrowing 이 끊긴다 — props.multiple 로 직접 분기
   const multiple = props.multiple === true;
   const [query, setQuery] = useState("");
+  const [active, setActive] = useState<string>();
   const [single, setSingle] = useState(props.multiple ? undefined : props.defaultValue);
   const [many, setMany] = useState<string[]>(props.multiple ? (props.defaultValue ?? []) : []);
   const listId = useId();
@@ -102,6 +138,17 @@ export function ComboboxRoot(props: ComboboxRootProps) {
     props.onValueChange?.(next);
   };
 
+  // 검색어가 바뀌면 처음 맞는 옵션을 가리킨다 (Enter 로 바로 고르게). 비우면 아무것도 가리키지 않는다
+  // (어느 옵션이 남는지는 걸러진 뒤의 DOM 을 봐야 안다)
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    setActive(query ? rootRef.current?.querySelector<HTMLElement>(NAVIGABLE)?.id : undefined);
+  }, [query]);
+
   return (
     <ComboboxContext.Provider
       value={{
@@ -110,9 +157,12 @@ export function ComboboxRoot(props: ComboboxRootProps) {
         disabled,
         query,
         setQuery,
+        matches: (option) => query === "" || filter(option, query),
         selected,
         multiple,
         choose,
+        active,
+        setActive,
         listId,
         rootRef,
       }}
@@ -140,13 +190,49 @@ export interface ComboboxInputProps {
 }
 
 export function ComboboxInput({ placeholder, className }: ComboboxInputProps) {
-  const { label, disabled, query, setQuery, listId, rootRef } = useCombobox();
+  const { label, disabled, query, setQuery, active, setActive, listId, rootRef } = useCombobox();
 
-  const focusFirstOption = (event: KeyboardEvent<HTMLInputElement>) => {
-    const option = rootRef.current?.querySelector<HTMLElement>(ENABLED_OPTION);
-    if (!option) return;
+  const options = () => Array.from(rootRef.current?.querySelectorAll<HTMLElement>(NAVIGABLE) ?? []);
+
+  const point = (event: KeyboardEvent<HTMLInputElement>, target: HTMLElement | undefined) => {
+    if (!target) return;
     event.preventDefault();
-    option.focus();
+    setActive(target.id);
+    target.scrollIntoView?.({ block: "nearest" });
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // 한글 조합 중의 Enter·화살표는 IME 의 것
+    if (isComposing(event.nativeEvent)) return;
+    const list = options();
+    const index = list.findIndex((option) => option.id === active);
+
+    switch (event.key) {
+      case "ArrowDown":
+        return point(event, list[index < 0 ? 0 : (index + 1) % list.length]);
+      case "ArrowUp":
+        return point(
+          event,
+          list[index < 0 ? list.length - 1 : (index - 1 + list.length) % list.length],
+        );
+      // 옵션을 가리키고 있을 때만 — 아니면 입력창 안의 커서 이동
+      case "Home":
+        return index < 0 ? undefined : point(event, list[0]);
+      case "End":
+        return index < 0 ? undefined : point(event, list.at(-1));
+      case "Enter":
+        if (index < 0) return;
+        // 폼 안이어도 제출하지 않고 고른다
+        event.preventDefault();
+        list[index]?.click();
+        return;
+      case "Escape":
+        // 검색어가 있으면 지운다. 비어 있으면 그대로 두어 바깥(Popover 등)이 닫는다
+        if (!query) return;
+        event.preventDefault();
+        setQuery("");
+        return;
+    }
   };
 
   return (
@@ -156,15 +242,15 @@ export function ComboboxInput({ placeholder, className }: ComboboxInputProps) {
       aria-autocomplete="list"
       aria-expanded="true"
       aria-controls={listId}
+      aria-activedescendant={active}
       aria-label={label}
       disabled={disabled}
       value={query}
       placeholder={placeholder}
       className={cx(css.input, className)}
       onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key === "ArrowDown") focusFirstOption(event);
-      }}
+      onKeyDown={onKeyDown}
+      onBlur={() => setActive(undefined)}
     />
   );
 }
@@ -188,8 +274,30 @@ export function ComboboxContent({ children, className }: ComboboxContentProps) {
   );
 }
 
+export interface ComboboxGroupProps {
+  /** Heading shown above the group's options; also its accessible name */
+  label: ReactNode;
+  children: ReactNode;
+  className?: string;
+  labelClassName?: string;
+}
+
+/** Options under a heading. Hidden while the query leaves none of its options visible. */
+export function ComboboxGroup({ label, children, className, labelClassName }: ComboboxGroupProps) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className={cx(css.group, className)}>
+      <div id={id} className={cx(css.groupLabel, labelClassName)}>
+        {label}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export interface ComboboxOptionProps {
   value: string;
+  /** Text the query is matched against; also shown when there are no children */
   label: string;
   children?: ReactNode;
   disabled?: boolean;
@@ -203,44 +311,58 @@ export function ComboboxOption({
   disabled = false,
   className,
 }: ComboboxOptionProps) {
-  const { disabled: allOff, query, selected, choose, rootRef } = useCombobox();
+  const { disabled: allOff, matches, selected, choose, active, setActive } = useCombobox();
+  const id = useId();
   const off = disabled || allOff;
-  const hidden = query.length > 0 && !label.toLocaleLowerCase().includes(query.toLocaleLowerCase());
-  const checked = selected.includes(value);
-
-  const move = (event: KeyboardEvent<HTMLButtonElement>, delta: number) => {
-    const options = Array.from(
-      rootRef.current?.querySelectorAll<HTMLElement>(ENABLED_OPTION) ?? [],
-    );
-    const current = options.indexOf(event.currentTarget);
-    if (current < 0 || options.length === 0) return;
-    event.preventDefault();
-    // 첫 옵션에서 ↑ 는 검색창으로 돌아간다 (↓ 로 들어왔던 곳)
-    if (current === 0 && delta < 0) return focusInput();
-    options[(current + delta + options.length) % options.length]?.focus();
-  };
-
-  const focusInput = () =>
-    rootRef.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+  const hidden = !matches({ value, label });
 
   return (
+    // 포커스는 입력창에 남고 이 옵션은 aria-activedescendant 로 가리켜진다 — Tab 순서에 넣지 않는다
     <button
+      id={id}
       type="button"
       role="option"
-      aria-selected={checked}
-      aria-hidden={hidden || undefined}
+      tabIndex={-1}
+      aria-selected={selected.includes(value)}
       aria-disabled={off || undefined}
       disabled={off}
       hidden={hidden}
+      data-active={active === id || undefined}
       className={cx(css.option, className)}
-      onClick={() => choose(value)}
-      onKeyDown={(event) => {
-        if (event.key === "ArrowDown") move(event, 1);
-        if (event.key === "ArrowUp") move(event, -1);
+      // 누르는 동안 입력창의 포커스를 빼앗지 않는다
+      onPointerDown={(event) => event.preventDefault()}
+      onPointerMove={() => {
+        if (active !== id) setActive(id);
       }}
+      onClick={() => choose(value)}
     >
       {children ?? label}
     </button>
+  );
+}
+
+export interface ComboboxValueProps {
+  /** Shown while nothing is chosen */
+  placeholder?: ReactNode;
+  /** Turns a chosen value into what is shown; defaults to the value itself */
+  renderValue?: (value: string) => ReactNode;
+  className?: string;
+}
+
+/** The chosen value as text (a single `Combobox`), or the chosen values joined by commas (`multiple`). */
+export function ComboboxValue({ placeholder, renderValue, className }: ComboboxValueProps) {
+  const { selected } = useCombobox();
+  if (selected.length === 0)
+    return placeholder ? <span className={className}>{placeholder}</span> : null;
+  return (
+    <span className={className}>
+      {selected.map((value, index) => (
+        <span key={value}>
+          {index > 0 && ", "}
+          {renderValue ? renderValue(value) : value}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -276,6 +398,8 @@ export const Combobox = {
   Root: ComboboxRoot,
   Input: ComboboxInput,
   Content: ComboboxContent,
+  Group: ComboboxGroup,
   Option: ComboboxOption,
+  Value: ComboboxValue,
   Values: ComboboxValues,
 } as const;
