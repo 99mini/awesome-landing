@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+### Minor Changes
+
+- aa93cc2: Interactions follow an in-app "reduce motion" setting, not only the OS one.
+
+  - Every interaction now also reduces motion inside `<MotionConfig reducedMotion="always">`. Before, only the OS setting (`prefers-reduced-motion`) was read, so a setting in your app had no effect (for example on `Popover`).
+  - `MotionProvider` takes `reducedMotion` (`"user"` or `"always"`) as a shortcut for that. New type `MotionProviderProps`.
+  - `Marquee` and the `ToastStack` loading spinner, which animate with CSS, stop as well.
+
 ## 0.5.0
 
 ### Minor Changes
