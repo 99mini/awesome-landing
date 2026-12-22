@@ -23,9 +23,9 @@
   npm 공개 패키지다 — 사용자에게 보이는 변경(`index.ts` export, props, CSS 변수, 동작, 타입)이 있으면 `pnpm changeset` 으로
   `.changeset/*.md` 를 더한다 (단계와 영어 설명, CHANGELOG 에 그대로 실린다). `version`·`CHANGELOG.md` 는 직접 고치지 않는다.
   `pnpm check:package` 가 tarball 내용을 확인한다(CI).
-  배포: changeset 이 든 PR → Version 워크플로가 그 PR 에 version 커밋을 더한다 → 병합되면 Release 워크플로가
-  정식(latest · 태그 · GitHub Release, 본문에 직전 정식 태그부터의 PR 목록)으로 낸다. 그 밖에 패키지를 바꾼 병합은 canary.
-  main 이 앞서가 version 이 충돌하면 rebase 때 봇의 `chore(interactions): <버전>` 커밋을 버리고 푸시한다 (다시 만들어진다).
+  배포: PR 에는 changeset 만 둔다 (Release preview 워크플로가 나갈 버전을 댓글로 알린다). 병합되면 Release 워크플로가
+  main 에서 `changeset version` 으로 `chore(interactions): <버전>` 커밋을 main 에 더하고 정식(latest · 태그 · GitHub Release,
+  본문에 직전 정식 태그부터의 PR 목록)으로 낸다 — PR 끼리 version 이 충돌하지 않는다. 그 밖에 패키지를 바꾼 병합은 canary.
   공개 규칙: props 타입은 `<Name>Props` 로 export, 문서 주석(`/** */`)은 영어(타입 선언에 실려 npm 사용자에게 보인다, `//` 는 한국어 가능).
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
   `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 — 컴포넌트 구조 스타일을

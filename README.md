@@ -86,22 +86,21 @@ Tailwind 에서 `layer(...)` 없이 가져오면 `awesome` 레이어가 utilitie
 `pnpm changeset` 으로 `.changeset/*.md` 를 하나 더한다 (올릴 단계 patch / minor / major 와 영어 설명 — CHANGELOG 에 그대로 실린다).
 version 과 `CHANGELOG.md` 는 직접 고치지 않는다.
 
-changeset 이 든 PR 이 열리면(draft 는 Ready for review 로 바꿀 때) `.github/workflows/version.yml` 이 그 브랜치에서
-`changeset version` 을 돌려 version · CHANGELOG 커밋(`chore(interactions): <버전>`)을 PR 에 더한다 (봇 커밋의 CI 는 승인을 기다린다).
-그 PR 이 병합되면 `.github/workflows/release.yml` 이 정식으로 낸다. GitHub Release 본문은 CHANGELOG 의 그 버전에
-직전 정식 태그부터 이번 태그까지 병합된 PR 목록과 비교 링크(`v<이전>...v<이번>`)가 붙는다.
+PR 에는 changeset 만 둔다. `.github/workflows/release-preview.yml` 이 병합되면 나갈 버전을 PR 댓글로 알린다
+(같은 댓글을 고쳐 쓴다. changeset 이 없는 PR 에는 달지 않는다).
+병합되면 `.github/workflows/release.yml` 이 main 에서 `changeset version` 을 돌려 version · CHANGELOG 커밋
+(`chore(interactions): <버전>`)을 main 에 더하고 정식으로 낸다. 배포는 하나씩 차례로 돌고 버전은 병합된 뒤의 main 에서 정하므로,
+여러 PR 에 changeset 이 있어도 서로 충돌하지 않는다 (먼저 병합된 것이 먼저 나간다). 그사이 main 이 앞서가면 version 커밋을
+그 위로 옮겨 푸시한다. GitHub Release 본문은 CHANGELOG 의 그 버전에 직전 정식 태그부터 이번 태그까지 병합된 PR 목록과
+비교 링크(`v<이전>...v<이번>`)가 붙는다.
 
-main 이 앞서가(다른 PR 이 먼저 정식으로 나가) version · CHANGELOG 가 충돌하면, rebase 할 때 봇의 version 커밋을 버리고(drop)
-푸시한다. changeset 이 되살아나 봇이 새 기준으로 다시 만든다. 여러 변경을 한 번에 내려면 앞의 PR 들은 changeset 없이
-병합하고(canary 로 나간다) 마지막 PR 에 changeset 을 모은다.
+| 병합한 것                                  | 배포                                                                                                                  |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| changeset 이 든 PR                         | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전 + PR 목록)                            |
+| 그 밖에 `packages/interactions` 를 바꾼 PR | canary: npm `<다음 버전>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 버전>-<커밋 8자리>` |
 
-| 병합한 것                                   | 배포                                                                                                                  |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| changeset 이 든 PR (봇의 version 커밋 포함) | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전 + PR 목록)                            |
-| 그 밖에 `packages/interactions` 를 바꾼 PR  | canary: npm `<다음 버전>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 버전>-<커밋 8자리>` |
-
-어느 쪽인지는 태그 `v<버전>` 이 이미 있는지로 정한다(`scripts/release-plan.mjs`). canary 의 다음 버전은 main 에 쌓인 changeset 중
-가장 큰 단계로 계산한다 — minor 가 하나라도 있으면 `0.4.0-canary.…`, 없거나 patch 뿐이면 다음 패치 (이미 나간 정식보다 낮아지지 않게). 실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run).
+어느 쪽인지는 version 을 올린 뒤 태그 `v<버전>` 이 이미 있는지로 정한다(`scripts/release-plan.mjs`). canary 는 다음 패치
+(`<지금 버전의 다음 패치>-canary.…` — 이미 나간 정식보다 낮아지지 않게). 실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run).
 
 토큰은 쓰지 않는다. npmjs.com 의 패키지 Settings → Trusted publishing → GitHub Actions 에 한 번 등록한다:
 `99mini` / `awesome-landing` / `release.yml`, Environment 는 비우고 Allowed actions 에서 `npm publish` 를 켠다.
