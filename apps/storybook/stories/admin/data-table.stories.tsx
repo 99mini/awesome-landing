@@ -404,3 +404,62 @@ export const BulkActionsWorkOnTheSelection: StoryObj = {
     await expect(canvas.queryByText("1 selected")).toBeNull();
   },
 };
+
+export const HeaderStaysWhileRowsScroll: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS}
+      columns={COLUMNS}
+      getRowId={(o) => o.id}
+      pageSize={50}
+      scrollerClassName="orders-scroller"
+    />
+  ),
+  decorators: [
+    (Story) => (
+      <>
+        <style>{".orders-scroller { max-height: 240px; }"}</style>
+        <Story />
+      </>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const header = canvas.getByRole("columnheader", { name: "Order" });
+    const scroller = header.closest("table")!.parentElement!;
+    await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    scroller.scrollTop = 400;
+    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
+    // 줄이 올라가도 머리글은 스크롤 상자 위에 붙어 있다
+    await expect(Math.round(header.getBoundingClientRect().top)).toBe(
+      Math.round(scroller.getBoundingClientRect().top),
+    );
+  },
+};
+
+export const NoGapWithoutSelection: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS.slice(0, 3)}
+      columns={COLUMNS}
+      getRowId={(o) => o.id}
+      selectable
+      rowLabel={(o) => `order ${o.id}`}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table", { name: "Orders" });
+    const root = table.parentElement!.parentElement!;
+    // 고른 것이 없으면 표가 맨 위에서 시작한다
+    await expect(Math.round(table.getBoundingClientRect().top)).toBe(
+      Math.round(root.getBoundingClientRect().top),
+    );
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select order ORD-1001" }));
+    await expect(table.getBoundingClientRect().top).toBeGreaterThan(
+      root.getBoundingClientRect().top,
+    );
+  },
+};
