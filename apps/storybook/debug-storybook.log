@@ -1,0 +1,19 @@
+[19:11:30.179] [INFO] storybook v10.6.8
+[19:11:31.532] [DEBUG] Getting package.json info for /Volumes/ssd500/dev/01web-app/awesome-landing/apps/storybook/package.json...
+[19:11:31.706] [DEBUG] Could not determine @babel/preset-env version in use. In case of runtime errors with @babel/preset-env, you may need to set the babelRemoveBugfixes feature flag in your `main.ts` file.
+[19:11:31.966] [INFO] Starting...
+[19:11:32.053] [DEBUG] Starting preview..
+[19:11:32.160] [ERROR] Vite WebSocket server error: Port 24678 is already in use
+[19:11:32.164] [INFO] Vite Re-optimizing dependencies because lockfile has changed
+[19:11:32.190] [DEBUG] Change detection enabled.
+[19:11:32.191] [DEBUG] Change detection: snapshotting Vite resolve config (restart required if vite.config.ts changes)
+[19:11:32.191] [DEBUG] Change detection: ignored 12 regex alias(es); related modules tracked as opaque-leaf.
+[19:11:32.191] [DEBUG] ChangeDetectionResolverFactory: skipped regex aliases [/^@storybook\/global$/, /^storybook\/test$/, /^storybook\/actions$/, /^storybook\/preview-api$/, /^storybook\/internal\/channels$/, /^storybook\/internal\/client-logger$/, /^storybook\/internal\/core-events$/, /^storybook\/internal\/preview-errors$/, /^storybook\/internal\/types$/, /^storybook\/internal\/preview-api$/, /^\/?@vite\/env/, /^\/?@vite\/client/]
+[19:11:32.208] [ERROR] [38;2;241;97;97mError: listen EADDRINUSE: address already in use 127.0.0.1:6006[39m
+    at Server.setupListenHandle [as _listen2] (node:net:2390:16)
+    at listenInCluster (node:net:2499:12)
+    at node:net:2728:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+[19:11:32.209] [WARN] Broken build, fix the error above.
+You may need to refresh the browser.
+[19:11:32.398] [DEBUG] Change detection graph built: 38 stories, 202 deps tracked, 206ms
