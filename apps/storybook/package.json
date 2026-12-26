@@ -10,6 +10,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@99mini/admin": "workspace:*",
     "@99mini/interactions": "workspace:*",
     "@awesome/theme": "workspace:*",
     "@vanilla-extract/css": "catalog:",

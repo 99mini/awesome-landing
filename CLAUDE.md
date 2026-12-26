@@ -32,6 +32,9 @@
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
   `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 — 컴포넌트 구조 스타일을
   바꾸면 Tailwind 클래스가 여전히 덮어쓰는지 거기서 본다.
+- `packages/admin`(`@99mini/admin`, #60)은 관리자 대시보드 부품. 아직 private 이라 빌드·배포·changeset 없이 소스(`src/index.ts`)로만 쓴다.
+  공개 규칙(`<Name>Props`·영어 문서 주석·`labels`)과 구조 스타일만 두는 방식(`:where()` 기본값, 시스템 색)은 interactions 와 같다.
+  무거운 의존성(차트·플로우)은 base 진입점에 넣지 않고 하위 경로로. 검사는 Storybook `stories/admin/`.
 - 첫 화면에 바로 보일 수 있는 인터랙션은 `useInView` 로 `animate` 값을 바꾸지 말고 `whileInView` 를 쓴다 —
   LazyMotion 기능 묶음이 늦게 오면 그 전에 바뀐 animate 를 놓친다. `animate()` 직접 호출은 엔진을 첫 로드로 끌어온다.
 - 공유 `.css.ts`(`styles/ui.css.ts`, `@awesome/theme`) 수정 후 클래스 해시가 어긋난 현상이 한 번 있었으나 재현되지 않는다 (단일·다중 파일 동시 수정, 일시적 import 오류, 수정 직후 oxfmt 모두 확인). 테마·global 스타일 변경은 entry 까지 올라가 전체 새로고침되며, entry 는 `import.meta.hot.data` 로 root 를 재사용한다. 그래도 클래스와 스타일이 어긋나면 dev 서버 재시작.
