@@ -1,4 +1,9 @@
-import { DataTable, type DataTableColumn, type DataTableSort } from "@99mini/admin";
+import {
+  DataTable,
+  DataTableColumnPicker,
+  type DataTableColumn,
+  type DataTableSort,
+} from "@99mini/admin";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { useEffect, useState } from "react";
@@ -263,5 +268,198 @@ export const HandsSortingAndPagingToTheServer: StoryObj = {
     // 쪽과 정렬이 함께 바뀌어도 한 번만 받는다 (2쪽, 정렬 — 처음 받은 것은 play 전에 지웠다)
     await expect(onFetch).toHaveBeenCalledTimes(2);
     await expect(firstCell(canvasElement)).toBe("ORD-1001");
+  },
+};
+
+function PickerHarness() {
+  const [hidden, setHidden] = useState<string[]>([]);
+  const columns = COLUMNS.map((c) => (c.id === "id" ? { ...c, hideable: false } : c));
+  return (
+    <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
+      <DataTableColumnPicker columns={columns} hidden={hidden} onHiddenChange={setHidden} />
+      <DataTable
+        label="Orders"
+        rows={ORDERS.slice(0, 5)}
+        columns={columns}
+        getRowId={(o) => o.id}
+        hiddenColumns={hidden}
+      />
+    </div>
+  );
+}
+
+export const ColumnPickerHidesColumns: StoryObj = {
+  render: () => <PickerHarness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
+    const panel = await body.findByRole("dialog", { name: "Show columns" });
+    const picker = within(panel);
+    // 숨길 수 없는 열은 목록에 없다
+    await expect(picker.queryByRole("checkbox", { name: "Order" })).toBeNull();
+
+    await userEvent.click(picker.getByRole("checkbox", { name: "Note" }));
+    await expect(canvas.queryByRole("columnheader", { name: "Note" })).toBeNull();
+    await expect(canvas.getAllByRole("columnheader")).toHaveLength(4);
+
+    await userEvent.click(picker.getByRole("checkbox", { name: "Note" }));
+    await expect(canvas.getByRole("columnheader", { name: "Note" })).toBeInTheDocument();
+  },
+};
+
+const ACTIONS: DataTableColumn<Order> = {
+  id: "actions",
+  header: "Actions",
+  cell: (o) => (
+    <button type="button" aria-label={`Open ${o.id}`}>
+      Open
+    </button>
+  ),
+  pin: "end",
+};
+
+export const PinnedColumnsStayInView: StoryObj = {
+  render: () => (
+    <div style={{ width: 360 }}>
+      <DataTable
+        label="Orders"
+        rows={ORDERS.slice(0, 5)}
+        columns={[{ ...COLUMNS[0]!, pin: "start" }, ...COLUMNS.slice(1), ACTIONS]}
+        getRowId={(o) => o.id}
+        selectable
+        rowLabel={(o) => `order ${o.id}`}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const order = canvas.getByRole("columnheader", { name: "Order" });
+    const actions = canvas.getByRole("columnheader", { name: "Actions" });
+    const scroller = order.closest("table")!.parentElement!;
+    const box = () => scroller.getBoundingClientRect();
+    const checkbox = canvas.getByRole("checkbox", { name: "Select all rows on this page" });
+    const checkWidth = checkbox.closest("th")!.offsetWidth;
+
+    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    // 처음: 뒤에 고정한 열은 오른쪽 끝에 붙어 있다
+    await expect(Math.round(actions.getBoundingClientRect().right)).toBe(Math.round(box().right));
+
+    scroller.scrollLeft = scroller.scrollWidth;
+    await waitFor(() => expect(scroller.scrollLeft).toBeGreaterThan(0));
+    // 끝까지 넘겨도 체크박스 열과 주문 열은 왼쪽에 남는다 (주문 열은 체크박스 열 너비만큼 뒤에)
+    await expect(Math.round(checkbox.closest("th")!.getBoundingClientRect().left)).toBe(
+      Math.round(box().left),
+    );
+    await expect(Math.round(order.getBoundingClientRect().left)).toBe(
+      Math.round(box().left + checkWidth),
+    );
+    await expect(order).toHaveAttribute("data-pin-edge");
+  },
+};
+
+const refund = fn();
+
+export const BulkActionsWorkOnTheSelection: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS.slice(0, 5)}
+      columns={COLUMNS}
+      getRowId={(o) => o.id}
+      selectable
+      rowLabel={(o) => `order ${o.id}`}
+      bulkActions={(selection, clear) => (
+        <button
+          type="button"
+          onClick={() => {
+            refund(selection);
+            clear();
+          }}
+        >
+          Refund
+        </button>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    refund.mockClear();
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole("group", { name: "Actions for selected rows" })).toBeNull();
+
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select order ORD-1001" }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select order ORD-1003" }));
+    const group = canvas.getByRole("group", { name: "Actions for selected rows" });
+    await expect(canvas.getByText("2 selected")).toBeInTheDocument();
+
+    await userEvent.click(within(group).getByRole("button", { name: "Refund" }));
+    await expect(refund).toHaveBeenCalledWith(["ORD-1001", "ORD-1003"]);
+    // 동작이 끝나면 선택을 비운다
+    await expect(canvas.queryByRole("group", { name: "Actions for selected rows" })).toBeNull();
+    await expect(canvas.getByRole("checkbox", { name: "Select order ORD-1001" })).not.toBeChecked();
+
+    // 지우기 버튼
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select order ORD-1002" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Clear selection" }));
+    await expect(canvas.queryByText("1 selected")).toBeNull();
+  },
+};
+
+export const HeaderStaysWhileRowsScroll: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS}
+      columns={COLUMNS}
+      getRowId={(o) => o.id}
+      pageSize={50}
+      scrollerClassName="orders-scroller"
+    />
+  ),
+  decorators: [
+    (Story) => (
+      <>
+        <style>{".orders-scroller { max-height: 240px; }"}</style>
+        <Story />
+      </>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const header = canvas.getByRole("columnheader", { name: "Order" });
+    const scroller = header.closest("table")!.parentElement!;
+    await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    scroller.scrollTop = 400;
+    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
+    // 줄이 올라가도 머리글은 스크롤 상자 위에 붙어 있다
+    await expect(Math.round(header.getBoundingClientRect().top)).toBe(
+      Math.round(scroller.getBoundingClientRect().top),
+    );
+  },
+};
+
+export const NoGapWithoutSelection: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS.slice(0, 3)}
+      columns={COLUMNS}
+      getRowId={(o) => o.id}
+      selectable
+      rowLabel={(o) => `order ${o.id}`}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table", { name: "Orders" });
+    const root = table.parentElement!.parentElement!;
+    // 고른 것이 없으면 표가 맨 위에서 시작한다
+    await expect(Math.round(table.getBoundingClientRect().top)).toBe(
+      Math.round(root.getBoundingClientRect().top),
+    );
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select order ORD-1001" }));
+    await expect(table.getBoundingClientRect().top).toBeGreaterThan(
+      root.getBoundingClientRect().top,
+    );
   },
 };

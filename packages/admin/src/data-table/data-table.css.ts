@@ -8,7 +8,10 @@ const focusRing = {
   "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
 } as const;
 
-export const root = style({ display: "grid", gap: 12, minWidth: 0 });
+const GAP = 12;
+
+// grid 가 아니라 flex — 빈 선택 바의 음수 여백이 간격을 지우게 (grid 트랙은 음수가 되지 않는다)
+export const root = style({ display: "flex", flexDirection: "column", gap: GAP, minWidth: 0 });
 
 // 좁은 화면에서는 표만 가로로 스크롤하고, 머리글은 세로 스크롤에 붙어 있다
 export const scroller = style({ overflow: "auto", minWidth: 0 });
@@ -43,8 +46,21 @@ globalStyle(`:where(${checkCell})`, {
   borderBottom: "1px solid color-mix(in oklab, CanvasText 14%, transparent)",
 });
 
+// 배경색이 아니라 그 위에 덧칠한다 — 고정 열은 불투명한 배경이어야 스크롤되는 칸이 비치지 않는다
 globalStyle(`:where(tr[data-selected]) > :where(${cell}, ${checkCell})`, {
-  background: "color-mix(in oklab, CanvasText 6%, transparent)",
+  backgroundImage:
+    "linear-gradient(color-mix(in oklab, CanvasText 6%, transparent), color-mix(in oklab, CanvasText 6%, transparent))",
+});
+
+// 고정 열 — 좌표(inset-inline-*)는 잰 값이라 인라인
+globalStyle(`${table} :is(th, td)[data-pin]`, { position: "sticky", zIndex: 1 });
+globalStyle(`${table} th[data-pin]`, { zIndex: 2 });
+globalStyle(`${table} td:where([data-pin])`, { backgroundColor: "Canvas" });
+globalStyle(`${table} :where([data-pin="start"][data-pin-edge])`, {
+  boxShadow: "inset -1px 0 color-mix(in oklab, CanvasText 14%, transparent)",
+});
+globalStyle(`${table} :where([data-pin="end"][data-pin-edge])`, {
+  boxShadow: "inset 1px 0 color-mix(in oklab, CanvasText 14%, transparent)",
 });
 
 export const checkbox = style({
@@ -89,7 +105,23 @@ export const footer = style({
   gap: 12,
 });
 
-export const status = style({ margin: 0, minHeight: "1lh" });
+export const status = style({ margin: 0 });
+
+export const selectionBar = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: 12,
+  // 고른 것이 없으면 비어 있다 — live region 은 남겨 두고 간격만 없앤다
+  selectors: { "&[data-empty]": { marginBlockEnd: -GAP } },
+});
+
+export const bulkActions = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: 8,
+});
 
 export const pagination = style({ display: "flex", alignItems: "center", gap: 8 });
 
