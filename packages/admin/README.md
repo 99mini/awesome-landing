@@ -28,4 +28,7 @@ const columns: DataTableColumn<Order>[] = [
 - Selection: `selectable`, `selection` / `onSelectionChange`. Kept across sorting and pages; the header checkbox covers the current page.
 - States: `loading`, `error`, `empty`.
 - Server data: pass `rowCount` and the current page as `rows`. The table then neither sorts nor slices; fetch when `page` or `sort` changes (sorting goes back to page 1 in the same update).
+- Bulk actions: `bulkActions={(selection, clear) => ...}` shows your buttons above the table with the count and a clear button while rows are selected.
+- Hiding columns: pass `hiddenColumns`, and share the same state with `DataTableColumnPicker` (a Popover checklist from `@99mini/interactions`). `hideable: false` keeps a column always shown; the last shown column cannot be hidden.
+- Pinned columns: `pin: "start" | "end"` keeps a column in view while the table scrolls sideways; pinned columns move to that edge, and the checkbox column pins with the start ones.
 - Every built-in text is in `labels`.

@@ -1,4 +1,11 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { cx } from "../lib/cx";
 import { useControllable } from "../lib/use-controllable";
 import * as css from "./data-table.css";
@@ -26,6 +33,17 @@ export interface DataTableColumn<Row> {
   headerClassName?: string;
   /** Body cell class */
   cellClassName?: string;
+  /** Name in the column picker; defaults to `header` when it is text, else `id` */
+  title?: string;
+  /** Keeps the column in view while the table scrolls sideways. Pinned columns move to that edge */
+  pin?: "start" | "end";
+  /** `false` keeps it out of the column picker, always shown */
+  hideable?: boolean;
+}
+
+/** Name of a column outside its header (column picker) */
+export function columnTitle(column: { id: string; header: ReactNode; title?: string }) {
+  return column.title ?? (typeof column.header === "string" ? column.header : column.id);
 }
 
 export interface DataTableLabels {
@@ -41,6 +59,9 @@ export interface DataTableLabels {
   pageStatus: (page: number, pageCount: number) => string;
   /** How many rows are selected (read out when it changes) */
   selectedCount: (count: number) => string;
+  /** Name of the group holding `bulkActions` */
+  bulkActions: string;
+  clearSelection: string;
   loading: string;
   empty: string;
 }
@@ -53,6 +74,8 @@ const LABELS: DataTableLabels = {
   nextPage: "Next page",
   pageStatus: (page, pageCount) => `Page ${page} of ${pageCount}`,
   selectedCount: (count) => `${count} selected`,
+  bulkActions: "Actions for selected rows",
+  clearSelection: "Clear selection",
   loading: "Loading…",
   empty: "No results",
 };
@@ -90,6 +113,14 @@ export interface DataTableProps<Row> {
   onSelectionChange?: (selection: string[]) => void;
   /** What a row is called in its checkbox name; defaults to its id */
   rowLabel?: (row: Row) => string;
+  /**
+   * Actions for the selected rows (buttons, a menu), shown above the table with the count and a clear button
+   * while any row is selected. `clear` empties the selection, for after the action is done
+   */
+  bulkActions?: (selection: string[], clear: () => void) => ReactNode;
+
+  /** Ids of the columns to hide; share the state with `DataTableColumnPicker` */
+  hiddenColumns?: readonly string[];
 
   /** Marks the table busy; with no rows, shows the loading message */
   loading?: boolean;
@@ -144,6 +175,8 @@ export function DataTable<Row>({
   defaultSelection = NONE,
   onSelectionChange,
   rowLabel,
+  bulkActions,
+  hiddenColumns = NONE,
   loading = false,
   error,
   empty,
@@ -201,18 +234,72 @@ export function DataTable<Row>({
   const toggleRow = (id: string) =>
     setSelection(selected.has(id) ? selection.filter((s) => s !== id) : [...selection, id]);
 
-  const span = columns.length + (selectable ? 1 : 0);
+  // 고정 열은 그 가장자리로 옮긴다 — sticky 는 앞(뒤)에 고정되지 않은 열이 끼면 겹친다
+  const shown = columns.filter((c) => c.hideable === false || !hiddenColumns.includes(c.id));
+  const ordered = [
+    ...shown.filter((c) => c.pin === "start"),
+    ...shown.filter((c) => !c.pin),
+    ...shown.filter((c) => c.pin === "end"),
+  ];
+  const lastStart = ordered.findLast((c) => c.pin === "start")?.id;
+  const firstEnd = ordered.find((c) => c.pin === "end")?.id;
+  // 앞에 고정한 열이 있으면 체크박스 열도 함께 붙인다
+  const pinSelect = selectable && lastStart !== undefined;
+  const tableRef = useRef<HTMLTableElement>(null);
+  const pinStyle = usePinOffsets(tableRef, ordered, pinSelect);
+  const pinned = (id: string, pin: "start" | "end" | undefined) => ({
+    "data-pin": pin,
+    "data-pin-edge":
+      (pin === "start" && id === lastStart) || (pin === "end" && id === firstEnd) ? "" : undefined,
+    style: pin ? pinStyle(id, pin) : undefined,
+  });
+  const selectPin = pinSelect
+    ? {
+        "data-pin": "start" as const,
+        style: pinStyle(SELECT, "start"),
+      }
+    : {};
+
+  const span = ordered.length + (selectable ? 1 : 0);
   const message = error ?? (loading && rows.length === 0 ? labels.loading : null);
   const showPagination = pageCount > 1 && !error;
 
   return (
     <div className={cx(css.root, className)}>
+      {selectable && (
+        <div className={css.selectionBar}>
+          {/* 늘 붙여 둔다 — 새로 붙은 live region 은 읽히지 않는다 */}
+          <p className={css.status} aria-live="polite">
+            {selection.length > 0 ? labels.selectedCount(selection.length) : ""}
+          </p>
+          {selection.length > 0 && (
+            // fieldset 은 입력 필드 묶음이다 — 버튼 묶음이라 group 을 쓴다
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+            <div role="group" aria-label={labels.bulkActions} className={css.bulkActions}>
+              {bulkActions?.([...selection], () => setSelection([]))}
+              <button type="button" className={css.pageButton} onClick={() => setSelection([])}>
+                {labels.clearSelection}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
       <div className={css.scroller}>
-        <table className={css.table} aria-label={label} aria-busy={loading || undefined}>
+        <table
+          ref={tableRef}
+          className={css.table}
+          aria-label={label}
+          aria-busy={loading || undefined}
+        >
           <thead>
             <tr>
               {selectable && (
-                <th scope="col" className={cx(css.headerCell, css.checkCell)}>
+                <th
+                  scope="col"
+                  data-column={SELECT}
+                  {...selectPin}
+                  className={cx(css.headerCell, css.checkCell)}
+                >
                   <Checkbox
                     label={labels.selectAll}
                     checked={allOnPage}
@@ -222,7 +309,7 @@ export function DataTable<Row>({
                   />
                 </th>
               )}
-              {columns.map((column) => {
+              {ordered.map((column) => {
                 const direction = sort?.column === column.id ? sort.direction : undefined;
                 return (
                   <th
@@ -236,6 +323,8 @@ export function DataTable<Row>({
                           : undefined
                     }
                     data-align={column.align}
+                    data-column={column.id}
+                    {...pinned(column.id, column.pin)}
                     className={cx(css.headerCell, column.headerClassName)}
                   >
                     {column.sortValue ? (
@@ -281,7 +370,7 @@ export function DataTable<Row>({
                 return (
                   <tr key={id} data-selected={checked || undefined}>
                     {selectable && (
-                      <td className={css.checkCell}>
+                      <td {...selectPin} className={css.checkCell}>
                         <Checkbox
                           label={labels.selectRow(rowLabel?.(row) ?? id)}
                           checked={checked}
@@ -289,10 +378,11 @@ export function DataTable<Row>({
                         />
                       </td>
                     )}
-                    {columns.map((column) => (
+                    {ordered.map((column) => (
                       <td
                         key={column.id}
                         data-align={column.align}
+                        {...pinned(column.id, column.pin)}
                         className={cx(css.cell, column.cellClassName)}
                       >
                         {column.cell(row)}
@@ -305,11 +395,8 @@ export function DataTable<Row>({
           </tbody>
         </table>
       </div>
-      <div className={css.footer}>
-        <p className={css.status} aria-live="polite">
-          {selectable && selection.length > 0 ? labels.selectedCount(selection.length) : ""}
-        </p>
-        {showPagination && (
+      {showPagination && (
+        <div className={css.footer}>
           <nav aria-label={labels.pagination} className={css.pagination}>
             <button
               type="button"
@@ -331,10 +418,63 @@ export function DataTable<Row>({
               {labels.nextPage}
             </button>
           </nav>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
+}
+
+/** Key of the checkbox column among the pinned offsets */
+const SELECT = "__select";
+
+const headerWidth = (table: HTMLTableElement, id: string) =>
+  table.querySelector<HTMLElement>(`thead th[data-column="${CSS.escape(id)}"]`)?.offsetWidth ?? 0;
+
+/**
+ * Where each pinned column sticks: the widths of the pinned columns before it (after it, for `end`).
+ * Measured from the header cells, again whenever the table resizes.
+ */
+function usePinOffsets(
+  ref: React.RefObject<HTMLTableElement | null>,
+  columns: readonly { id: string; pin?: "start" | "end" }[],
+  pinSelect: boolean,
+) {
+  const [offsets, setOffsets] = useState<Record<string, number>>({});
+  const starts = [
+    ...(pinSelect ? [SELECT] : []),
+    ...columns.filter((c) => c.pin === "start").map((c) => c.id),
+  ];
+  const ends = columns.filter((c) => c.pin === "end").map((c) => c.id);
+  // 배열은 렌더마다 새로 만들어진다 — 내용이 바뀔 때만 다시 잰다
+  const layout = JSON.stringify([starts, ends]);
+
+  useLayoutEffect(() => {
+    const table = ref.current;
+    const [startIds, endIds] = JSON.parse(layout) as [string[], string[]];
+    if (!table || startIds.length + endIds.length === 0) return;
+    const measure = () => {
+      const next: Record<string, number> = {};
+      let at = 0;
+      for (const id of startIds) {
+        next[id] = at;
+        at += headerWidth(table, id);
+      }
+      at = 0;
+      for (const id of endIds.toReversed()) {
+        next[id] = at;
+        at += headerWidth(table, id);
+      }
+      setOffsets((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [ref, layout]);
+
+  // 잰 너비라 인라인으로 — Popover 의 left·top 과 같은 이유
+  return (id: string, pin: "start" | "end"): CSSProperties =>
+    pin === "start" ? { insetInlineStart: offsets[id] ?? 0 } : { insetInlineEnd: offsets[id] ?? 0 };
 }
 
 function Checkbox({

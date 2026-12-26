@@ -631,6 +631,9 @@ importers:
 
   packages/admin:
     dependencies:
+      '@99mini/interactions':
+        specifier: workspace:*
+        version: link:../interactions
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3

@@ -43,8 +43,21 @@ globalStyle(`:where(${checkCell})`, {
   borderBottom: "1px solid color-mix(in oklab, CanvasText 14%, transparent)",
 });
 
+// 배경색이 아니라 그 위에 덧칠한다 — 고정 열은 불투명한 배경이어야 스크롤되는 칸이 비치지 않는다
 globalStyle(`:where(tr[data-selected]) > :where(${cell}, ${checkCell})`, {
-  background: "color-mix(in oklab, CanvasText 6%, transparent)",
+  backgroundImage:
+    "linear-gradient(color-mix(in oklab, CanvasText 6%, transparent), color-mix(in oklab, CanvasText 6%, transparent))",
+});
+
+// 고정 열 — 좌표(inset-inline-*)는 잰 값이라 인라인
+globalStyle(`${table} :is(th, td)[data-pin]`, { position: "sticky", zIndex: 1 });
+globalStyle(`${table} th[data-pin]`, { zIndex: 2 });
+globalStyle(`${table} td:where([data-pin])`, { backgroundColor: "Canvas" });
+globalStyle(`${table} :where([data-pin="start"][data-pin-edge])`, {
+  boxShadow: "inset -1px 0 color-mix(in oklab, CanvasText 14%, transparent)",
+});
+globalStyle(`${table} :where([data-pin="end"][data-pin-edge])`, {
+  boxShadow: "inset 1px 0 color-mix(in oklab, CanvasText 14%, transparent)",
 });
 
 export const checkbox = style({
@@ -89,7 +102,21 @@ export const footer = style({
   gap: 12,
 });
 
-export const status = style({ margin: 0, minHeight: "1lh" });
+export const status = style({ margin: 0 });
+
+export const selectionBar = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: 12,
+});
+
+export const bulkActions = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: 8,
+});
 
 export const pagination = style({ display: "flex", alignItems: "center", gap: 8 });
 
