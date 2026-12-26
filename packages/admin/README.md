@@ -31,4 +31,5 @@ const columns: DataTableColumn<Order>[] = [
 - Bulk actions: `bulkActions={(selection, clear) => ...}` shows your buttons above the table with the count and a clear button while rows are selected.
 - Hiding columns: pass `hiddenColumns`, and share the same state with `DataTableColumnPicker` (a Popover checklist from `@99mini/interactions`). `hideable: false` keeps a column always shown; the last shown column cannot be hidden.
 - Pinned columns: `pin: "start" | "end"` keeps a column in view while the table scrolls sideways; pinned columns move to that edge, and the checkbox column pins with the start ones.
+- Sticky header: give `scrollerClassName` a `max-height`; the header row stays while the rows scroll.
 - Every built-in text is in `labels`.

@@ -8,7 +8,10 @@ const focusRing = {
   "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
 } as const;
 
-export const root = style({ display: "grid", gap: 12, minWidth: 0 });
+const GAP = 12;
+
+// grid 가 아니라 flex — 빈 선택 바의 음수 여백이 간격을 지우게 (grid 트랙은 음수가 되지 않는다)
+export const root = style({ display: "flex", flexDirection: "column", gap: GAP, minWidth: 0 });
 
 // 좁은 화면에서는 표만 가로로 스크롤하고, 머리글은 세로 스크롤에 붙어 있다
 export const scroller = style({ overflow: "auto", minWidth: 0 });
@@ -109,6 +112,8 @@ export const selectionBar = style({
   flexWrap: "wrap",
   alignItems: "center",
   gap: 12,
+  // 고른 것이 없으면 비어 있다 — live region 은 남겨 두고 간격만 없앤다
+  selectors: { "&[data-empty]": { marginBlockEnd: -GAP } },
 });
 
 export const bulkActions = style({

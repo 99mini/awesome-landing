@@ -131,6 +131,11 @@ export interface DataTableProps<Row> {
 
   labels?: Partial<DataTableLabels>;
   className?: string;
+  /**
+   * Class of the box that scrolls the table. Give it a height (`max-height`) to keep the header row
+   * in view while the rows scroll; it always scrolls sideways when the table is wider
+   */
+  scrollerClassName?: string;
 }
 
 const NONE: readonly string[] = [];
@@ -182,6 +187,7 @@ export function DataTable<Row>({
   empty,
   labels: labelOverrides,
   className,
+  scrollerClassName,
 }: DataTableProps<Row>) {
   const labels = { ...LABELS, ...labelOverrides };
   const [sort, setSort] = useControllable(controlledSort, defaultSort, onSortChange);
@@ -267,7 +273,7 @@ export function DataTable<Row>({
   return (
     <div className={cx(css.root, className)}>
       {selectable && (
-        <div className={css.selectionBar}>
+        <div className={css.selectionBar} data-empty={selection.length === 0 || undefined}>
           {/* 늘 붙여 둔다 — 새로 붙은 live region 은 읽히지 않는다 */}
           <p className={css.status} aria-live="polite">
             {selection.length > 0 ? labels.selectedCount(selection.length) : ""}
@@ -284,7 +290,7 @@ export function DataTable<Row>({
           )}
         </div>
       )}
-      <div className={css.scroller}>
+      <div className={cx(css.scroller, scrollerClassName)}>
         <table
           ref={tableRef}
           className={css.table}
