@@ -91,7 +91,8 @@ PR 에는 changeset 만 둔다. `.github/workflows/release-preview.yml` 이 병�
 병합되면 `.github/workflows/release.yml` 이 main 에서 `changeset version` 을 돌려 version · CHANGELOG 커밋
 (`chore(interactions): <버전>`)을 main 에 더하고 정식으로 낸다. 배포는 하나씩 차례로 돌고 버전은 병합된 뒤의 main 에서 정하므로,
 여러 PR 에 changeset 이 있어도 서로 충돌하지 않는다 (먼저 병합된 것이 먼저 나간다). 그사이 main 이 앞서가면 version 커밋을
-그 위로 옮겨 푸시한다. GitHub Release 본문은 CHANGELOG 의 그 버전에 직전 정식 태그부터 이번 태그까지 병합된 PR 목록과
+그 위로 옮겨 푸시한다. main 은 ruleset 이 PR 로만 받으므로 이 푸시는 우회 목록에 든 쓰기 배포 키(secret `RELEASE_DEPLOY_KEY`)로 하고,
+커밋에 `[skip ci]` 를 붙여 워크플로를 다시 깨우지 않는다. 푸시하지 못하면 아무것도 내지 않고 실패로 끝난다 (고친 뒤 Release 를 다시 돌린다). GitHub Release 본문은 CHANGELOG 의 그 버전에 직전 정식 태그부터 이번 태그까지 병합된 PR 목록과
 비교 링크(`v<이전>...v<이번>`)가 붙는다.
 
 | 병합한 것                                  | 배포                                                                                                                  |
