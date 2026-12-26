@@ -1,4 +1,5 @@
 import { globalStyle, style } from "@vanilla-extract/css";
+import * as floating from "../lib/floating-transition.css";
 
 /**
  * Structural styles only. Give the bubble its look with className.
@@ -8,6 +9,11 @@ import { globalStyle, style } from "@vanilla-extract/css";
 export const anchor = style({ display: "contents" });
 
 export const tip = style({
+  vars: {
+    [floating.scale]: "0.96",
+    [floating.enter]: "140ms",
+    [floating.easing]: "ease-out",
+  },
   position: "fixed",
   // popover 기본값(가운데 놓기·테두리·여백) 해제 — 좌표는 인라인 left/top
   inset: "auto",

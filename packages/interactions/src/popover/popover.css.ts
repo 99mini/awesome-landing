@@ -1,4 +1,5 @@
 import { globalStyle, style } from "@vanilla-extract/css";
+import * as floating from "../lib/floating-transition.css";
 
 /**
  * Structural styles only. Give the button and panel their look with className / panelClassName.
@@ -16,6 +17,12 @@ globalStyle(`:where(${trigger})`, {
 });
 
 export const panel = style({
+  vars: {
+    [floating.scale]: "0.94",
+    [floating.enter]: "220ms",
+    // 살짝 튀며 자란다 (예전 spring visualDuration 0.22 · bounce 0.1 에 가깝게)
+    [floating.easing]: "cubic-bezier(0.3, 1.2, 0.6, 1)",
+  },
   position: "fixed",
   // <dialog> 와 popover 기본값(가운데 놓기·여백) 해제 — 좌표는 인라인 left/top
   inset: "auto",
@@ -24,7 +31,9 @@ export const panel = style({
   maxWidth: "calc(100% - 16px)",
   maxHeight: "calc(100% - 16px)",
   overflow: "auto",
-  selectors: { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 } },
+  selectors: {
+    "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
+  },
 });
 
 globalStyle(`:where(${panel})`, {

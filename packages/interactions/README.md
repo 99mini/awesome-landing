@@ -37,6 +37,8 @@ Every interaction follows the OS "reduce motion" setting. For an in-app setting,
 <MotionProvider reducedMotion={settings.reduceMotion ? "always" : "user"}>
 ```
 
+Popover, Tooltip, Select, Combobox, DateRangePicker, Marquee and `useViewTransition` animate with CSS or the browser. An app that imports only these bundles under 1 kB of Motion (Motion still needs to be installed).
+
 With Tailwind v4, import the stylesheet into the `components` layer so that your utilities win:
 
 ```css

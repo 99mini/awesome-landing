@@ -10,6 +10,8 @@
 - 애니메이션은 `motion/react` import. 모든 인터랙션은 동작 줄이기 대응 — `lib/reduced-motion` 의 `useReduceMotion` 을 쓴다
   (OS 설정 + 앱의 `MotionConfig reducedMotion="always"`. Motion 의 `useReducedMotion` 은 패키지 안에서 oxlint 가 막는다).
   CSS 로만 움직이는 것도 `@media (prefers-reduced-motion)` 와 함께 이 값으로 멈추는 클래스를 단다 (Marquee·ToastStack 참고).
+  Popover·Tooltip 은 Motion 없이 CSS 전환으로 나타나고 사라진다 (`lib/presence` 의 `usePresence` + `data-state`) — 폼·오버레이만 쓰는
+  앱이 Motion 엔진을 번들하지 않게. 이 둘과 Select·Combobox·DateRangePicker 에 `m.*`·`AnimatePresence` 를 다시 들이지 않는다.
   컴포넌트는 `motion.*` 가 아니라 `m.*` (oxlint `no-restricted-imports` 가 막는다). 기능 묶음은 `MotionProvider`
   (`@99mini/interactions/motion`, `LazyMotion`)가 나중에 받으니, 새 앱·스토리 루트는 이것으로 감싼다.
   `@99mini/interactions` 는 `sideEffects` 를 `.css.ts` 로 한정 — barrel 에서 하나만 가져와도 다른 컴포넌트가 따라오지 않는다.

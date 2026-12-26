@@ -107,22 +107,6 @@ export function useFloating(
   return open ? position : null;
 }
 
-/** Where a floating box starts growing from: the side facing its anchor */
-export const ORIGIN: Record<Placement, string> = {
-  top: "50% 100%",
-  bottom: "50% 0%",
-  left: "100% 50%",
-  right: "0% 50%",
-};
-
-/** A small nudge toward the anchor for the entrance */
-export const NUDGE: Record<Placement, { x: number; y: number }> = {
-  top: { x: 0, y: 4 },
-  bottom: { x: 0, y: -4 },
-  left: { x: 4, y: 0 },
-  right: { x: -4, y: 0 },
-};
-
 /**
  * Puts an element in the browser's top layer (Popover API) as soon as it mounts.
  * It then shows above everything, escapes ancestors' overflow, transform and z-index, and still sits in

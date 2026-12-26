@@ -1,10 +1,11 @@
-import { AnimatePresence, m } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
-import { NUDGE, ORIGIN, showInTopLayer, useFloating, type Placement } from "../lib/floating";
+import * as floating from "../lib/floating-transition.css";
+import { showInTopLayer, useFloating, type Placement } from "../lib/floating";
 import { tabbables } from "../lib/focus-trap";
-import * as css from "./popover.css";
+import { usePresence } from "../lib/presence";
 import { useReduceMotion } from "../lib/reduced-motion";
+import * as css from "./popover.css";
 
 export interface PopoverProps {
   /** Content of the button that opens it */
@@ -45,7 +46,9 @@ export function Popover({
   const open = controlled ?? inner;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDialogElement>(null);
-  const position = useFloating(open, buttonRef, panelRef, placement, offset);
+  const { present, state } = usePresence(open, panelRef, reduce);
+  // 사라지는 동안에도 버튼 옆을 따라간다
+  const position = useFloating(present, buttonRef, panelRef, placement, offset);
 
   const setOpen = (next: boolean) => {
     if (controlled === undefined) setInner(next);
@@ -95,15 +98,13 @@ export function Popover({
   }, [open]);
 
   // 열면 안의 첫 요소로, 없으면 패널로 — 위치를 잰 뒤에(그 전에는 visibility: hidden 이라 포커스를 받지 못한다)
-  const placed = position !== null;
+  // 사라지는 중에 다시 열어도 포커스를 옮긴다
+  const placed = open && position !== null;
   useEffect(() => {
     const panel = panelRef.current;
     if (!placed || !panel) return;
     (tabbables(panel)[0] ?? panel).focus({ preventScroll: true });
   }, [placed]);
-
-  const side = position?.placement ?? placement;
-  const nudge = reduce ? { x: 0, y: 0 } : NUDGE[side];
 
   return (
     <>
@@ -118,36 +119,29 @@ export function Popover({
       >
         {trigger}
       </button>
-      <AnimatePresence>
-        {open && (
-          <m.dialog
-            ref={(el: HTMLDialogElement | null) => {
-              panelRef.current = el;
-              showInTopLayer(el);
-            }}
-            popover="manual"
-            open
-            id={id}
-            aria-label={label}
-            tabIndex={-1}
-            className={cx(css.panel, panelClassName)}
-            style={{
-              left: position?.x ?? 0,
-              top: position?.y ?? 0,
-              visibility: position ? "visible" : "hidden",
-              transformOrigin: ORIGIN[side],
-            }}
-            initial={{ opacity: 0, scale: reduce ? 1 : 0.94, ...nudge }}
-            animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-            exit={{ opacity: 0, scale: reduce ? 1 : 0.94, ...nudge }}
-            transition={
-              reduce ? { duration: 0 } : { type: "spring", visualDuration: 0.22, bounce: 0.1 }
-            }
-          >
-            {children}
-          </m.dialog>
-        )}
-      </AnimatePresence>
+      {present && (
+        <dialog
+          ref={(el) => {
+            panelRef.current = el;
+            showInTopLayer(el);
+          }}
+          popover="manual"
+          open
+          id={id}
+          aria-label={label}
+          tabIndex={-1}
+          data-state={state}
+          data-side={position?.placement ?? placement}
+          className={cx(css.panel, floating.transition, reduce && floating.still, panelClassName)}
+          style={{
+            left: position?.x ?? 0,
+            top: position?.y ?? 0,
+            visibility: position ? "visible" : "hidden",
+          }}
+        >
+          {children}
+        </dialog>
+      )}
     </>
   );
 }
