@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
+import * as floating from "../lib/floating-transition.css";
 import { showInTopLayer, useFloating, type Placement } from "../lib/floating";
 import { tabbables } from "../lib/focus-trap";
 import { usePresence } from "../lib/presence";
@@ -131,7 +132,7 @@ export function Popover({
           tabIndex={-1}
           data-state={state}
           data-side={position?.placement ?? placement}
-          className={cx(css.panel, reduce && css.still, panelClassName)}
+          className={cx(css.panel, floating.transition, reduce && floating.still, panelClassName)}
           style={{
             left: position?.x ?? 0,
             top: position?.y ?? 0,

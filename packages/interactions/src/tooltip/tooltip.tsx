@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "../lib/cx";
+import * as floating from "../lib/floating-transition.css";
 import { showInTopLayer, useFloating, type Placement } from "../lib/floating";
 import { usePresence } from "../lib/presence";
 import { useReduceMotion } from "../lib/reduced-motion";
@@ -110,7 +111,7 @@ export function Tooltip({
           role="tooltip"
           data-state={state}
           data-side={position?.placement ?? placement}
-          className={cx(css.tip, reduce && css.still, className)}
+          className={cx(css.tip, floating.transition, reduce && floating.still, className)}
           // 처음 잰 위치가 나오기 전에는 보이지 않게
           style={{
             left: position?.x ?? 0,
