@@ -1,0 +1,110 @@
+import { globalStyle, style } from "@vanilla-extract/css";
+
+/**
+ * Structural styles only. Give it a look with className and the column classes.
+ * Defaults are wrapped in :where() for zero specificity, so classes you pass always win.
+ */
+const focusRing = {
+  "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
+} as const;
+
+export const root = style({ display: "grid", gap: 12, minWidth: 0 });
+
+// 좁은 화면에서는 표만 가로로 스크롤하고, 머리글은 세로 스크롤에 붙어 있다
+export const scroller = style({ overflow: "auto", minWidth: 0 });
+
+export const table = style({ width: "100%", borderCollapse: "separate", borderSpacing: 0 });
+
+export const headerCell = style({
+  position: "sticky",
+  top: 0,
+  zIndex: 1,
+  textAlign: "start",
+  whiteSpace: "nowrap",
+  selectors: { '&[data-align="end"]': { textAlign: "end" } },
+});
+
+export const cell = style({
+  selectors: { '&[data-align="end"]': { textAlign: "end", fontVariantNumeric: "tabular-nums" } },
+});
+
+globalStyle(`:where(${headerCell}, ${cell})`, {
+  padding: "10px 12px",
+  // 좁으면 줄바꿈 대신 표가 가로로 스크롤된다 — 긴 글은 열의 cellClassName 으로 풀어 준다
+  whiteSpace: "nowrap",
+  borderBottom: "1px solid color-mix(in oklab, CanvasText 14%, transparent)",
+});
+
+globalStyle(`:where(${headerCell})`, { background: "Canvas", fontWeight: 600 });
+
+export const checkCell = style({ width: 1, paddingInline: 12 });
+
+globalStyle(`:where(${checkCell})`, {
+  borderBottom: "1px solid color-mix(in oklab, CanvasText 14%, transparent)",
+});
+
+globalStyle(`:where(tr[data-selected]) > :where(${cell}, ${checkCell})`, {
+  background: "color-mix(in oklab, CanvasText 6%, transparent)",
+});
+
+export const checkbox = style({
+  display: "block",
+  margin: 0,
+  cursor: "pointer",
+  selectors: { ...focusRing, "&:disabled": { cursor: "default" } },
+});
+
+export const sortButton = style({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  padding: 0,
+  border: 0,
+  background: "none",
+  font: "inherit",
+  color: "inherit",
+  textAlign: "inherit",
+  cursor: "pointer",
+  selectors: focusRing,
+});
+
+// 정렬하지 않은 열은 가리켰을 때만 방향을 보인다
+export const sortMark = style({
+  visibility: "hidden",
+  selectors: {
+    "&[data-direction]": { visibility: "visible" },
+    [`${sortButton}:hover &, ${sortButton}:focus-visible &`]: { visibility: "visible" },
+  },
+});
+
+export const message = style({ textAlign: "center" });
+
+globalStyle(`:where(${message})`, { padding: "32px 12px" });
+
+export const footer = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 12,
+});
+
+export const status = style({ margin: 0, minHeight: "1lh" });
+
+export const pagination = style({ display: "flex", alignItems: "center", gap: 8 });
+
+export const pageStatus = style({ fontVariantNumeric: "tabular-nums" });
+
+export const pageButton = style({
+  cursor: "pointer",
+  selectors: { ...focusRing, "&:disabled": { cursor: "default" } },
+});
+
+globalStyle(`:where(${pageButton})`, {
+  font: "inherit",
+  color: "inherit",
+  padding: "6px 12px",
+  border: "1px solid color-mix(in oklab, CanvasText 24%, transparent)",
+  borderRadius: 6,
+  background: "Canvas",
+});
