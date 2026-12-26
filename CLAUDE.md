@@ -26,7 +26,8 @@
   `.changeset/*.md` 를 더한다 (단계와 영어 설명, CHANGELOG 에 그대로 실린다). `version`·`CHANGELOG.md` 는 직접 고치지 않는다.
   `pnpm check:package` 가 tarball 내용을 확인한다(CI).
   배포: PR 에는 changeset 만 둔다 (Release preview 워크플로가 나갈 버전을 댓글로 알린다). 병합되면 Release 워크플로가
-  main 에서 `changeset version` 으로 `chore(interactions): <버전>` 커밋을 main 에 더하고 정식(latest · 태그 · GitHub Release,
+  main 에서 `changeset version` 으로 `chore(interactions): <버전> [skip ci]` 커밋을 main 에 더하고
+  (ruleset 우회 배포 키 `RELEASE_DEPLOY_KEY` 로 푸시) 정식(latest · 태그 · GitHub Release,
   본문에 직전 정식 태그부터의 PR 목록)으로 낸다 — PR 끼리 version 이 충돌하지 않는다. 그 밖에 패키지를 바꾼 병합은 canary.
   공개 규칙: props 타입은 `<Name>Props` 로 export, 문서 주석(`/** */`)은 영어(타입 선언에 실려 npm 사용자에게 보인다, `//` 는 한국어 가능).
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
