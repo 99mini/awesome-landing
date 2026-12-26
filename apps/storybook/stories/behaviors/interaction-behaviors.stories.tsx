@@ -236,6 +236,45 @@ export const PopoverTakesAndReturnsFocus: StoryObj = {
   },
 };
 
+export const PopoverFadesOutBeforeLeaving: StoryObj = {
+  render: () => (
+    <Popover label="Options" trigger="Options">
+      <button type="button">Rename</button>
+    </Popover>
+  ),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Options" }));
+    const panel = await body.findByRole("dialog", { name: "Options" });
+    // 다 나타난 뒤에 닫는다 — 나타나자마자 닫으면 되돌릴 거리가 없어 바로 빠진다
+    await waitFor(() => expect(getComputedStyle(panel).opacity).toBe("1"));
+    await userEvent.keyboard("{Escape}");
+    // 닫는 전환이 도는 동안은 그려 두고, 끝나면 뺀다
+    await expect(panel).toHaveAttribute("data-state", "closed");
+    await expect(panel).toBeInTheDocument();
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
+  },
+};
+
+export const PopoverClosesAtOnceWithTheAppReducedMotionSetting: StoryObj = {
+  render: () => (
+    <MotionConfig reducedMotion="always">
+      <Popover label="Options" trigger="Options">
+        <button type="button">Rename</button>
+      </Popover>
+    </MotionConfig>
+  ),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Options" }));
+    const panel = await body.findByRole("dialog", { name: "Options" });
+    // 전환 없이 바로 다 보이고, 닫으면 바로 빠진다
+    await expect(getComputedStyle(panel).opacity).toBe("1");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel).not.toBeInTheDocument(), { timeout: 50 });
+  },
+};
+
 function SheetHarness() {
   const [open, setOpen] = useState(false);
   return (

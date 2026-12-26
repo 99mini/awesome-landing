@@ -1,4 +1,3 @@
-import { AnimatePresence, m } from "motion/react";
 import {
   cloneElement,
   useEffect,
@@ -9,9 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "../lib/cx";
-import { NUDGE, ORIGIN, showInTopLayer, useFloating, type Placement } from "../lib/floating";
-import * as css from "./tooltip.css";
+import { showInTopLayer, useFloating, type Placement } from "../lib/floating";
+import { usePresence } from "../lib/presence";
 import { useReduceMotion } from "../lib/reduced-motion";
+import * as css from "./tooltip.css";
 
 export interface TooltipProps {
   /** The element it describes; it gets `aria-describedby`. Use one focusable element (a button or link) */
@@ -51,7 +51,8 @@ export function Tooltip({
       return (anchorRef.current?.firstElementChild as HTMLElement | null) ?? null;
     },
   }));
-  const position = useFloating(open, target, tipRef, placement, offset);
+  const { present, state } = usePresence(open, tipRef, reduce);
+  const position = useFloating(present, target, tipRef, placement, offset);
 
   const show = (wait = 0) => {
     clearTimeout(timer.current);
@@ -84,9 +85,6 @@ export function Tooltip({
     };
   }, [open]);
 
-  const side = position?.placement ?? placement;
-  const nudge = reduce ? { x: 0, y: 0 } : NUDGE[side];
-
   return (
     <>
       {/* 이벤트만 받는 감싸개 — 레이아웃에는 영향이 없다 */}
@@ -101,35 +99,30 @@ export function Tooltip({
       >
         {cloneElement(children, { "aria-describedby": open ? id : undefined })}
       </span>
-      <AnimatePresence>
-        {open && (
-          <m.div
-            ref={(el: HTMLDivElement | null) => {
-              tipRef.current = el;
-              showInTopLayer(el);
-            }}
-            popover="manual"
-            id={id}
-            role="tooltip"
-            className={cx(css.tip, className)}
-            // 처음 잰 위치가 나오기 전에는 보이지 않게
-            style={{
-              left: position?.x ?? 0,
-              top: position?.y ?? 0,
-              visibility: position ? "visible" : "hidden",
-              transformOrigin: ORIGIN[side],
-            }}
-            initial={{ opacity: 0, scale: reduce ? 1 : 0.96, ...nudge }}
-            animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-            exit={{ opacity: 0, scale: reduce ? 1 : 0.96, ...nudge }}
-            transition={{ duration: reduce ? 0 : 0.14 }}
-            onPointerEnter={() => clearTimeout(timer.current)}
-            onPointerLeave={() => hide(100)}
-          >
-            {content}
-          </m.div>
-        )}
-      </AnimatePresence>
+      {present && (
+        <div
+          ref={(el) => {
+            tipRef.current = el;
+            showInTopLayer(el);
+          }}
+          popover="manual"
+          id={id}
+          role="tooltip"
+          data-state={state}
+          data-side={position?.placement ?? placement}
+          className={cx(css.tip, reduce && css.still, className)}
+          // 처음 잰 위치가 나오기 전에는 보이지 않게
+          style={{
+            left: position?.x ?? 0,
+            top: position?.y ?? 0,
+            visibility: position ? "visible" : "hidden",
+          }}
+          onPointerEnter={() => clearTimeout(timer.current)}
+          onPointerLeave={() => hide(100)}
+        >
+          {content}
+        </div>
+      )}
     </>
   );
 }

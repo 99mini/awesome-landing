@@ -1,4 +1,5 @@
 import { globalStyle, style } from "@vanilla-extract/css";
+import { floatingTransition } from "../lib/floating-transition";
 
 /**
  * Structural styles only. Give the button and panel their look with className / panelClassName.
@@ -15,7 +16,16 @@ globalStyle(`:where(${trigger})`, {
   color: "inherit",
 });
 
+// 버튼 쪽에서 살짝 튀며 자란다 (예전 spring visualDuration 0.22 · bounce 0.1 에 가깝게)
+const motion = floatingTransition({
+  scale: 0.94,
+  enter: "220ms",
+  exit: "140ms",
+  easing: "cubic-bezier(0.3, 1.2, 0.6, 1)",
+});
+
 export const panel = style({
+  ...motion.rule,
   position: "fixed",
   // <dialog> 와 popover 기본값(가운데 놓기·여백) 해제 — 좌표는 인라인 left/top
   inset: "auto",
@@ -24,8 +34,14 @@ export const panel = style({
   maxWidth: "calc(100% - 16px)",
   maxHeight: "calc(100% - 16px)",
   overflow: "auto",
-  selectors: { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 } },
+  selectors: {
+    ...motion.selectors,
+    "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
+  },
 });
+
+/** App-level reduced motion (MotionConfig) — declared after panel so it wins */
+export const still = style({ transition: "none" });
 
 globalStyle(`:where(${panel})`, {
   border: 0,
