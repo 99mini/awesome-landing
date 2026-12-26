@@ -11,11 +11,19 @@ export const option = style({
   cursor: "pointer",
   textAlign: "left",
   selectors: {
-    "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
+    // 포커스는 입력창에 있고, 화살표가 가리키는 옵션은 data-active
+    "&[data-active]": { outline: "2px solid currentColor", outlineOffset: -2 },
     "&[aria-selected=true]": { fontWeight: 600 },
     "&:disabled": { cursor: "not-allowed", opacity: 0.5 },
   },
 });
+// 검색어에 맞는 옵션이 하나도 없으면 묶음(제목까지) 숨긴다
+export const group = style({
+  display: "grid",
+  gap: 2,
+  selectors: { '&:not(:has([role="option"]:not([hidden])))': { display: "none" } },
+});
+export const groupLabel = style({ fontSize: "0.85em", fontWeight: 600 });
 export const values = style({ display: "flex", flexWrap: "wrap", gap: 6 });
 export const value = style({ cursor: "pointer" });
 export const srOnly = style({

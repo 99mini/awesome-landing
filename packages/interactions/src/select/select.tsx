@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -118,6 +119,27 @@ export function SelectRoot({
   );
 }
 
+export interface SelectGroupProps {
+  /** Heading shown above the group's options; also its accessible name */
+  label: ReactNode;
+  children: ReactNode;
+  className?: string;
+  labelClassName?: string;
+}
+
+/** Options under a heading. ↑/↓, Home and End move across groups as one list. */
+export function SelectGroup({ label, children, className, labelClassName }: SelectGroupProps) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className={cx(css.group, className)}>
+      <div id={id} className={cx(css.groupLabel, labelClassName)}>
+        {label}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export interface SelectOptionProps {
   value: string;
   children: ReactNode;
@@ -149,5 +171,6 @@ export function SelectOption({ value, children, disabled = false, className }: S
 
 export const Select = {
   Root: SelectRoot,
+  Group: SelectGroup,
   Option: SelectOption,
 } as const;

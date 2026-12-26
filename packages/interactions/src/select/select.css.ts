@@ -5,6 +5,9 @@ export const root = style({
   gap: 2,
 });
 
+export const group = style({ display: "grid", gap: 2 });
+export const groupLabel = style({ fontSize: "0.85em", fontWeight: 600 });
+
 export const option = style({
   cursor: "pointer",
   textAlign: "left",

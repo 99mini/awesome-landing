@@ -65,7 +65,11 @@ export function Popover({
       if (returnFocus) buttonRef.current?.focus({ preventScroll: true });
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || !panelRef.current?.contains(document.activeElement)) return;
+      const focused = document.activeElement;
+      if (e.key !== "Escape" || !panelRef.current?.contains(focused)) return;
+      // 검색어가 든 콤보박스(Combobox.Input)에서는 Esc 가 먼저 검색어를 지운다 — 비어 있을 때 닫는다
+      if (focused instanceof HTMLInputElement && focused.role === "combobox" && focused.value)
+        return;
       // 패널만 닫고, 바깥 모달은 그대로
       e.stopImmediatePropagation();
       close(true);
