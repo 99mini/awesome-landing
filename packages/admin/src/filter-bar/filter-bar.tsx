@@ -1,0 +1,309 @@
+import {
+  DateRangePicker,
+  Popover,
+  Select,
+  type DateRange,
+  type DateRangePreset,
+} from "@99mini/interactions";
+import type { ReactNode } from "react";
+import { cx } from "../lib/cx";
+import { useControllable } from "../lib/use-controllable";
+import * as css from "./filter-bar.css";
+
+export interface FilterOption {
+  value: string;
+  label: string;
+}
+
+interface FilterBase {
+  /** Key of this filter's value in `values` */
+  id: string;
+  /** Visible name of the filter, used for its button, field and chip */
+  label: string;
+}
+
+export interface SearchFilter extends FilterBase {
+  type: "search";
+  placeholder?: string;
+}
+
+export interface SelectFilter extends FilterBase {
+  type: "select";
+  options: readonly FilterOption[];
+  /** Lets several options be chosen; the value is then a `string[]` */
+  multiple?: boolean;
+}
+
+export interface DateRangeFilter extends FilterBase {
+  type: "dateRange";
+  presets?: readonly DateRangePreset[];
+  min?: string;
+  max?: string;
+}
+
+export type FilterDefinition = SearchFilter | SelectFilter | DateRangeFilter;
+
+/** `string` for search and single select, `string[]` for multiple select, `DateRange` for date ranges */
+export type FilterValue = string | readonly string[] | DateRange;
+
+export type FilterValues = Readonly<Record<string, FilterValue | undefined>>;
+
+export interface FilterBarLabels {
+  /** Name of the list of active filters */
+  activeFilters: string;
+  /** Option of a single select that turns the filter off */
+  any: string;
+  /** Button that turns every filter off */
+  clearAll: string;
+  /** Accessible name of a chip's remove button */
+  removeFilter: (label: string) => string;
+  /** Summary of a multiple select with more than one choice */
+  selectedCount: (count: number) => string;
+  startDate: string;
+  endDate: string;
+  /** Goes between the two dates of a range */
+  rangeSeparator: string;
+  /** Stands in for a missing start or end date */
+  openDate: string;
+}
+
+const LABELS: FilterBarLabels = {
+  activeFilters: "Active filters",
+  any: "Any",
+  clearAll: "Clear filters",
+  removeFilter: (label) => `Remove ${label} filter`,
+  selectedCount: (count) => `${count} selected`,
+  startDate: "From",
+  endDate: "To",
+  rangeSeparator: " – ",
+  openDate: "…",
+};
+
+export interface FilterBarProps {
+  /** Accessible name of the bar */
+  label: string;
+  filters: readonly FilterDefinition[];
+  /** Values by filter id (controlled); a missing or empty value means the filter is off */
+  values?: FilterValues;
+  defaultValues?: FilterValues;
+  onValuesChange?: (values: FilterValues) => void;
+  /** Extra controls at the end of the bar, such as a column picker */
+  children?: ReactNode;
+  labels?: Partial<FilterBarLabels>;
+  className?: string;
+  /** Class for every popover panel */
+  panelClassName?: string;
+  /** Class for each active filter chip */
+  chipClassName?: string;
+}
+
+const EMPTY: FilterValues = {};
+
+/** Whether a filter value narrows anything: a non-empty string, a non-empty list, or a range with a date */
+export function isFilterActive(value: FilterValue | undefined): boolean {
+  if (value === undefined) return false;
+  if (typeof value === "string") return value.trim() !== "";
+  if (isList(value)) return value.length > 0;
+  return Boolean(value.start || value.end);
+}
+
+function isList(value: FilterValue): value is readonly string[] {
+  return Array.isArray(value);
+}
+
+const asText = (value: FilterValue | undefined) => (typeof value === "string" ? value : "");
+const asList = (value: FilterValue | undefined) => (value && isList(value) ? value : []);
+const asRange = (value: FilterValue | undefined): DateRange =>
+  value && typeof value === "object" && !isList(value) ? value : {};
+
+/**
+ * Search, select and date range filters in one row, with chips for the active ones and a button
+ * that clears them all. It only holds the values: narrow your rows (or your query) with them.
+ */
+export function FilterBar({
+  label,
+  filters,
+  values: controlled,
+  defaultValues = EMPTY,
+  onValuesChange,
+  children,
+  labels: labelOverrides,
+  className,
+  panelClassName,
+  chipClassName,
+}: FilterBarProps) {
+  const labels = { ...LABELS, ...labelOverrides };
+  const [values, setValues] = useControllable(controlled, defaultValues, onValuesChange);
+  const setValue = (id: string, value: FilterValue | undefined) =>
+    setValues({ ...values, [id]: value });
+
+  const summary = (filter: SelectFilter | DateRangeFilter): string => {
+    const value = values[filter.id];
+    if (filter.type === "dateRange") {
+      const { start, end } = asRange(value);
+      return `${start ?? labels.openDate}${labels.rangeSeparator}${end ?? labels.openDate}`;
+    }
+    const chosen = filter.multiple ? asList(value) : [asText(value)];
+    const names = chosen.map((v) => filter.options.find((o) => o.value === v)?.label ?? v);
+    return names.length === 1 ? (names[0] ?? "") : labels.selectedCount(names.length);
+  };
+
+  // 검색은 입력란에 이미 보이니 칩을 만들지 않는다
+  const active = filters.filter((f) => isFilterActive(values[f.id]));
+  const chips = active.filter((f): f is SelectFilter | DateRangeFilter => f.type !== "search");
+
+  return (
+    <search aria-label={label} className={cx(css.root, className)}>
+      <div className={css.controls}>
+        {filters.map((filter) => {
+          if (filter.type === "search")
+            return (
+              <SearchField
+                key={filter.id}
+                filter={filter}
+                value={asText(values[filter.id])}
+                onChange={(next) => setValue(filter.id, next)}
+              />
+            );
+          const on = isFilterActive(values[filter.id]);
+          return (
+            <Popover
+              key={filter.id}
+              label={filter.label}
+              placement="bottom"
+              className={css.trigger}
+              panelClassName={cx(css.panel, panelClassName)}
+              trigger={
+                <span data-active={on || undefined} className={css.triggerContent}>
+                  {on ? `${filter.label}: ${summary(filter)}` : filter.label}
+                </span>
+              }
+            >
+              {filter.type === "select" ? (
+                filter.multiple ? (
+                  <CheckList
+                    filter={filter}
+                    value={asList(values[filter.id])}
+                    onChange={(next) => setValue(filter.id, next)}
+                  />
+                ) : (
+                  <Select.Root
+                    label={filter.label}
+                    value={asText(values[filter.id])}
+                    onValueChange={(next) => setValue(filter.id, next)}
+                  >
+                    <Select.Option value="">{labels.any}</Select.Option>
+                    {filter.options.map((option) => (
+                      <Select.Option key={option.value} value={option.value}>
+                        {option.label}
+                      </Select.Option>
+                    ))}
+                  </Select.Root>
+                )
+              ) : (
+                <DateRangePicker.Root
+                  value={asRange(values[filter.id])}
+                  onValueChange={(next) => setValue(filter.id, next)}
+                  min={filter.min}
+                  max={filter.max}
+                >
+                  <DateRangePicker.Fields startLabel={labels.startDate} endLabel={labels.endDate} />
+                  {filter.presets && <DateRangePicker.Presets presets={filter.presets} />}
+                </DateRangePicker.Root>
+              )}
+            </Popover>
+          );
+        })}
+        {children}
+      </div>
+      {/* 칩이 없어도 목록을 남겨 둔다 — 줄이 생겼다 사라지며 표가 출렁이지 않게 빈 상태는 CSS 로 접는다 */}
+      <ul
+        aria-label={labels.activeFilters}
+        data-empty={chips.length === 0 || undefined}
+        className={css.chips}
+      >
+        {chips.map((filter) => (
+          <li key={filter.id} className={cx(css.chip, chipClassName)}>
+            <span>
+              {filter.label}: {summary(filter)}
+            </span>
+            <button
+              type="button"
+              aria-label={labels.removeFilter(filter.label)}
+              className={css.chipRemove}
+              onClick={() => setValue(filter.id, undefined)}
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </li>
+        ))}
+        {active.length > 0 && (
+          <li>
+            <button
+              type="button"
+              className={css.clearAll}
+              onClick={() => setValues(Object.fromEntries(filters.map((f) => [f.id, undefined])))}
+            >
+              {labels.clearAll}
+            </button>
+          </li>
+        )}
+      </ul>
+    </search>
+  );
+}
+
+function SearchField({
+  filter,
+  value,
+  onChange,
+}: {
+  filter: SearchFilter;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <input
+      type="search"
+      aria-label={filter.label}
+      placeholder={filter.placeholder}
+      value={value}
+      className={css.search}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
+
+function CheckList({
+  filter,
+  value,
+  onChange,
+}: {
+  filter: SelectFilter;
+  value: readonly string[];
+  onChange: (value: string[]) => void;
+}) {
+  return (
+    <fieldset className={css.fieldset}>
+      <legend className={css.legend}>{filter.label}</legend>
+      {filter.options.map((option) => {
+        const checked = value.includes(option.value);
+        return (
+          <label key={option.value} className={css.check}>
+            <input
+              type="checkbox"
+              checked={checked}
+              className={css.checkbox}
+              onChange={() =>
+                onChange(
+                  checked ? value.filter((v) => v !== option.value) : [...value, option.value],
+                )
+              }
+            />
+            {option.label}
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}

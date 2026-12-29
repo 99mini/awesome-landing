@@ -33,3 +33,26 @@ const columns: DataTableColumn<Order>[] = [
 - Pinned columns: `pin: "start" | "end"` keeps a column in view while the table scrolls sideways; pinned columns move to that edge, and the checkbox column pins with the start ones.
 - Sticky header: give `scrollerClassName` a `max-height`; the header row stays while the rows scroll.
 - Every built-in text is in `labels`.
+
+## FilterBar
+
+```tsx
+import { FilterBar, type FilterDefinition, type FilterValues } from "@99mini/admin";
+
+const filters: FilterDefinition[] = [
+  { type: "search", id: "q", label: "Search orders", placeholder: "Order or customer" },
+  { type: "select", id: "status", label: "Status", multiple: true, options: statusOptions },
+  { type: "dateRange", id: "placed", label: "Placed", presets },
+];
+
+const [values, setValues] = useState<FilterValues>({});
+<FilterBar label="Order filters" filters={filters} values={values} onValuesChange={setValues} />;
+```
+
+- It only holds the values, by filter id: narrow your rows or your query with them. A missing or empty value means the filter is off (`isFilterActive`).
+- Search: a search field; its value is a string.
+- Select: a Popover with the options; single select (`Select` from `@99mini/interactions`, with an "Any" option) gives a string, `multiple` gives a checklist and a `string[]`.
+- Date range: a Popover with `DateRangePicker` fields and your `presets`; the value is `{ start?, end? }` in `YYYY-MM-DD`.
+- Active select and date filters show as chips with a remove button, and "Clear filters" turns every filter off. Filter buttons summarize their value too.
+- Wrapped in a `<search>` landmark named by `label`. Extra controls (such as `DataTableColumnPicker`) go in `children`.
+- Every built-in text is in `labels`.
