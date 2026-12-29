@@ -26,3 +26,27 @@ export {
   type SearchFilter,
   type SelectFilter,
 } from "./filter-bar/filter-bar";
+export { AdminShell, type AdminShellLabels, type AdminShellProps } from "./shell/admin-shell";
+export {
+  AdminNav,
+  type AdminNavItem,
+  type AdminNavProps,
+  type AdminNavSection,
+} from "./shell/admin-nav";
+export { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsProps } from "./shell/breadcrumbs";
+export { PageHeader, type PageHeaderProps } from "./shell/page-header";
+export { Panel, type PanelProps } from "./dashboard/panel";
+export {
+  MetricCard,
+  type MetricCardLabels,
+  type MetricCardProps,
+  type MetricDelta,
+  type MetricSentiment,
+  type MetricTrend,
+} from "./dashboard/metric-card";
+export {
+  DashboardGrid,
+  DashboardGridItem,
+  type DashboardGridItemProps,
+  type DashboardGridProps,
+} from "./dashboard/dashboard-grid";

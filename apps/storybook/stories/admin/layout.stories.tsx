@@ -1,0 +1,302 @@
+import {
+  AdminNav,
+  AdminShell,
+  Breadcrumbs,
+  DashboardGrid,
+  DashboardGridItem,
+  DataTable,
+  MetricCard,
+  PageHeader,
+  Panel,
+  type AdminNavSection,
+  type DataTableColumn,
+} from "@99mini/admin";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
+
+interface Order {
+  id: string;
+  customer: string;
+  status: "Paid" | "Refunded" | "Pending";
+  total: number;
+  week: 1 | 2;
+}
+
+const CUSTOMERS = ["Ada", "Grace", "Linus", "Margaret"];
+const STATUSES: Order["status"][] = ["Paid", "Pending", "Paid", "Refunded"];
+
+// 예시 데이터 — 규칙으로 만든 값이라 매번 같다. 카드의 숫자는 모두 이 행들에서 계산한다
+const ORDERS: Order[] = Array.from({ length: 28 }, (_, i) => ({
+  id: `ORD-${1001 + i}`,
+  customer: CUSTOMERS[i % CUSTOMERS.length] ?? "",
+  status: STATUSES[i % STATUSES.length] ?? "Paid",
+  total: ((i * 37) % 50) * 10 + 5,
+  week: i < 12 ? 1 : 2,
+}));
+
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
+
+const of = (week: 1 | 2) => ORDERS.filter((o) => o.week === week);
+const revenue = (rows: Order[]) =>
+  rows.filter((o) => o.status === "Paid").reduce((sum, o) => sum + o.total, 0);
+const refunds = (rows: Order[]) => rows.filter((o) => o.status === "Refunded").length;
+const change = (now: number, before: number) => {
+  const ratio = before === 0 ? 0 : (now - before) / before;
+  return {
+    value: percent.format(Math.abs(ratio)),
+    trend: ratio > 0 ? ("up" as const) : ratio < 0 ? ("down" as const) : ("flat" as const),
+  };
+};
+
+const COLUMNS: DataTableColumn<Order>[] = [
+  { id: "id", header: "Order", cell: (o) => o.id },
+  { id: "customer", header: "Customer", cell: (o) => o.customer },
+  { id: "status", header: "Status", cell: (o) => o.status },
+  { id: "total", header: "Total", cell: (o) => money.format(o.total), align: "end" },
+];
+
+const NAV: AdminNavSection[] = [
+  {
+    id: "main",
+    items: [
+      { id: "overview", label: "Overview", href: "#overview" },
+      { id: "orders", label: "Orders", href: "#orders", badge: of(2).length },
+      { id: "customers", label: "Customers", href: "#customers" },
+    ],
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    items: [
+      { id: "team", label: "Team", href: "#team" },
+      { id: "billing", label: "Billing", href: "#billing" },
+    ],
+  },
+];
+
+function Dashboard() {
+  const [current, setCurrent] = useState("overview");
+  const [week1, week2] = [of(1), of(2)];
+  return (
+    <AdminShell
+      brand={<strong>Storefront</strong>}
+      header={<button type="button">Account</button>}
+      sidebar={
+        <AdminNav
+          label="Main"
+          sections={NAV}
+          current={current}
+          onNavigate={(item, event) => {
+            event.preventDefault();
+            setCurrent(item.id);
+          }}
+        />
+      }
+    >
+      <div style={{ display: "grid", gap: 24 }}>
+        <PageHeader
+          title="Overview"
+          description="Orders and revenue for this week, compared with last week."
+          breadcrumbs={
+            <Breadcrumbs items={[{ label: "Storefront", href: "#home" }, { label: "Overview" }]} />
+          }
+          actions={<button type="button">Export</button>}
+        />
+        <DashboardGrid>
+          <MetricCard
+            label="Revenue"
+            value={money.format(revenue(week2))}
+            delta={change(revenue(week2), revenue(week1))}
+            comparison="vs last week"
+          />
+          <MetricCard
+            label="Orders"
+            value={week2.length}
+            delta={change(week2.length, week1.length)}
+            comparison="vs last week"
+          />
+          <MetricCard
+            label="Refunds"
+            value={refunds(week2)}
+            // 환불은 줄어야 좋은 수치
+            delta={{
+              ...change(refunds(week2), refunds(week1)),
+              sentiment: refunds(week2) > refunds(week1) ? "negative" : "positive",
+            }}
+            comparison="vs last week"
+          />
+          <MetricCard label="Customers" value={new Set(week2.map((o) => o.customer)).size} />
+          <DashboardGridItem span={4}>
+            <Panel
+              title="Recent orders"
+              description="This week, newest last."
+              actions={<a href="#orders">All orders</a>}
+            >
+              <DataTable
+                label="Orders this week"
+                rows={week2}
+                columns={COLUMNS}
+                getRowId={(o) => o.id}
+              />
+            </Panel>
+          </DashboardGridItem>
+        </DashboardGrid>
+      </div>
+    </AdminShell>
+  );
+}
+
+const meta = {
+  title: "Admin/Layout",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
+
+export default meta;
+
+const wide = () => window.matchMedia("(min-width: 960px)").matches;
+
+export const DashboardPage: StoryObj = {
+  render: () => <Dashboard />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("banner")).toBeInTheDocument();
+    await expect(canvas.getByRole("main")).toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
+    // 패널은 제목으로 이름이 붙은 영역
+    await expect(canvas.getByRole("region", { name: "Recent orders" })).toBeInTheDocument();
+    const crumbs = within(canvas.getByRole("navigation", { name: "Breadcrumb" }));
+    await expect(crumbs.getByText("Overview")).toHaveAttribute("aria-current", "page");
+  },
+};
+
+export const MetricCardSpellsOutTheTrend: StoryObj = {
+  render: () => (
+    <div style={{ padding: 16, maxWidth: 280 }}>
+      <MetricCard
+        label="Errors"
+        value="31"
+        delta={{ value: "8%", trend: "up", sentiment: "negative" }}
+        comparison="vs yesterday"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const delta = canvasElement.querySelector("[data-trend]");
+    await expect(delta).toHaveAttribute("data-trend", "up");
+    await expect(delta).toHaveAttribute("data-sentiment", "negative");
+    // 화살표는 숨기고 방향을 말로 읽힌다
+    await expect(delta).toHaveTextContent("Up 8%vs yesterday");
+    await expect(canvas.getByText("Errors").tagName).toBe("DT");
+  },
+};
+
+export const SkipLinkJumpsToTheMain: StoryObj = {
+  render: () => <Dashboard />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    const skip = canvas.getByRole("link", { name: "Skip to content" });
+    await expect(skip).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("main")).toHaveFocus();
+  },
+};
+
+export const NavMarksTheCurrentPage: StoryObj = {
+  render: () => <Dashboard />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    if (!wide()) await userEvent.click(canvas.getByRole("button", { name: "Menu" }));
+    const nav = within(canvas.getByRole("navigation", { name: "Main" }));
+    await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    // 배지는 링크 이름의 일부
+    await expect(nav.getByRole("link", { name: "Orders 16" })).toBeInTheDocument();
+    await expect(nav.getByRole("list", { name: "Settings" })).toBeInTheDocument();
+
+    // onNavigate 가 라우터 대신 상태를 바꾼다 (기본 이동은 막았다)
+    await userEvent.click(nav.getByRole("link", { name: "Team" }));
+    if (!wide()) await userEvent.click(canvas.getByRole("button", { name: "Menu" }));
+    const after = within(canvas.getByRole("navigation", { name: "Main" }));
+    await expect(after.getByRole("link", { name: "Team" })).toHaveAttribute("aria-current", "page");
+    await expect(after.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
+  },
+};
+
+export const MenuFoldsOnNarrowScreens: StoryObj = {
+  // 폰 폭으로 — 테스트도 이 viewport 로 돈다
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  render: () => <Dashboard />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    if (wide()) {
+      // 넓은 화면은 사이드바가 늘 보이고 메뉴 버튼이 없다
+      await expect(canvas.queryByRole("button", { name: "Menu" })).toBeNull();
+      await expect(canvas.getByRole("navigation", { name: "Main" })).toBeVisible();
+      return;
+    }
+    const button = canvas.getByRole("button", { name: "Menu" });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.queryByRole("navigation", { name: "Main" })).toBeNull();
+
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    // 링크를 따라가면 접힌다
+    await userEvent.click(within(nav).getByRole("link", { name: "Customers" }));
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+
+    // Esc 로 접고 버튼으로 돌아온다
+    await userEvent.click(button);
+    within(canvas.getByRole("navigation", { name: "Main" }))
+      .getByRole("link", { name: "Billing" })
+      .focus();
+    await userEvent.keyboard("{Escape}");
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(button).toHaveFocus();
+  },
+};
+
+const box = (name: string) => (
+  <div data-testid={name} style={{ border: "1px solid", padding: 8 }}>
+    {name}
+  </div>
+);
+
+const columnsOf = (el: HTMLElement) =>
+  getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length;
+
+export const GridFollowsItsOwnWidth: StoryObj = {
+  render: () => (
+    <div style={{ display: "grid", gap: 24, padding: 16 }}>
+      {[1000, 700, 360].map((width) => (
+        <div key={width} style={{ width }} data-width={width}>
+          <DashboardGrid>
+            {box(`a${width}`)}
+            {box(`b${width}`)}
+            <DashboardGridItem span={3}>{box(`wide${width}`)}</DashboardGridItem>
+          </DashboardGrid>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const grid = (width: number) => canvas.getByTestId(`a${width}`).parentElement as HTMLElement;
+    await expect(columnsOf(grid(1000))).toBe(4);
+    await expect(columnsOf(grid(700))).toBe(2);
+    await expect(columnsOf(grid(360))).toBe(1);
+    // span 은 지금 열 수로 잘린다 — 가로로 넘치지 않는다
+    const overflow = [1000, 700, 360].filter(
+      (width) =>
+        canvas.getByTestId(`wide${width}`).getBoundingClientRect().right >
+        grid(width).getBoundingClientRect().right + 0.5,
+    );
+    await expect(overflow).toEqual([]);
+  },
+};
