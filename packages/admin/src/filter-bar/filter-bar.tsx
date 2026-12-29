@@ -5,7 +5,7 @@ import {
   type DateRange,
   type DateRangePreset,
 } from "@99mini/interactions";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { useControllable } from "../lib/use-controllable";
 import * as css from "./filter-bar.css";
@@ -136,6 +136,20 @@ export function FilterBar({
   const [values, setValues] = useControllable(controlled, defaultValues, onValuesChange);
   const setValue = (id: string, value: FilterValue | undefined) =>
     setValues({ ...values, [id]: value });
+  const rootRef = useRef<HTMLElement>(null);
+
+  // 누른 버튼이 사라지면 포커스가 body 로 떨어진다 — 남는 것으로 옮긴다:
+  // 다음 칩, 없으면 이전 칩, 없으면 첫 필터 (칩은 key 가 같아 다시 그려져도 같은 요소다)
+  const keepFocus = (removed?: HTMLElement) => {
+    const root = rootRef.current;
+    if (!root) return;
+    const buttons = Array.from(root.querySelectorAll<HTMLElement>("[data-chip-remove]"));
+    const at = removed ? buttons.indexOf(removed) : -1;
+    const target =
+      (at >= 0 && (buttons[at + 1] ?? buttons[at - 1])) ||
+      root.querySelector<HTMLElement>(`.${css.controls} :is(input, button)`);
+    target?.focus();
+  };
 
   const summary = (filter: SelectFilter | DateRangeFilter): string => {
     const value = values[filter.id];
@@ -153,7 +167,7 @@ export function FilterBar({
   const chips = active.filter((f): f is SelectFilter | DateRangeFilter => f.type !== "search");
 
   return (
-    <search aria-label={label} className={cx(css.root, className)}>
+    <search ref={rootRef} aria-label={label} className={cx(css.root, className)}>
       <div className={css.controls}>
         {filters.map((filter) => {
           if (filter.type === "search")
@@ -230,8 +244,12 @@ export function FilterBar({
             <button
               type="button"
               aria-label={labels.removeFilter(filter.label)}
+              data-chip-remove=""
               className={css.chipRemove}
-              onClick={() => setValue(filter.id, undefined)}
+              onClick={(event) => {
+                keepFocus(event.currentTarget);
+                setValue(filter.id, undefined);
+              }}
             >
               <span aria-hidden="true">×</span>
             </button>
@@ -242,7 +260,13 @@ export function FilterBar({
             <button
               type="button"
               className={css.clearAll}
-              onClick={() => setValues(Object.fromEntries(filters.map((f) => [f.id, undefined])))}
+              onClick={() => {
+                keepFocus();
+                setValues({
+                  ...values,
+                  ...Object.fromEntries(filters.map((f) => [f.id, undefined])),
+                });
+              }}
             >
               {labels.clearAll}
             </button>

@@ -124,6 +124,8 @@ export const SearchNarrowsTheRows: StoryObj = {
     await expect(within(chips).queryAllByRole("button", { name: /^Remove/ })).toHaveLength(0);
     await userEvent.click(canvas.getByRole("button", { name: "Clear filters" }));
     await expect(canvas.getByRole("searchbox", { name: "Search orders" })).toHaveValue("");
+    // 누른 버튼이 사라져도 포커스는 바에 남는다
+    await expect(canvas.getByRole("searchbox", { name: "Search orders" })).toHaveFocus();
     await expect(canvas.getByRole("status")).toHaveTextContent("24 orders");
   },
 };
@@ -148,6 +150,7 @@ export const MultipleSelectMakesAChip: StoryObj = {
 
     await userEvent.click(chips.getByRole("button", { name: "Remove Status filter" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("24 orders");
+    await expect(canvas.getByRole("searchbox", { name: "Search orders" })).toHaveFocus();
     await expect(canvas.getByRole("button", { name: "Status" })).toBeInTheDocument();
     await expect(canvas.queryByRole("button", { name: "Clear filters" })).toBeNull();
   },
@@ -220,5 +223,7 @@ export const UncontrolledWithDefaults: StoryObj = {
     await expect(chips.getByText("Placed: 2026-11-10 – …")).toBeInTheDocument();
     await userEvent.click(chips.getByRole("button", { name: "Remove Placed filter" }));
     await expect(chips.queryByText(/^Placed/)).toBeNull();
+    // 마지막 칩을 지우면 앞 칩으로
+    await expect(chips.getByRole("button", { name: "Remove Status filter" })).toHaveFocus();
   },
 };
