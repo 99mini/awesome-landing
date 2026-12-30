@@ -128,6 +128,18 @@ import {
 - `MetricCard`: label, value and a delta. The delta has `data-trend` and `data-sentiment` for coloring (set `sentiment` where less is better), and says its direction in words for screen readers.
 - `DashboardGrid`: `columns` (4) on wide containers, 2 from 560px, 1 below. It follows its own width, not the viewport. `DashboardGridItem` takes `span` / `rowSpan`; a span never grows past the columns the grid has at that width.
 
+## StatusBadge
+
+```tsx
+import { StatusBadge } from "@99mini/admin-ui";
+
+<StatusBadge tone="success">Paid</StatusBadge>;
+```
+
+- `tone`: `neutral` (default), `info`, `success`, `warning`, `danger`. Each tone has its own icon shape (circle, i, check, triangle, octagon), so the state never depends on color alone. The icon is decorative; the text is what is read.
+- Colors are the fixed status steps (`--status-success` `#0ca30c`, `--status-warning` `#fab219`, `--status-danger` `#d03b3b`), separate from the chart palette and the same in both themes. Override them on `:root` or any ancestor. The text stays in the text color.
+- `icon` replaces the tone's icon, or `icon={false}` leaves it out.
+
 ## CommandMenu
 
 ```tsx
