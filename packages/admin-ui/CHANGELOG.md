@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.14.0
+
+### Minor Changes
+
+- 156cb37: Add a summary row to `DataTable`: a column's `summary(rows)` fills a footer cell from every row (not just the current page), the first column names the row ("Total", `labels.summary`), and the row stays at the bottom of a scrolling table.
+
 ## 0.13.0
 
 ### Minor Changes
