@@ -1,5 +1,6 @@
 export { AreaChart, LineChart, type AreaChartProps, type LineChartProps } from "./line-chart";
 export { BarChart, type BarChartProps } from "./bar-chart";
+export { BarList, type BarListItem, type BarListProps } from "./bar-list";
 export {
   DonutChart,
   type DonutChartLabels,

@@ -429,6 +429,25 @@ import { ChartFrame, LineChart } from "@99mini/admin-ui/charts";
 
 - Colors: series take `--chart-1` … `--chart-8` in order, a categorical palette checked for color-vision deficiency, with separate steps for light and dark. Override the variables, or pass `color` per series. Series keep their slot by position, so give a series the same index (or `color`) when a filter hides others.
 
+### BarList
+
+```tsx
+import { BarList } from "@99mini/admin-ui/charts";
+
+<BarList
+  label="Top customers by revenue"
+  items={[
+    { id: "grace", label: "Grace Kim", value: 1840 },
+    { id: "linus", label: "Linus Oh", value: 1380 },
+  ]}
+  formatValue={(v) => money.format(v)}
+/>;
+```
+
+- A ranked list (`<ol>`, named by `label`) for comparing named values when the names are long: each row shows its name and value as text, with a thin bar under them. The bars are hidden from screen readers because the text already says it.
+- Items keep the order you give, so sort them yourself. A full bar is `max`, or the largest value by default. Values past it fill the bar, and negative values leave it empty; the text always shows the real value.
+- The bar color is `--bar-list-color` (default `--chart-1`). There is no legend for a single series. `empty` is shown when there are no items.
+
 ## Flow (`@99mini/admin-ui/flow`)
 
 A read-only view of a process, such as an approval flow or a pipeline. A separate entry, plain SVG and HTML, no graph library.
