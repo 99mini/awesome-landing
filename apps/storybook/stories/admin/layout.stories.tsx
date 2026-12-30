@@ -353,3 +353,32 @@ export const MetricCardWhileLoading: StoryObj = {
     await expect(ready).not.toHaveAttribute("aria-busy");
   },
 };
+
+export const PanelCollapses: StoryObj = {
+  render: () => (
+    <div style={{ maxWidth: 420 }}>
+      <Panel title="Shipping rules" description="Rarely changed" collapsible defaultOpen={false}>
+        <p style={{ margin: 0 }}>Free shipping over $50.</p>
+      </Panel>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 영역 이름은 제목 그대로, 제목이 접기 버튼
+    const region = canvas.getByRole("region", { name: "Shipping rules" });
+    const toggle = within(region).getByRole("button", { name: "Shipping rules" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.queryByText("Free shipping over $50.")).not.toBeVisible();
+    // 설명은 접혀도 보인다
+    await expect(canvas.getByText("Rarely changed")).toBeVisible();
+    toggle.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByText("Free shipping over $50.")).toBeVisible();
+    await expect(
+      document.getElementById(toggle.getAttribute("aria-controls") ?? ""),
+    ).toHaveTextContent("Free shipping over $50.");
+    await userEvent.keyboard(" ");
+    await expect(canvas.getByText("Free shipping over $50.")).not.toBeVisible();
+  },
+};
