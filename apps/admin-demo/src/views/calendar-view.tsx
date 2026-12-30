@@ -15,7 +15,10 @@ const covers = (event: CalendarEvent, date: string) =>
 
 export function CalendarView() {
   const [date, setDate] = useState(day(17));
-  const today = EVENTS.filter((event) => covers(event, date));
+  // 하루 종일 일정 먼저, 그다음 시각 순 (캘린더 칸과 같은 순서)
+  const today = EVENTS.filter((event) => covers(event, date)).toSorted((a, b) =>
+    (a.time ?? "").localeCompare(b.time ?? ""),
+  );
 
   return (
     <>
@@ -29,6 +32,7 @@ export function CalendarView() {
           label="Team calendar"
           locale="en-US"
           defaultMonth={MONTH}
+          views={["month", "week"]}
           value={date}
           onValueChange={setDate}
           events={EVENTS}
@@ -44,7 +48,10 @@ export function CalendarView() {
             <ul className={css.list}>
               {today.map((event) => (
                 <li key={event.id} className={css.eventItem}>
-                  <strong>{event.title}</strong>
+                  <strong>
+                    {event.time && <time>{event.time} </time>}
+                    {event.title}
+                  </strong>
                   {event.end && (
                     <span className={css.muted}>
                       {long.format(new Date(`${event.date}T00:00:00Z`))} to{" "}

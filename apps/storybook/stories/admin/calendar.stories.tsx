@@ -167,3 +167,83 @@ export const DisabledDatesCannotBeSelected: Story = {
     await expect(args.onValueChange).toHaveBeenCalledWith("2026-11-06");
   },
 };
+
+// 주 보기 — 11월 24일(화)에 일정 다섯, 그중 셋은 시각이 있다
+const TIMED: CalendarEvent[] = [
+  ...EVENTS.filter((e) => e.date !== "2026-11-24"),
+  { id: "a", title: "Standup", date: "2026-11-24", time: "09:30" },
+  { id: "b", title: "Billing sync", date: "2026-11-24", time: "14:00" },
+  { id: "c", title: "Customer call", date: "2026-11-24", time: "11:15" },
+  { id: "d", title: "Hiring panel", date: "2026-11-24" },
+  { id: "e", title: "Quarter plan", date: "2026-11-24" },
+];
+
+export const WeekViewShowsEveryEvent: Story = {
+  render: () => (
+    <Calendar
+      label="Team calendar"
+      locale="en-US"
+      defaultValue="2026-11-24"
+      views={["month", "week"]}
+      events={TIMED}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const views = within(canvas.getByRole("group", { name: "View" }));
+    await expect(views.getByRole("button", { name: "Month" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // 달 보기에서는 셋까지, 나머지는 "2 more"
+    await expect(canvas.getByText("2 more")).toBeVisible();
+
+    await userEvent.click(views.getByRole("button", { name: "Week" }));
+    await expect(views.getByRole("button", { name: "Week" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // 고른 날이 든 한 주, 범위 제목
+    await expect(canvas.getByRole("heading", { level: 2 })).toHaveTextContent("Nov 22 – 28, 2026");
+    await expect(canvasElement.querySelectorAll("[data-date]")).toHaveLength(7);
+    // 자르지 않는다 — 하루 종일 일정 먼저, 그다음 시각 순
+    await expect(canvas.queryByText(/more$/)).toBeNull();
+    const cell = canvasElement.querySelector('[data-date="2026-11-24"]')?.closest("td");
+    const titles = [...(cell?.querySelectorAll("li") ?? [])].map((li) => li.textContent);
+    await expect(titles).toEqual([
+      "Hiring panel",
+      "Quarter plan",
+      "09:30Standup",
+      "11:15Customer call",
+      "14:00Billing sync",
+    ]);
+  },
+};
+
+export const WeekViewMovesByWeek: Story = {
+  render: () => (
+    <Calendar
+      label="Team calendar"
+      locale="en-US"
+      defaultValue="2026-11-24"
+      defaultView="week"
+      views={["month", "week"]}
+      events={TIMED}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByRole("heading", { level: 2 });
+    // ↓ 는 다음 주의 같은 요일로 — 주가 바뀌어도 포커스가 따라간다
+    day(canvas, /^Tuesday, November 24, 2026/).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(title).toHaveTextContent("Nov 29 – Dec 5, 2026");
+    await expect(day(canvas, /^Tuesday, December 1, 2026/)).toHaveFocus();
+    // 버튼은 한 주씩
+    await userEvent.click(canvas.getByRole("button", { name: "Previous week" }));
+    await expect(title).toHaveTextContent("Nov 22 – 28, 2026");
+    // 주 보기에서는 이웃 달 표시를 하지 않는다
+    await userEvent.click(canvas.getByRole("button", { name: "Next week" }));
+    await expect(canvasElement.querySelectorAll("[data-outside]")).toHaveLength(0);
+  },
+};

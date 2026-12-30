@@ -20,11 +20,21 @@ export interface CalendarEvent {
   end?: string;
   /** Free-form value set as `data-tone` on the event, for coloring */
   tone?: string;
+  /** Time of day, `HH:MM`; shown before the title and used to order a day's events (untimed first) */
+  time?: string;
 }
+
+export type CalendarView = "month" | "week";
 
 export interface CalendarLabels {
   previousMonth: string;
   nextMonth: string;
+  previousWeek: string;
+  nextWeek: string;
+  /** Name of the view switch */
+  view: string;
+  month: string;
+  week: string;
   today: string;
   /** Added to a day's accessible name when it has events */
   eventCount: (count: number) => string;
@@ -35,12 +45,18 @@ export interface CalendarLabels {
 const LABELS: CalendarLabels = {
   previousMonth: "Previous month",
   nextMonth: "Next month",
+  previousWeek: "Previous week",
+  nextWeek: "Next week",
+  view: "View",
+  month: "Month",
+  week: "Week",
   today: "Today",
   eventCount: (count) => (count === 1 ? "1 event" : `${count} events`),
   moreEvents: (count) => `${count} more`,
 };
 
 const NO_EVENTS: readonly never[] = [];
+const MONTH_ONLY: readonly CalendarView[] = ["month"];
 
 export interface CalendarProps<Event extends CalendarEvent = CalendarEvent> {
   /** Accessible name of the calendar */
@@ -50,6 +66,12 @@ export interface CalendarProps<Event extends CalendarEvent = CalendarEvent> {
   /** Month shown first; defaults to the selected date's month, or this month */
   defaultMonth?: string;
   onMonthChange?: (month: string) => void;
+  /** `month` (default) or `week`: the selected date's week in one row, every event shown (controlled) */
+  view?: CalendarView;
+  defaultView?: CalendarView;
+  onViewChange?: (view: CalendarView) => void;
+  /** Views offered in a switch above the grid; the switch shows when there are two or more (default `["month"]`) */
+  views?: readonly CalendarView[];
   /** Selected date, `YYYY-MM-DD` (controlled) */
   value?: string;
   defaultValue?: string;
@@ -59,7 +81,7 @@ export interface CalendarProps<Event extends CalendarEvent = CalendarEvent> {
   onEventClick?: (event: Event) => void;
   /** Content of an event (its title by default) */
   renderEvent?: (event: Event) => ReactNode;
-  /** Events listed per day before "N more" (3) */
+  /** Events listed per day before "N more" in the month view (3) */
   maxEventsPerDay?: number;
   /** First day of the week, 0 = Sunday (0) */
   weekStartsOn?: number;
@@ -74,7 +96,7 @@ export interface CalendarProps<Event extends CalendarEvent = CalendarEvent> {
 }
 
 /**
- * A month grid with events and date selection. Arrow keys move by day and week, Page Up / Page Down by
+ * A month (or week) grid with events and date selection. Arrow keys move by day and week, Page Up / Page Down by
  * month, Home / End to the start and end of the week; Enter or Space selects. Recurrence and time zones
  * stay with you: pass each occurrence as an event, with dates in `YYYY-MM-DD`.
  */
@@ -83,6 +105,10 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   month: monthProp,
   defaultMonth,
   onMonthChange,
+  view: viewProp,
+  defaultView = "month",
+  onViewChange,
+  views = MONTH_ONLY,
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -110,14 +136,25 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
     defaultMonth ?? monthOf(defaultValue ?? valueProp ?? now),
     onMonthChange,
   );
-  // 화살표로 옮겨 다니는 날 — 보이는 달 밖이면 그 달의 같은 날짜로
+  const [view, setView] = useControllable(viewProp, defaultView, onViewChange);
+  const isWeek = view === "week";
+  // 화살표로 옮겨 다니는 날 — 달 보기에서 보이는 달 밖이면 그 달의 같은 날짜로
   const [cursor, setCursor] = useState(value ?? now);
-  const active = monthOf(cursor) === month ? cursor : clampToMonth(cursor, month);
+  const active = isWeek || monthOf(cursor) === month ? cursor : clampToMonth(cursor, month);
   const gridRef = useRef<HTMLTableElement>(null);
   const focusNext = useRef<string | null>(null);
 
-  const days = useMemo(() => monthGrid(month, weekStartsOn), [month, weekStartsOn]);
-  const weeks = Array.from({ length: 6 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+  const startOfWeek = (date: string) => addDays(date, -((weekday(date) - weekStartsOn + 7) % 7));
+  // 주 보기는 지금 날이 든 한 주, 달 보기는 6주
+  const anchor = isWeek ? startOfWeek(active) : month;
+  const days = useMemo(
+    () =>
+      isWeek
+        ? Array.from({ length: 7 }, (_, i) => addDays(anchor, i))
+        : monthGrid(anchor, weekStartsOn),
+    [isWeek, anchor, weekStartsOn],
+  );
+  const weeks = isWeek ? [days] : Array.from({ length: 6 }, (_, w) => days.slice(w * 7, w * 7 + 7));
 
   const names = useMemo(() => {
     const short = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
@@ -129,18 +166,29 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
     });
   }, [locale, weekStartsOn]);
 
-  const monthTitle = new Intl.DateTimeFormat(locale, {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${month}-01T00:00:00Z`));
+  const heading = isWeek
+    ? new Intl.DateTimeFormat(locale, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      }).formatRange(utc(days[0] ?? active), utc(days.at(-1) ?? active))
+    : new Intl.DateTimeFormat(locale, {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(utc(`${month}-01`));
   const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" });
 
   const byDay = useMemo(() => {
     const map = new Map<string, Event[]>();
     const [first = "", last = ""] = [days[0], days.at(-1)];
+    // 날짜 → 시각(없으면 하루 종일이라 먼저) → 제목
     const sorted = events.toSorted(
-      (a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title),
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        (a.time ?? "").localeCompare(b.time ?? "") ||
+        a.title.localeCompare(b.title),
     );
     for (const event of sorted) {
       // 여러 날 일정은 덮는 날마다 (보이는 6주 안만)
@@ -177,7 +225,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
     const target = event.target as HTMLElement;
     const date = target.dataset.date;
     if (!date) return;
-    const start = addDays(date, -((weekday(date) - weekStartsOn + 7) % 7));
+    const start = startOfWeek(date);
     const moves: Record<string, () => string> = {
       ArrowLeft: () => addDays(date, -1),
       ArrowRight: () => addDays(date, 1),
@@ -198,14 +246,29 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
     <div className={cx(css.root, className)}>
       <div className={css.header}>
         <h2 className={css.title} aria-live="polite">
-          {monthTitle}
+          {heading}
         </h2>
+        {views.length > 1 && (
+          <fieldset aria-label={labels.view} className={css.viewSwitch}>
+            {views.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={view === option}
+                className={css.navButton}
+                onClick={() => setView(option)}
+              >
+                {labels[option]}
+              </button>
+            ))}
+          </fieldset>
+        )}
         <div className={css.nav}>
           <button
             type="button"
-            aria-label={labels.previousMonth}
+            aria-label={isWeek ? labels.previousWeek : labels.previousMonth}
             className={css.navButton}
-            onClick={() => goTo(addMonths(active, -1), false)}
+            onClick={() => goTo(isWeek ? addDays(active, -7) : addMonths(active, -1), false)}
           >
             <span aria-hidden="true">‹</span>
           </button>
@@ -214,9 +277,9 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
           </button>
           <button
             type="button"
-            aria-label={labels.nextMonth}
+            aria-label={isWeek ? labels.nextWeek : labels.nextMonth}
             className={css.navButton}
-            onClick={() => goTo(addMonths(active, 1), false)}
+            onClick={() => goTo(isWeek ? addDays(active, 7) : addMonths(active, 1), false)}
           >
             <span aria-hidden="true">›</span>
           </button>
@@ -224,7 +287,13 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
       </div>
       {/* 화살표 키는 날짜 버튼들이 받는 것을 표가 한곳에서 처리한다 (이벤트 위임) */}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-      <table ref={gridRef} aria-label={label} className={css.grid} onKeyDown={onKeyDown}>
+      <table
+        ref={gridRef}
+        aria-label={label}
+        data-view={view}
+        className={css.grid}
+        onKeyDown={onKeyDown}
+      >
         <thead>
           <tr>
             {names.map((name) => (
@@ -239,13 +308,14 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
             <tr key={week[0]}>
               {week.map((date) => {
                 const dayEvents = byDay.get(date) ?? [];
-                const shown = dayEvents.slice(0, maxEventsPerDay);
+                // 주 보기는 자르지 않는다
+                const shown = isWeek ? dayEvents : dayEvents.slice(0, maxEventsPerDay);
                 const hidden = dayEvents.length - shown.length;
                 const disabled = isDateDisabled?.(date) ?? false;
                 return (
                   <td
                     key={date}
-                    data-outside={monthOf(date) !== month || undefined}
+                    data-outside={(!isWeek && monthOf(date) !== month) || undefined}
                     data-today={date === now || undefined}
                     data-selected={date === value || undefined}
                     className={cx(css.day, dayClassName)}
@@ -287,12 +357,12 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
                                 className={css.eventButton}
                                 onClick={() => onEventClick(event)}
                               >
-                                {renderEvent ? renderEvent(event) : event.title}
+                                {renderEvent ? renderEvent(event) : <EventText event={event} />}
                               </button>
                             ) : renderEvent ? (
                               renderEvent(event)
                             ) : (
-                              event.title
+                              <EventText event={event} />
                             )}
                           </li>
                         ))}
@@ -307,6 +377,17 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
         </tbody>
       </table>
     </div>
+  );
+}
+
+const utc = (date: string) => new Date(`${date}T00:00:00Z`);
+
+function EventText({ event }: { event: CalendarEvent }) {
+  return (
+    <>
+      {event.time && <time className={css.eventTime}>{event.time}</time>}
+      {event.title}
+    </>
   );
 }
 
