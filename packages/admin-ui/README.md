@@ -247,7 +247,7 @@ import {
 - `AdminNav`: sections of links with `aria-current="page"` on `current`. Links work as plain links; call `event.preventDefault()` in `onNavigate` to use your router.
 - `Breadcrumbs`: the last item is the current page.
 - `PageHeader`: title (`h1` by default), description, breadcrumbs and actions.
-- `Panel`: a `<section>` named by its title, with actions. Give a table inside it a different `label` from the panel title, so the two regions have different names.
+- `Panel`: a `<section>` named by its title, with actions. Give a table inside it a different `label` from the panel title, so the two regions have different names. `collapsible` turns the title into a disclosure button (`aria-expanded`) that shows and hides the body; the description and actions stay. `open` / `defaultOpen` (true) / `onOpenChange` control it.
 - `MetricCard`: label, value and a delta. The delta has `data-trend` and `data-sentiment` for coloring (set `sentiment` where less is better), and says its direction in words for screen readers. While the number is on its way, `loading` shows a placeholder of the same height in place of the value, hides the delta and `children`, marks the card `aria-busy` and reads "Loading" (`labels.loading`). The placeholder pulses slowly and stops with reduced motion.
 - `DashboardGrid`: `columns` (4) on wide containers, 2 from 560px, 1 below. It follows its own width, not the viewport. `DashboardGridItem` takes `span` / `rowSpan`; a span never grows past the columns the grid has at that width.
 
