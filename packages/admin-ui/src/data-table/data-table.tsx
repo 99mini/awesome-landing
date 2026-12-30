@@ -442,6 +442,10 @@ export function DataTable<Row>({
                             // 칸 안의 컨트롤을 누른 것, 글자를 드래그해 고른 것은 행을 열지 않는다
                             if ((event.target as Element).closest(INTERACTIVE)) return;
                             if (window.getSelection()?.toString()) return;
+                            // 포커스를 행의 열기 버튼에 둔다 — Drawer 가 닫히면 포커스가 페이지 맨 앞이 아니라 이 행으로 돌아온다
+                            event.currentTarget
+                              .querySelector<HTMLElement>("[data-row-open]")
+                              ?.focus({ preventScroll: true });
                             onRowOpen(row);
                           }
                         : undefined
@@ -467,6 +471,7 @@ export function DataTable<Row>({
                           <button
                             type="button"
                             className={css.openButton}
+                            data-row-open=""
                             onClick={() => onRowOpen(row)}
                           >
                             {column.cell(row)}

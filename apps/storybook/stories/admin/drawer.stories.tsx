@@ -159,3 +159,18 @@ export const RowPressRulesAndBackdrop: Story = {
     await waitFor(() => expect(closed(canvasElement)).toBe(true));
   },
 };
+
+export const PressingARowReturnsFocusToIt: Story = {
+  render: (args) => <Orders {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 행의 빈 곳(고객 칸)을 눌러 연다
+    await userEvent.click(canvas.getByText("Ada"));
+    const panel = canvas.getByRole("dialog", { name: "ORD-2" });
+    await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+    // 닫으면 페이지 맨 앞이 아니라 그 행의 열기 버튼으로 돌아온다
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(closed(canvasElement)).toBe(true));
+    await expect(canvas.getByRole("button", { name: "ORD-2" })).toHaveFocus();
+  },
+};
