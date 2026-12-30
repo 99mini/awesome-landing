@@ -267,3 +267,11 @@ globalStyle(`${confirm} button[data-tone="danger"]`, {
   borderColor: "var(--status-danger)",
   color: `color-mix(in oklab, var(--status-danger) 70%, ${vars.color.text})`,
 });
+
+// 단축키 목록 — 확인 창과 같은 면
+export const shortcuts = style({
+  background: vars.color.surface,
+  color: vars.color.text,
+  borderColor: vars.color.border,
+  borderRadius: vars.radius.lg,
+});

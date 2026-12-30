@@ -3,6 +3,7 @@ import {
   AdminNav,
   AdminShell,
   CommandMenu,
+  ShortcutHelp,
   navigationCommands,
   type AdminCommand,
   type AdminNavSection,
@@ -68,6 +69,7 @@ export function App() {
   const changes = useRef(0);
 
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   // 내가 한 일을 활동 기록 맨 앞에 — 기록 시각은 데모의 "지금"에서 1분씩 뒤로
   const record = (action: string, tone?: ActivityItem["tone"]) => {
@@ -134,6 +136,14 @@ export function App() {
       shortcut: "g p",
       href: "#orders",
     },
+    {
+      id: "shortcuts",
+      label: "Show keyboard shortcuts",
+      group: "Help",
+      keywords: ["keys", "hotkeys"],
+      shortcut: "?",
+      perform: () => setShortcutsOpen(true),
+    },
   ];
 
   const navigate = (href: string) => {
@@ -174,6 +184,17 @@ export function App() {
             className={css.palette}
           />
           <ThemeToggle />
+          {/* ? 는 위 명령의 단축키가 연다 — 여기서 다시 묶지 않는다 */}
+          <ShortcutHelp
+            className={css.shortcuts}
+            shortcuts={[
+              ...commands,
+              { label: "Open the command menu", shortcut: "mod+k", group: "Help" },
+            ]}
+            hotkey={false}
+            open={shortcutsOpen}
+            onOpenChange={setShortcutsOpen}
+          />
         </div>
       }
       sidebar={

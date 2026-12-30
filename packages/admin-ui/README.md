@@ -329,6 +329,19 @@ const commands: AdminCommand[] = [
 - Recently run commands come first while the query is empty: `recent` / `onRecentChange`, or `storageKey` to keep them in localStorage.
 - `navigationCommands(sections)` turns the `AdminNav` sections into commands, grouped by section.
 
+### ShortcutHelp
+
+```tsx
+import { ShortcutHelp } from "@99mini/admin-ui";
+
+<ShortcutHelp shortcuts={[...commands, { label: "Open the command menu", shortcut: "mod+k" }]} />;
+```
+
+- Lists every item that has a `shortcut` in a modal `<dialog>`, grouped by `group` in the order they first appear (items without one go under "General"). Pass the same `AdminCommand[]` as `CommandMenu`; submenu commands are listed under their parent's group.
+- Keys are shown for the device with `formatShortcut` (⌘ on Apple, Ctrl elsewhere), each in a `<kbd>`.
+- `hotkey` opens it from anywhere except while typing (`?` by default). Set it to `false` when a command with the `?` shortcut already opens it, so the key is not bound twice. `open` / `defaultOpen` / `onOpenChange` open it from a button too.
+- Esc, the Close button or the backdrop closes it, and focus goes back where it was. Built-in text is in `labels`.
+
 ## Calendar
 
 ```tsx

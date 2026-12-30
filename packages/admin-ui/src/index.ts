@@ -58,6 +58,12 @@ export {
   type CommandMenuProps,
 } from "./command-menu/command-menu";
 export { formatShortcut, useShortcuts, type Shortcut } from "./command-menu/shortcuts";
+export {
+  ShortcutHelp,
+  type ShortcutHelpItem,
+  type ShortcutHelpLabels,
+  type ShortcutHelpProps,
+} from "./command-menu/shortcut-help";
 export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from "./action-menu/action-menu";
 export {
   ConfirmDialog,
