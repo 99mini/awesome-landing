@@ -136,6 +136,7 @@ export function OverviewView({ orders, activity, onOpenOrders }: OverviewViewPro
                   { id: "orders", label: "Orders", value: (d) => d.orders },
                   { id: "refunds", label: "Refunds", value: (d) => d.refunds },
                 ]}
+                directLabels
               />
             </Panel>
             <Panel className={css.surface} title="Orders by status" description="December 1 to 28">

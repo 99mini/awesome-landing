@@ -259,3 +259,45 @@ export const PaletteComesFromAnAncestor: StoryObj = {
     await expect(group && getComputedStyle(group).fill).toBe("rgb(1, 2, 3)");
   },
 };
+
+// 끝 값이 같은 두 계열 — 선 끝 이름이 겹치지 않게 벌어져야 한다
+const CLOSE = [
+  { day: "Mon", web: 12, store: 4 },
+  { day: "Tue", web: 14, store: 9 },
+  { day: "Wed", web: 11, store: 11 },
+];
+
+export const DirectLabelsAtTheLineEnds: StoryObj = {
+  render: () => (
+    <div style={{ maxWidth: 520 }}>
+      <LineChart
+        label="Orders by channel"
+        rows={CLOSE}
+        x={(d) => d.day}
+        xLabel="Day"
+        series={[
+          { id: "web", label: "Web", value: (d) => d.web },
+          { id: "store", label: "Store", value: (d) => d.store },
+        ]}
+        directLabels
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // 범례는 그대로 있다
+    await expect(within(canvasElement).getByRole("list")).toHaveTextContent("WebStore");
+    const labels = await waitFor(() => {
+      const found = [...canvasElement.querySelectorAll<SVGTextElement>("text[data-direct-label]")];
+      if (found.length !== 2) throw new Error("labels not drawn yet");
+      return found;
+    });
+    await expect(labels.map((t) => t.textContent).toSorted()).toEqual(["Store", "Web"]);
+    // 끝 값이 같아도 14px 이상 벌어진다
+    const [a, b] = labels.map((t) => Number(t.getAttribute("y")));
+    await expect(Math.abs((a ?? 0) - (b ?? 0))).toBeGreaterThanOrEqual(14);
+    // 선 끝(마지막 점)보다 오른쪽, svg 안
+    const svg = canvasElement.querySelector("svg") as SVGSVGElement;
+    const rightEdges = labels.map((label) => label.getBBox().x + label.getBBox().width);
+    await expect(Math.max(...rightEdges)).toBeLessThanOrEqual(svg.width.baseVal.value);
+  },
+};
