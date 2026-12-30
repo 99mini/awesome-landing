@@ -8,7 +8,7 @@ import {
   type AdminCommand,
   type AdminNavSection,
 } from "@99mini/admin-ui";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import * as css from "./app.css";
 import {
   DEMO_NOW,
@@ -20,11 +20,20 @@ import {
   type OrderStatus,
 } from "./data";
 import { ThemeToggle } from "./theme-toggle";
-import { ApprovalsView } from "./views/approvals";
-import { CalendarView } from "./views/calendar-view";
-import { OrdersView } from "./views/orders";
+import { DEFAULT_SETTINGS, type StoreSettings } from "./settings-data";
 import { OverviewView } from "./views/overview";
-import { DEFAULT_SETTINGS, SettingsView, type StoreSettings } from "./views/settings";
+
+// 첫 화면(개요)이 아닌 화면은 처음 열 때 받는다 — 첫 로드 번들 예산(check:bundle)
+const OrdersView = lazy(() => import("./views/orders").then((m) => ({ default: m.OrdersView })));
+const CalendarView = lazy(() =>
+  import("./views/calendar-view").then((m) => ({ default: m.CalendarView })),
+);
+const ApprovalsView = lazy(() =>
+  import("./views/approvals").then((m) => ({ default: m.ApprovalsView })),
+);
+const SettingsView = lazy(() =>
+  import("./views/settings").then((m) => ({ default: m.SettingsView })),
+);
 
 const VIEWS = ["overview", "orders", "calendar", "approvals", "settings"] as const;
 type View = (typeof VIEWS)[number];
@@ -216,7 +225,10 @@ export function App() {
         />
       }
     >
-      <div className={css.page}>{screens[view]}</div>
+      <div className={css.page}>
+        {/* 조각을 받는 동안에는 빈 자리 — 받은 뒤에 제목부터 한 번에 그린다 */}
+        <Suspense fallback={null}>{screens[view]}</Suspense>
+      </div>
     </AdminShell>
   );
 }
