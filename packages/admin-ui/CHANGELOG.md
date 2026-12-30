@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.11.0
+
+### Minor Changes
+
+- e27efc6: Add `FormField` (label, hint and error wired to any control through a render function, with `aria-describedby`, `aria-invalid` and `required`) and `SettingsSection` (title and description beside the fields, stacking in narrow containers) for settings and edit forms.
+
 ## 0.10.1
 
 ### Patch Changes
