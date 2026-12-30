@@ -172,10 +172,11 @@ function actionsColumn({ open, setStatus, refund }: OrderActions): DataTableColu
       <ActionMenu
         label={`Actions for ${o.id}`}
         items={[
-          { id: "view", label: "View details", onSelect: () => open(o) },
+          { id: "view", label: "View details", onSelect: () => open(o), group: "view" },
           {
             id: "paid",
             label: "Mark as paid",
+            group: "status",
             disabled: o.status === "Paid",
             onSelect: () => setStatus([o.id], "Paid"),
           },
@@ -183,6 +184,8 @@ function actionsColumn({ open, setStatus, refund }: OrderActions): DataTableColu
             id: "refund",
             label: "Refund",
             tone: "danger",
+            // 되돌릴 수 없는 작업은 구분선 아래로
+            group: "danger",
             disabled: o.status === "Refunded",
             onSelect: () => refund([o.id]),
           },

@@ -49,3 +49,10 @@ globalStyle(`:where(${item}:hover, ${item}:focus-visible)`, {
   background: "color-mix(in oklab, CanvasText 8%, transparent)",
 });
 globalStyle(`:where(${item}[aria-disabled="true"])`, { opacity: 0.5, cursor: "not-allowed" });
+
+// 묶음 사이 구분선
+export const separator = style({ height: 1, marginBlock: 4, marginInline: 0, border: 0 });
+
+globalStyle(`:where(${separator})`, {
+  background: "color-mix(in oklab, CanvasText 14%, transparent)",
+});
