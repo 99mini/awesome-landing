@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.19.0
+
+### Minor Changes
+
+- 6c0c7bc: Add `CopyButton`, which copies a value to the clipboard and shows and announces "Copied" (or a failure) beside the button for a moment.
+
 ## 0.18.0
 
 ### Minor Changes
