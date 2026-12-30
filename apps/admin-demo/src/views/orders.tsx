@@ -205,6 +205,7 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
     setPage(1);
   };
   const [hidden, setHidden] = useState<readonly string[]>(["items"]);
+  const [compact, setCompact] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState("");
@@ -278,6 +279,14 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
         title="Results"
         actions={
           <div className={css.bulk}>
+            <label className={css.check}>
+              <input
+                type="checkbox"
+                checked={compact}
+                onChange={(event) => setCompact(event.target.checked)}
+              />
+              Compact rows
+            </label>
             <button
               type="button"
               className={css.button}
@@ -303,6 +312,7 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
           columns={columns}
           getRowId={(o) => o.id}
           hiddenColumns={hidden}
+          density={compact ? "compact" : "comfortable"}
           selectable
           onRowOpen={openOrder}
           currentRow={openId ?? undefined}

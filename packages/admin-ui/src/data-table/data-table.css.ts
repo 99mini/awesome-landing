@@ -198,3 +198,8 @@ globalStyle(`:where(${summaryRow}) > [data-align="end"]`, { textAlign: "end" });
 
 // 가로로 스크롤될 때 고정 열의 합계 칸이 옆 합계 칸 위에 오게
 globalStyle(`${table} ${summaryRow} > [data-pin]`, { zIndex: 2 });
+
+// 촘촘한 행 — 위아래 여백만 줄인다 (구조 기본값이라 :where, 앱 클래스가 덮을 수 있다)
+globalStyle(`:where(${table}[data-density="compact"]) :where(td, tbody th, tfoot th)`, {
+  paddingBlock: 4,
+});

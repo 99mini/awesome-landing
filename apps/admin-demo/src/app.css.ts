@@ -283,3 +283,13 @@ export const copyRow = style({
   gap: 8,
   flexWrap: "wrap",
 });
+
+// 체크박스와 글자 한 줄 — 버튼 줄과 높이를 맞춘다
+export const check = style({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  minBlockSize: 36,
+  fontSize: 14,
+  cursor: "pointer",
+});
