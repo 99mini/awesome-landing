@@ -93,6 +93,7 @@ export {
 export { SettingsSection, type SettingsSectionProps } from "./form/settings-section";
 export { EmptyState, type EmptyStateProps } from "./empty-state/empty-state";
 export { Meter, type MeterProps } from "./meter/meter";
+export { Person, initials, type PersonProps } from "./person/person";
 export {
   SavedViews,
   type SavedView,

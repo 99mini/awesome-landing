@@ -319,6 +319,18 @@ import { Meter } from "@99mini/admin-ui";
 - The bar is `--meter-color` (the text color by default). `tone="success" | "warning" | "danger"` uses the status colors; say what it means in `description` too, so it is not told by color alone.
 - The fill grows from the start edge, from the right in right-to-left text.
 
+## Person
+
+```tsx
+import { Person } from "@99mini/admin-ui";
+
+<Person name="Grace Kim" detail="grace@example.com" src={photoUrl} />;
+```
+
+- An avatar beside the name and an optional `detail` line (an email or a role). The avatar shows the photo (`src`), or initials when there is none or it fails to load ("Grace Kim" → "GK", from the first two words). `initials(name)` is exported too.
+- The avatar is decorative (`aria-hidden`), and the name is read as text. Initials sit on a tint of the text color, the same for everyone, so people are never told apart by color.
+- `size` sets the avatar in px (32). Long names and details are cut with an ellipsis and kept in `title`, so a table row keeps one line.
+
 ## StatusBadge
 
 ```tsx

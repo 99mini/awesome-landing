@@ -10,6 +10,7 @@ import {
   Drawer,
   EmptyState,
   PageHeader,
+  Person,
   SavedViews,
   StatusBadge,
   sameFilters,
@@ -44,7 +45,12 @@ const COLUMNS: DataTableColumn<Order>[] = [
     hideable: false,
     pin: "start",
   },
-  { id: "customer", header: "Customer", cell: (o) => o.customer, sortValue: (o) => o.customer },
+  {
+    id: "customer",
+    header: "Customer",
+    cell: (o) => <Person name={o.customer} size={28} />,
+    sortValue: (o) => o.customer,
+  },
   { id: "region", header: "Region", cell: (o) => o.region, sortValue: (o) => o.region },
   {
     id: "status",
@@ -420,7 +426,10 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
                   </span>
                 ),
               },
-              { term: "Customer", details: shown.customer },
+              {
+                term: "Customer",
+                details: <Person name={shown.customer} detail={`${shown.region} region`} />,
+              },
               {
                 term: "Status",
                 details: <StatusBadge tone={STATUS_TONE[shown.status]}>{shown.status}</StatusBadge>,
