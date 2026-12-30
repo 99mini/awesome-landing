@@ -1,0 +1,124 @@
+import { globalStyle, style } from "@vanilla-extract/css";
+
+/**
+ * Structural styles only. Style days with dayClassName and [data-outside] / [data-today] / [data-selected],
+ * events with eventClassName and [data-tone]. Defaults sit in :where() so your classes win.
+ */
+const focusRing = {
+  "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
+} as const;
+const line = "1px solid color-mix(in oklab, CanvasText 14%, transparent)";
+
+export const root = style({ display: "grid", gap: 12, minWidth: 0 });
+
+export const header = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 8,
+});
+
+export const title = style({ margin: 0, fontSize: "1.125em" });
+
+export const nav = style({ display: "flex", gap: 4 });
+
+export const navButton = style({ cursor: "pointer", selectors: focusRing });
+
+globalStyle(`:where(${navButton})`, {
+  minWidth: 32,
+  padding: "4px 10px",
+  font: "inherit",
+  color: "inherit",
+  border: "1px solid color-mix(in oklab, CanvasText 24%, transparent)",
+  borderRadius: 6,
+  background: "Canvas",
+});
+
+// 칸 너비를 고르게 — 일정 제목이 길어도 열이 밀리지 않는다
+export const grid = style({
+  width: "100%",
+  tableLayout: "fixed",
+  borderCollapse: "collapse",
+});
+
+export const weekday = style({ fontWeight: 600, textAlign: "start" });
+
+globalStyle(`:where(${weekday})`, { padding: "4px 6px", fontSize: "0.875em" });
+
+export const day = style({ verticalAlign: "top", minWidth: 0 });
+
+globalStyle(`:where(${day})`, { height: 96, padding: 4, border: line });
+
+// 이웃 달의 날도 대비를 지킨다 — 흐리게 하지 않고 배경으로 구분
+globalStyle(`:where(${day}[data-outside])`, {
+  background: "color-mix(in oklab, CanvasText 4%, Canvas)",
+});
+
+globalStyle(`:where(${day}[data-selected])`, {
+  background: "color-mix(in oklab, CanvasText 10%, Canvas)",
+});
+
+export const dayButton = style({
+  display: "inline-grid",
+  placeItems: "center",
+  minWidth: 28,
+  minHeight: 28,
+  cursor: "pointer",
+  fontVariantNumeric: "tabular-nums",
+  selectors: { ...focusRing, '&[aria-disabled="true"]': { cursor: "default" } },
+});
+
+globalStyle(`:where(${dayButton})`, {
+  padding: 0,
+  font: "inherit",
+  color: "inherit",
+  border: 0,
+  borderRadius: 999,
+  background: "none",
+});
+
+// 오늘은 색만이 아니라 테두리로도
+globalStyle(`:where(${dayButton}[aria-current="date"])`, { outline: "1px solid currentColor" });
+
+globalStyle(`:where(${dayButton}[aria-pressed="true"])`, { fontWeight: 700 });
+
+globalStyle(`:where(${dayButton}[aria-disabled="true"])`, { textDecoration: "line-through" });
+
+export const events = style({ display: "grid", gap: 2, margin: 0, padding: 0, listStyle: "none" });
+
+export const event = style({
+  minWidth: 0,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+});
+
+globalStyle(`:where(${event})`, {
+  padding: "1px 6px",
+  fontSize: "0.8125em",
+  borderRadius: 4,
+  background: "color-mix(in oklab, CanvasText 8%, Canvas)",
+});
+
+export const eventButton = style({
+  display: "block",
+  width: "100%",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  textAlign: "start",
+  cursor: "pointer",
+  selectors: focusRing,
+});
+
+globalStyle(`:where(${eventButton})`, {
+  padding: 0,
+  font: "inherit",
+  color: "inherit",
+  border: 0,
+  background: "none",
+});
+
+export const more = style({ margin: 0 });
+
+globalStyle(`:where(${more})`, { padding: "0 6px", fontSize: "0.8125em" });
