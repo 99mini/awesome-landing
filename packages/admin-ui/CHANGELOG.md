@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.22.0
+
+### Minor Changes
+
+- be26acc: Add an agenda view to `Calendar` (`view="agenda"`): the shown month's days that have events, listed with date headings and their events in time order.
+
 ## 0.21.0
 
 ### Minor Changes
