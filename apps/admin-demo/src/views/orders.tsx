@@ -1,5 +1,6 @@
 import {
   ActionMenu,
+  ConfirmDialog,
   DataTable,
   DataTableColumnPicker,
   FilterBar,
@@ -97,9 +98,10 @@ interface BulkActionsProps {
   ids: string[];
   onDone: () => void;
   onStatusChange: (ids: string[], status: OrderStatus) => void;
+  onRefund: (ids: string[], done: () => void) => void;
 }
 
-function BulkActions({ ids, onDone, onStatusChange }: BulkActionsProps) {
+function BulkActions({ ids, onDone, onStatusChange, onRefund }: BulkActionsProps) {
   return (
     <div className={css.bulk}>
       <button
@@ -115,10 +117,8 @@ function BulkActions({ ids, onDone, onStatusChange }: BulkActionsProps) {
       <button
         type="button"
         className={css.button}
-        onClick={() => {
-          onStatusChange(ids, "Refunded");
-          onDone();
-        }}
+        // 환불은 되돌릴 수 없어 한 번 묻는다 — 확인하면 선택을 비운다
+        onClick={() => onRefund(ids, onDone)}
       >
         Refund
       </button>
@@ -129,10 +129,11 @@ function BulkActions({ ids, onDone, onStatusChange }: BulkActionsProps) {
 interface OrderActions {
   open: (order: Order) => void;
   setStatus: (ids: string[], status: OrderStatus) => void;
+  refund: (ids: string[]) => void;
 }
 
 /** 행마다 붙는 작업 메뉴 — 끝에 고정, 숨길 수 없다 */
-function actionsColumn({ open, setStatus }: OrderActions): DataTableColumn<Order> {
+function actionsColumn({ open, setStatus, refund }: OrderActions): DataTableColumn<Order> {
   return {
     id: "actions",
     header: "Actions",
@@ -154,7 +155,7 @@ function actionsColumn({ open, setStatus }: OrderActions): DataTableColumn<Order
             label: "Refund",
             tone: "danger",
             disabled: o.status === "Refunded",
-            onSelect: () => setStatus([o.id], "Refunded"),
+            onSelect: () => refund([o.id]),
           },
         ]}
       />
@@ -189,12 +190,23 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
     );
   };
 
+  // 환불 확인을 기다리는 주문들 — 확인하면 done(일괄 선택 비우기)도 부른다
+  const [refunding, setRefunding] = useState<{ ids: string[]; done?: () => void } | null>(null);
+  const [lastRefund, setLastRefund] = useState<string[]>([]);
+  const askRefund = (ids: string[], done?: () => void) => {
+    setRefunding({ ids, done });
+    setLastRefund(ids);
+  };
+  const refundTotal = orders
+    .filter((o) => lastRefund.includes(o.id))
+    .reduce((sum, o) => sum + o.total, 0);
+
   const openOrder = (order: Order) => {
     setOpenId(order.id);
     setShownId(order.id);
   };
 
-  const columns = [...COLUMNS, actionsColumn({ open: openOrder, setStatus })];
+  const columns = [...COLUMNS, actionsColumn({ open: openOrder, setStatus, refund: askRefund })];
 
   return (
     <>
@@ -272,7 +284,7 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
           }
           // oxlint-disable-next-line react/no-unstable-nested-components -- 컴포넌트가 아니라 DataTable 이 함수로 부르는 render prop
           bulkActions={(ids, clear) => (
-            <BulkActions ids={ids} onDone={clear} onStatusChange={setStatus} />
+            <BulkActions ids={ids} onDone={clear} onStatusChange={setStatus} onRefund={askRefund} />
           )}
         />
       </Panel>
@@ -291,7 +303,7 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
                 type="button"
                 className={css.button}
                 disabled={shown.status === "Refunded"}
-                onClick={() => setStatus([shown.id], "Refunded")}
+                onClick={() => askRefund([shown.id])}
               >
                 Refund
               </button>
@@ -324,6 +336,31 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
           />
         )}
       </Drawer>
+      {/* Drawer 위에서도 열린다 — 나중에 연 모달이 맨 위 층 */}
+      <ConfirmDialog
+        className={css.confirm}
+        open={refunding !== null}
+        onOpenChange={(next) => {
+          if (!next) setRefunding(null);
+        }}
+        title={
+          lastRefund.length === 1
+            ? `Refund ${lastRefund[0]}?`
+            : `Refund ${lastRefund.length} orders?`
+        }
+        tone="danger"
+        labels={{ confirm: `Refund ${money.format(refundTotal)}` }}
+        onConfirm={() => {
+          if (!refunding) return;
+          setStatus(refunding.ids, "Refunded");
+          refunding.done?.();
+        }}
+      >
+        <p>
+          {lastRefund.length === 1 ? "The customer gets" : "Customers get"}{" "}
+          {money.format(refundTotal)} back. This cannot be undone.
+        </p>
+      </ConfirmDialog>
     </>
   );
 }

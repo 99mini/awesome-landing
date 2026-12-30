@@ -121,6 +121,28 @@ import { DataTable, DescriptionList, Drawer } from "@99mini/admin-ui";
 - Keep the last opened record in its own state while `open` goes false, so the panel keeps its content as it slides away.
 - `DescriptionList` shows fields as `dt` / `dd` pairs; `columns` sets how many side by side.
 
+## ConfirmDialog
+
+```tsx
+import { ConfirmDialog } from "@99mini/admin-ui";
+
+<ConfirmDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="Refund 3 orders?"
+  tone="danger"
+  labels={{ confirm: "Refund $360.00" }}
+  onConfirm={() => api.refund(ids)}
+>
+  <p>Customers get $360.00 back. This cannot be undone.</p>
+</ConfirmDialog>;
+```
+
+- A native modal `<dialog>` with `role="alertdialog"`, named by `title` and described by `children`. Focus starts on Cancel, Esc cancels, and pressing the backdrop does nothing. It opens over a `Drawer` too.
+- `onConfirm` may return a promise: the dialog stays open and busy ("Working…", `aria-busy`) until it settles. It closes when the promise resolves and stays open when it rejects, so show the error in `children`.
+- `confirmationText="DELETE"` adds an input; the confirm button turns on only when that exact text is typed.
+- `tone="danger"` sets `data-tone` on the confirm button for your styling. Built-in text is in `labels` (`confirm`, `cancel`, `working`, `typeToConfirm`).
+
 ## FilterBar
 
 ```tsx

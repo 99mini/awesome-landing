@@ -54,7 +54,9 @@ globalStyle(`${root}[open][data-side="start"]`, {
 } as never);
 
 globalStyle(`${root}::backdrop`, {
-  background: "color-mix(in oklab, CanvasText 32%, transparent)",
+  // 라이트는 글자색(검정)을 옅게, 다크는 배경색(검정에 가까움)을 진하게 — 다크에서 흰 막처럼 밝아지지 않게
+  background:
+    "light-dark(color-mix(in oklab, CanvasText 32%, transparent), color-mix(in oklab, Canvas 72%, transparent))",
   opacity: 0,
   transition: "opacity 220ms, display 220ms allow-discrete, overlay 220ms allow-discrete",
 });

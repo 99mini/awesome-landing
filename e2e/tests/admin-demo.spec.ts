@@ -219,3 +219,31 @@ test("an empty result explains itself and clears the filters", async ({ page }) 
   await expect(page.getByText(/^(\d+) of \1 orders$/)).toBeVisible();
   await expect(page.getByRole("searchbox", { name: "Search orders" })).toHaveValue("");
 });
+
+test("refunds ask first, from the menu and in bulk", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  const count = page.locator("output").filter({ hasText: / of \d+ orders$/ });
+  const before = Number((await count.innerText()).split(" ")[0]);
+  const trigger = page.getByRole("button", { name: /^Actions for ORD-/ }).first();
+  const id = ((await trigger.getAttribute("aria-label")) ?? "").replace("Actions for ", "");
+  await trigger.click();
+  await page.getByRole("menuitem", { name: "Refund" }).click();
+  const dialog = page.getByRole("alertdialog", { name: `Refund ${id}?` });
+  await expect(dialog).toBeVisible();
+  // 처음 포커스는 취소, Esc 는 아무것도 바꾸지 않는다
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(count).toHaveText(new RegExp(`^${before} of`));
+
+  // 두 개를 골라 일괄 환불 — 확인하면 목록(대기 중)에서 빠지고 선택이 비워진다
+  const boxes = page.getByRole("checkbox", { name: /ORD-/ });
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await page.getByRole("button", { name: "Refund", exact: true }).click();
+  const bulk = page.getByRole("alertdialog", { name: "Refund 2 orders?" });
+  await bulk.getByRole("button", { name: /^Refund \$/ }).click();
+  await expect(bulk).toBeHidden();
+  await expect(count).toHaveText(new RegExp(`^${before - 2} of`));
+  await expect(page.getByText("2 orders marked as refunded.")).toBeVisible();
+});
