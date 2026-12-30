@@ -22,9 +22,11 @@ export interface MetricCardLabels {
   up: string;
   down: string;
   flat: string;
+  /** Read in place of the value while `loading` */
+  loading: string;
 }
 
-const LABELS: MetricCardLabels = { up: "Up", down: "Down", flat: "No change" };
+const LABELS: MetricCardLabels = { up: "Up", down: "Down", flat: "No change", loading: "Loading" };
 
 const GLYPH: Record<MetricTrend, string> = { up: "▲", down: "▼", flat: "" };
 
@@ -44,6 +46,11 @@ export interface MetricCardProps {
   comparison?: ReactNode;
   /** Extra content under the numbers, such as a sparkline */
   children?: ReactNode;
+  /**
+   * Shows a placeholder of the same height in place of the value, hides the change and `children`,
+   * and marks the card busy, so an empty value is never read as a real one
+   */
+  loading?: boolean;
   labels?: Partial<MetricCardLabels>;
   className?: string;
   valueClassName?: string;
@@ -60,6 +67,7 @@ export function MetricCard({
   delta,
   comparison,
   children,
+  loading = false,
   labels: labelOverrides,
   className,
   valueClassName,
@@ -67,11 +75,21 @@ export function MetricCard({
 }: MetricCardProps) {
   const labels = { ...LABELS, ...labelOverrides };
   return (
-    <div className={cx(css.root, className)}>
+    <div className={cx(css.root, className)} aria-busy={loading || undefined}>
       <dl className={css.list}>
         <dt className={css.label}>{label}</dt>
-        <dd className={cx(css.value, valueClassName)}>{value}</dd>
-        {delta && (
+        <dd className={cx(css.value, valueClassName)}>
+          {loading ? (
+            <>
+              {/* 값과 같은 줄 높이의 막대 — 값이 들어와도 카드 높이가 바뀌지 않는다 */}
+              <span className={css.placeholder} aria-hidden="true" />
+              <span className={hidden.visuallyHidden}>{labels.loading}</span>
+            </>
+          ) : (
+            value
+          )}
+        </dd>
+        {delta && !loading && (
           <dd
             data-trend={delta.trend}
             data-sentiment={delta.sentiment ?? SENTIMENT[delta.trend]}
@@ -84,7 +102,7 @@ export function MetricCard({
           </dd>
         )}
       </dl>
-      {children}
+      {!loading && children}
     </div>
   );
 }

@@ -311,3 +311,45 @@ export const GridFollowsItsOwnWidth: StoryObj = {
     await expect(overflow).toEqual([]);
   },
 };
+
+// 카드의 값 줄(dd) 높이
+const valueRow = (card: HTMLElement) => card.querySelector("dd")!.getBoundingClientRect().height;
+
+function LoadingCard({ loading }: { loading: boolean }) {
+  return (
+    <div style={{ width: 240 }}>
+      <MetricCard
+        label="Revenue"
+        value="$3,270"
+        loading={loading}
+        delta={{ value: "6%", trend: "up" }}
+        comparison="vs last week"
+      >
+        <p style={{ margin: 0 }}>Trend</p>
+      </MetricCard>
+    </div>
+  );
+}
+
+export const MetricCardWhileLoading: StoryObj = {
+  render: () => (
+    <div style={{ display: "flex", gap: 16 }}>
+      <LoadingCard loading />
+      <LoadingCard loading={false} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [busy, ready] = Array.from(canvasElement.querySelectorAll<HTMLElement>("dl")).map(
+      (dl) => dl.parentElement as HTMLElement,
+    );
+    // 바쁨 표시, 값 대신 "Loading" 이 읽히고, 변화와 children 은 숨는다
+    await expect(busy).toHaveAttribute("aria-busy", "true");
+    await expect(within(busy!).getByText("Loading")).toBeInTheDocument();
+    await expect(within(busy!).queryByText("$3,270")).toBeNull();
+    await expect(within(busy!).queryByText("6%")).toBeNull();
+    await expect(within(busy!).queryByText("Trend")).toBeNull();
+    // 값 줄의 높이는 같다 — 값이 들어와도 숫자 줄이 튀지 않는다
+    await expect(valueRow(busy!)).toBe(valueRow(ready!));
+    await expect(ready).not.toHaveAttribute("aria-busy");
+  },
+};
