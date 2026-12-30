@@ -3,6 +3,7 @@
 //   /            갤러리
 //   /landings/<name>/  랜딩
 //   /storybook/  Storybook
+//   /admin/      관리자 데모 (@99mini/admin-ui 로 만든 대시보드)
 // SITE_BASE 로 사이트가 놓일 하위 경로를 정한다 (기본 /awesome-landing/ — github.io/awesome-landing).
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -25,6 +26,7 @@ const landings = readdirSync(join(root, "landings")).filter((n) =>
 );
 for (const name of landings) run(["--filter", `./landings/${name}`, "build"], env);
 run(["--filter", "@awesome/storybook", "build"]);
+run(["--filter", "@awesome/admin-demo", "build"]);
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -34,4 +36,5 @@ cpSync(join(out, "index.html"), join(out, "404.html"));
 for (const name of landings)
   cpSync(join(root, "landings", name, "dist"), join(out, "landings", name), { recursive: true });
 cpSync(join(root, "apps/storybook/dist"), join(out, "storybook"), { recursive: true });
+cpSync(join(root, "apps/admin-demo/dist"), join(out, "admin"), { recursive: true });
 console.log(`✔ site → ${out} (base ${base}, landings: ${landings.join(", ")})`);

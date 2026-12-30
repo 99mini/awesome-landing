@@ -7,7 +7,8 @@ import {
   type ChartSeries,
 } from "@99mini/admin-ui/charts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { useState, type CSSProperties } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 interface Day {
   day: string;
@@ -202,5 +203,59 @@ export const FrameStatesKeepTheHeight: StoryObj = {
       "aria-busy",
       "true",
     );
+  },
+};
+
+function Resizable() {
+  const [width, setWidth] = useState(600);
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <button type="button" onClick={() => setWidth(280)}>
+        Narrow
+      </button>
+      <div style={{ width }} data-testid="box">
+        <ChartFrame title="Orders and refunds">
+          <LineChart
+            label="Orders and refunds per day"
+            rows={DAYS}
+            x={(d) => d.day}
+            xLabel="Day"
+            series={SERIES}
+          />
+        </ChartFrame>
+      </div>
+    </div>
+  );
+}
+
+export const ShrinksWithItsContainer: StoryObj = {
+  render: () => <Resizable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const svgWidth = () => canvasElement.querySelector("svg")?.getBoundingClientRect().width ?? 0;
+    await waitFor(() => expect(svgWidth()).toBeGreaterThan(500));
+    // 그려진 svg 가 열을 붙잡아 두지 않는다 — 좁아진 틀에 맞춰 다시 잰다
+    await userEvent.click(canvas.getByRole("button", { name: "Narrow" }));
+    await waitFor(() => expect(svgWidth()).toBeLessThanOrEqual(280));
+    const box = canvas.getByTestId("box");
+    await expect(box.scrollWidth).toBeLessThanOrEqual(280);
+  },
+};
+
+export const PaletteComesFromAnAncestor: StoryObj = {
+  render: () => (
+    // 바깥 요소에서 계열 색을 바꾸면 차트가 따른다
+    <div style={{ "--chart-1": "rgb(1, 2, 3)" } as CSSProperties}>
+      <BarChart
+        label="Revenue by region"
+        rows={REGIONS}
+        x={(r) => r.region}
+        series={[{ id: "paid", label: "Paid", value: (r) => r.paid }]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const group = canvasElement.querySelector<SVGGElement>("svg g[fill]");
+    await expect(group && getComputedStyle(group).fill).toBe("rgb(1, 2, 3)");
   },
 };

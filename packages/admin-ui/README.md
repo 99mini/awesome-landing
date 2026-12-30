@@ -6,6 +6,8 @@ Composable React primitives for admin and back-office dashboards ([#60](https://
 npm i @99mini/admin-ui @99mini/interactions motion
 ```
 
+See every part working together in the [admin demo](https://99mini.github.io/awesome-landing/admin/) (sample data), or one by one in [Storybook](https://99mini.github.io/awesome-landing/storybook/?path=/story/admin-layout--dashboard-page).
+
 Like `@99mini/interactions`, each component ships behavior and structure only. Defaults sit in `:where()` with system colors, so your classes always win. Data fetching and routing stay yours.
 
 ## Using the build

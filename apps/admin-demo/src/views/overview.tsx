@@ -1,0 +1,173 @@
+import {
+  DashboardGrid,
+  DashboardGridItem,
+  DataTable,
+  MetricCard,
+  PageHeader,
+  Panel,
+  type DataTableColumn,
+} from "@99mini/admin-ui";
+import { BarChart, DonutChart, LineChart } from "@99mini/admin-ui/charts";
+import * as css from "../app.css";
+import {
+  STATUSES,
+  change,
+  count,
+  money,
+  perDay,
+  perRegion,
+  revenue,
+  week,
+  type Order,
+} from "../data";
+
+const RECENT: DataTableColumn<Order>[] = [
+  { id: "id", header: "Order", cell: (o) => o.id },
+  { id: "customer", header: "Customer", cell: (o) => o.customer },
+  { id: "status", header: "Status", cell: (o) => o.status },
+  { id: "total", header: "Total", cell: (o) => money.format(o.total), align: "end" },
+];
+
+const average = (rows: readonly Order[]) => {
+  const paid = count(rows, "Paid");
+  return paid ? revenue(rows) / paid : 0;
+};
+
+interface OverviewViewProps {
+  orders: readonly Order[];
+  onOpenOrders: () => void;
+}
+
+export function OverviewView({ orders, onOpenOrders }: OverviewViewProps) {
+  // 이번 주 = 12월 넷째 주(22~28일), 지난주와 비교
+  const [now, before] = [week(orders, 4), week(orders, 3)];
+  const refundsNow = count(now, "Refunded");
+  const refundsBefore = count(before, "Refunded");
+
+  return (
+    <>
+      <PageHeader
+        title="Overview"
+        titleClassName={css.title}
+        description="The week of December 22 to 28, compared with the week before."
+      />
+      <DashboardGrid>
+        <MetricCard
+          className={css.metric}
+          label="Revenue"
+          value={money.format(revenue(now))}
+          delta={change(revenue(now), revenue(before))}
+          comparison="vs last week"
+        />
+        <MetricCard
+          className={css.metric}
+          label="Orders"
+          value={now.length}
+          delta={change(now.length, before.length)}
+          comparison="vs last week"
+        />
+        <MetricCard
+          className={css.metric}
+          label="Average paid order"
+          value={money.format(average(now))}
+          delta={change(average(now), average(before))}
+          comparison="vs last week"
+        />
+        <MetricCard
+          className={css.metric}
+          label="Refunds"
+          value={refundsNow}
+          // 환불은 줄어야 좋은 수치
+          delta={{
+            ...change(refundsNow, refundsBefore),
+            sentiment:
+              refundsNow > refundsBefore
+                ? "negative"
+                : refundsNow < refundsBefore
+                  ? "positive"
+                  : "neutral",
+          }}
+          comparison="vs last week"
+        />
+        <DashboardGridItem span={4}>
+          <div className={css.charts}>
+            <Panel className={css.surface} title="Orders per day" description="December 1 to 28">
+              <LineChart
+                label="Orders and refunds per day"
+                rows={perDay(orders)}
+                x={(d) => d.label}
+                xLabel="Day"
+                series={[
+                  { id: "orders", label: "Orders", value: (d) => d.orders },
+                  { id: "refunds", label: "Refunds", value: (d) => d.refunds },
+                ]}
+              />
+            </Panel>
+            <Panel className={css.surface} title="Orders by status" description="December 1 to 28">
+              <DonutChart
+                label="Orders by status"
+                data={STATUSES.map((status) => ({
+                  id: status.toLowerCase(),
+                  label: status,
+                  value: count(orders, status),
+                }))}
+                center={
+                  <span>
+                    <strong>{orders.length}</strong>
+                    <br />
+                    orders
+                  </span>
+                }
+              />
+            </Panel>
+          </div>
+        </DashboardGridItem>
+        <DashboardGridItem span={2}>
+          <Panel
+            className={css.surface}
+            title="Revenue by region"
+            description="Paid and still pending"
+          >
+            <BarChart
+              label="Revenue by region"
+              rows={perRegion(orders)}
+              x={(r) => r.region}
+              xLabel="Region"
+              series={[
+                { id: "paid", label: "Paid", value: (r) => r.paid },
+                { id: "pending", label: "Pending", value: (r) => r.pending },
+              ]}
+              formatValue={(v) => money.format(v)}
+            />
+          </Panel>
+        </DashboardGridItem>
+        <DashboardGridItem span={2}>
+          <Panel
+            className={css.surface}
+            title="Latest orders"
+            description="The last six orders placed"
+            actions={
+              <a
+                href="#orders"
+                className={css.link}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onOpenOrders();
+                }}
+              >
+                All orders
+              </a>
+            }
+          >
+            <DataTable
+              label="Orders, newest first"
+              rows={orders.slice(-6).toReversed()}
+              columns={RECENT}
+              getRowId={(o) => o.id}
+            />
+          </Panel>
+        </DashboardGridItem>
+      </DashboardGrid>
+    </>
+  );
+}
