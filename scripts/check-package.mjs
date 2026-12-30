@@ -75,10 +75,10 @@ function check(name) {
       expect(/^[\^~]?\d/.test(range), `dependencies.${dep} 가 버전 범위가 아니다: ${range}`);
     for (const file of files.filter((f) => /\.(js|d\.ts)$/.test(f))) {
       const code = readFileSync(join(pkg, file), "utf8");
-      for (const [, name] of code.matchAll(/(?:from|import\()\s*"([^".][^"]*)"/g)) {
-        const base = name
+      for (const [, specifier] of code.matchAll(/(?:from|import\()\s*"([^".][^"]*)"/g)) {
+        const base = specifier
           .split("/")
-          .slice(0, name.startsWith("@") ? 2 : 1)
+          .slice(0, specifier.startsWith("@") ? 2 : 1)
           .join("/");
         expect(base in declared, `${file}: ${base} 가 dependencies 에 없다`);
       }
