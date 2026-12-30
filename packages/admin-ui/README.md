@@ -60,6 +60,22 @@ const columns: DataTableColumn<Order>[] = [
 - Opening a row: `onRowOpen={(row) => ...}` turns the first shown column's cell (or `openColumn`) into a button, so a row opens with Tab and Enter; a press anywhere else on the row opens it too, except on its controls or while selecting text. `currentRow` marks the open row with `aria-current`. Pair it with `Drawer`.
 - Every built-in text is in `labels`.
 
+### CSV export
+
+```tsx
+import { downloadCsv, toCsv } from "@99mini/admin-ui";
+
+<button onClick={() => downloadCsv("orders", toCsv(filteredRows, columns, { hiddenColumns }))}>
+  Export CSV
+</button>;
+```
+
+- `toCsv(rows, columns, options?)` reuses the table's column definitions. Each cell comes from `exportValue`, else `sortValue`; a column with neither (row actions) is left out. The header row uses the column titles (`title`, or a text `header`).
+- Quotes cells that hold the separator, quotes or line breaks; lines end with CRLF. Dates become ISO strings, empty values empty cells.
+- Strings a spreadsheet would run as a formula (starting with `=`, `+`, `-`, `@`, tab or CR) get a leading `'`. Numbers are written as they are.
+- Options: `hiddenColumns` (pass the table's), `separator` (`,`).
+- `downloadCsv(filename, csv)` saves it with a UTF-8 byte order mark so spreadsheet apps read non-Latin text correctly.
+
 ## ActionMenu
 
 ```tsx

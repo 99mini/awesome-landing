@@ -8,6 +8,7 @@ export {
   type SortDirection,
   type SortValue,
 } from "./data-table/data-table";
+export { downloadCsv, toCsv, type CsvValue, type ToCsvOptions } from "./data-table/csv";
 export {
   DataTableColumnPicker,
   type DataTableColumnPickerLabels,
