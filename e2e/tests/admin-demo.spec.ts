@@ -167,3 +167,20 @@ test("rows per page changes how many orders a page shows", async ({ page }) => {
   await expect(page.getByText("Showing 1 to 48 of 139")).toBeVisible();
   await expect(page.getByText("Page 1 of 3")).toBeVisible();
 });
+
+test("export downloads the filtered orders with the shown columns", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  const count = page.locator("output").filter({ hasText: / of \d+ orders$/ });
+  const shown = Number((await count.innerText()).split(" ")[0]);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("orders.csv");
+  const text = (await import("node:fs")).readFileSync((await file.path()) ?? "", "utf8");
+  const lines = text.replace(/^﻿/, "").trimEnd().split("\r\n");
+  // 처음에는 Items 열이 숨겨져 있고, 작업 열은 값이 없어 빠진다
+  expect(lines[0]).toBe("Order,Customer,Region,Status,Total,Placed");
+  // 거른 행 전부 — 지금 페이지만이 아니라
+  expect(lines).toHaveLength(shown + 1);
+  expect(lines.slice(1).every((line) => line.includes(",Pending,"))).toBe(true);
+});

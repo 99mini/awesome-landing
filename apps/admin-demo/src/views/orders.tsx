@@ -8,6 +8,8 @@ import {
   PageHeader,
   StatusBadge,
   Panel,
+  downloadCsv,
+  toCsv,
   type DataTableColumn,
   type FilterDefinition,
   type FilterValues,
@@ -213,7 +215,18 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
         className={css.surface}
         title="Results"
         actions={
-          <DataTableColumnPicker columns={COLUMNS} hidden={hidden} onHiddenChange={setHidden} />
+          <div className={css.bulk}>
+            <button
+              type="button"
+              className={css.button}
+              disabled={rows.length === 0}
+              // 거른 행 전부(페이지와 상관없이), 보이는 열만
+              onClick={() => downloadCsv("orders", toCsv(rows, COLUMNS, { hiddenColumns: hidden }))}
+            >
+              Export CSV
+            </button>
+            <DataTableColumnPicker columns={COLUMNS} hidden={hidden} onHiddenChange={setHidden} />
+          </div>
         }
       >
         <div className={css.toolbar}>

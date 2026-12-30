@@ -41,6 +41,8 @@ export interface DataTableColumn<Row> {
   pin?: "start" | "end";
   /** `false` keeps it out of the column picker, always shown */
   hideable?: boolean;
+  /** Value written by `toCsv`; defaults to `sortValue`. Columns with neither are left out of the CSV */
+  exportValue?: (row: Row) => SortValue | boolean;
 }
 
 /** Name of a column outside its header (column picker) */
