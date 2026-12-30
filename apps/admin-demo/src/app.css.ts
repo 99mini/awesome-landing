@@ -193,3 +193,10 @@ export const brandName = style({
     },
   },
 });
+
+// 주문 상세 패널 — 테마의 면과 글자
+export const drawer = style({
+  background: vars.color.surface,
+  color: vars.color.text,
+  borderColor: vars.color.border,
+});

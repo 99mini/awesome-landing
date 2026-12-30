@@ -81,3 +81,25 @@ test("on a phone the menu opens the navigation", async ({ page }) => {
   await expect(heading(page)).toHaveText("Approvals");
   await expect(page.getByRole("link", { name: "Approvals" })).toBeHidden();
 });
+
+test("an order opens in a drawer and can be updated there", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  const table = page.getByRole("table", { name: "Orders", exact: true });
+  // 첫 행의 주문 번호 칸이 여는 버튼 (머리 줄의 정렬 버튼이 아니라)
+  const opener = table.getByRole("row").nth(1).getByRole("button");
+  const id = await opener.innerText();
+  await opener.click();
+
+  const drawer = page.getByRole("dialog", { name: id });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByText("Pending")).toBeVisible();
+  await drawer.getByRole("button", { name: "Mark as paid" }).click();
+  // 패널 안의 상태와 버튼이 바로 바뀐다
+  await expect(drawer.getByText("Paid", { exact: true })).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "Mark as paid" })).toBeDisabled();
+  await expect(page.getByText("1 order marked as paid.")).toBeAttached();
+
+  // Esc 로 닫는다 (그 주문은 대기 목록에서 빠져 연 버튼은 이제 없다)
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+});

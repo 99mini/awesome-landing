@@ -145,3 +145,24 @@ globalStyle(`:where(${pageButton})`, {
   borderRadius: 6,
   background: "Canvas",
 });
+
+// 행 열기: 칸의 버튼은 글자처럼 보이게(모양은 쓰는 쪽), 행은 눌러 열 수 있다는 커서와 옅은 hover
+export const openButton = style({ cursor: "pointer", textAlign: "inherit" });
+globalStyle(`:where(${openButton})`, {
+  padding: 0,
+  border: "none",
+  background: "none",
+  color: "inherit",
+  font: "inherit",
+  textDecoration: "underline",
+  textUnderlineOffset: 3,
+});
+globalStyle(`${table} tr[data-openable]`, { cursor: "pointer" });
+globalStyle(`:where(${table} tr[data-openable]:hover > td)`, {
+  backgroundImage:
+    "linear-gradient(color-mix(in oklab, CanvasText 4%, transparent), color-mix(in oklab, CanvasText 4%, transparent))",
+});
+globalStyle(`:where(${table} tr[aria-current] > td)`, {
+  backgroundImage:
+    "linear-gradient(color-mix(in oklab, CanvasText 8%, transparent), color-mix(in oklab, CanvasText 8%, transparent))",
+});
