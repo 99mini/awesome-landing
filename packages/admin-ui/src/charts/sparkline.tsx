@@ -88,7 +88,7 @@ export function Sparkline({
         });
 
   return (
-    <div ref={ref} className={cx(css.sparkline, className)} style={{ height }}>
+    <div ref={ref} className={cx(css.sparkline, className)}>
       <svg
         role="img"
         aria-label={label}
