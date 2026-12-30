@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.20.0
+
+### Minor Changes
+
+- b6f83e0: Add `density` to `DataTable`: `"compact"` tightens the rows for scanning many at once.
+
 ## 0.19.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@99mini/admin-ui",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "Accessible React primitives for admin dashboards: data table, filters, shell, command menu, calendar, charts and flow diagrams. Unstyled, works with Tailwind v4 or plain CSS.",
   "keywords": [
     "admin",
