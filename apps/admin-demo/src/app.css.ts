@@ -176,7 +176,7 @@ globalStyle(`${surface} h2, ${surface} h3`, { fontSize: 16, fontWeight: 600 });
 // Panel 의 머리(제목 + 설명) — 설명은 흐린 글자로
 globalStyle(`${surface} > :first-child p`, { color: vars.color.muted, fontSize: 14 });
 // 표의 머리 줄과 고정 열은 아래 행을 가리려고 면 색을 칠한다 — admin-ui 기본(Canvas) 대신 패널 면으로
-globalStyle(`${surface} thead th, ${surface} td[data-pin]`, {
+globalStyle(`${surface} thead th, ${surface} td[data-pin], ${surface} tfoot :is(th, td)`, {
   backgroundColor: vars.color.surface,
 });
 

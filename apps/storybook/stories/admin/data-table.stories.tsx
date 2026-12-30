@@ -553,3 +553,59 @@ export const CurrentPageSizeIsAlwaysAnOption: StoryObj = {
     ).toEqual(["10", "20", "50"]);
   },
 };
+
+// 합계 열 — 금액 합과 행 수 (모든 행에서)
+const SUMMARY: Record<string, DataTableColumn<Order>["summary"]> = {
+  total: (rows) => money.format(rows.reduce((sum, o) => sum + o.total, 0)),
+  customer: (rows) => `${new Set(rows.map((o) => o.customer)).size} customers`,
+};
+const WITH_SUMMARY: DataTableColumn<Order>[] = COLUMNS.map((c) =>
+  Object.assign({}, c, { summary: SUMMARY[c.id] }),
+);
+
+export const SummaryRowCoversEveryRow: StoryObj = {
+  render: () => (
+    <div style={{ maxWidth: 640 }}>
+      <DataTable
+        label="Orders"
+        rows={ORDERS}
+        columns={WITH_SUMMARY}
+        getRowId={(o) => o.id}
+        selectable
+        scrollerClassName="summary-scroller"
+      />
+      <style>{".summary-scroller { max-height: 260px; }"}</style>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table", { name: "Orders" });
+    const foot = table.querySelector("tfoot tr") as HTMLElement;
+    const sum = money.format(ORDERS.reduce((s, o) => s + o.total, 0));
+    // 첫 칸(체크박스 열)은 비고, 첫 열은 행 이름, 값은 지금 쪽이 아니라 모든 행에서
+    await expect(within(foot).getByRole("rowheader", { name: "Total" })).toBeVisible();
+    await expect(foot.children[0]).toHaveTextContent("");
+    await expect(within(foot).getByText(sum)).toBeVisible();
+    await expect(within(foot).getByText("7 customers")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(within(foot).getByText(sum)).toBeVisible();
+    // 스크롤 상자 바닥에 붙어 있다 (sticky 는 행이 아니라 칸에 걸린다)
+    const scroller = table.parentElement as HTMLElement;
+    await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    const cell = foot.children[1] as HTMLElement;
+    // 바닥 = 보이는 영역의 아래 끝 (가로 스크롤 막대 위)
+    const bottom =
+      scroller.getBoundingClientRect().top + scroller.clientTop + scroller.clientHeight;
+    await expect(Math.round(cell.getBoundingClientRect().bottom)).toBe(Math.round(bottom));
+  },
+};
+
+export const NoSummaryWhenEmpty: StoryObj = {
+  render: () => (
+    <DataTable label="Orders" rows={[]} columns={WITH_SUMMARY} getRowId={(o: Order) => o.id} />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("tfoot")).toBeNull();
+    await expect(within(canvasElement).getByText("No results")).toBeVisible();
+  },
+};
