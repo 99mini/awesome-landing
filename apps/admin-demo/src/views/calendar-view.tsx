@@ -32,7 +32,7 @@ export function CalendarView() {
           label="Team calendar"
           locale="en-US"
           defaultMonth={MONTH}
-          views={["month", "week"]}
+          views={["month", "week", "agenda"]}
           value={date}
           onValueChange={setDate}
           events={EVENTS}

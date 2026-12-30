@@ -150,3 +150,51 @@ globalStyle(`:where(${more})`, { padding: "0 6px", fontSize: "0.8125em" });
 
 export const eventTime = style({ marginInlineEnd: 4, fontVariantNumeric: "tabular-nums" });
 globalStyle(`:where(${eventTime})`, { fontWeight: 600 });
+
+// 목록 보기 — 날짜 제목 아래 그날의 일정, 날 사이에 줄
+export const agenda = style({ display: "grid", margin: 0, padding: 0, listStyle: "none" });
+
+export const agendaDay = style({ display: "grid", gap: 6, minWidth: 0 });
+
+globalStyle(`:where(${agendaDay})`, {
+  padding: "12px 0",
+  borderBottom: "1px solid color-mix(in oklab, CanvasText 14%, transparent)",
+});
+
+export const agendaDate = style({
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "baseline",
+  gap: 8,
+  margin: 0,
+});
+
+globalStyle(`:where(${agendaDate})`, { fontSize: "0.9375em", fontWeight: 600 });
+
+export const agendaToday = style({});
+
+globalStyle(`:where(${agendaToday})`, {
+  padding: "0 6px",
+  border: "1px solid currentColor",
+  borderRadius: 999,
+  fontSize: "0.8125em",
+  fontWeight: 500,
+});
+
+export const agendaEvents = style({
+  display: "grid",
+  gap: 4,
+  margin: 0,
+  padding: 0,
+  listStyle: "none",
+});
+
+// 격자의 일정 모양(event)을 그대로 쓰되 한 줄을 다 쓴다
+export const agendaEvent = style({ whiteSpace: "normal", overflowWrap: "break-word" });
+
+export const agendaEmpty = style({ margin: 0 });
+
+globalStyle(`:where(${agendaEmpty})`, {
+  padding: "16px 0",
+  color: "color-mix(in oklab, currentColor 72%, transparent)",
+});
