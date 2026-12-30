@@ -256,6 +256,7 @@ export const AgendaListsDaysWithEvents: Story = {
         locale="en-US"
         defaultMonth="2026-11"
         defaultValue="2026-11-18"
+        today="2026-11-18"
         views={["month", "agenda"]}
         defaultView="agenda"
         events={EVENTS}
@@ -279,9 +280,12 @@ export const AgendaListsDaysWithEvents: Story = {
       "2026-11-24",
       "2026-11-30",
     ]);
-    // 날짜 제목은 읽을 수 있는 날짜, 한 날의 일정은 자르지 않는다
+    // 날짜 제목은 읽을 수 있는 날짜(오늘이면 "Today" 표시), 한 날의 일정은 자르지 않는다
     await expect(
-      within(list).getByRole("heading", { name: "Wednesday, November 18, 2026" }),
+      within(list).getByRole("heading", { name: "Wednesday, November 18, 2026 Today" }),
+    ).toBeVisible();
+    await expect(
+      within(list).getByRole("heading", { name: "Tuesday, November 24, 2026" }),
     ).toBeVisible();
     await expect(within(list).getByText("Quarter plan")).toBeVisible();
     await userEvent.click(within(list).getByRole("button", { name: "Design review" }));
@@ -298,5 +302,25 @@ export const AgendaListsDaysWithEvents: Story = {
     // 일정 없는 달
     await userEvent.click(canvas.getByRole("button", { name: "Next month" }));
     await expect(canvas.getByText("No events this month.")).toBeVisible();
+  },
+};
+
+export const TodayCanBeSet: Story = {
+  render: () => (
+    <Calendar label="Team calendar" locale="en-US" today="2026-11-18" events={EVENTS} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 처음 보이는 달과 오늘 표시가 정한 날짜를 따른다 (브라우저 시계가 아니라)
+    await expect(canvas.getByRole("heading", { level: 2 })).toHaveTextContent("November 2026");
+    await expect(day(canvas, /^Wednesday, November 18, 2026/)).toHaveAttribute(
+      "aria-current",
+      "date",
+    );
+    // 다른 달로 갔다가 Today 로 돌아온다
+    await userEvent.click(canvas.getByRole("button", { name: "Next month" }));
+    await expect(canvas.getByRole("heading", { level: 2 })).toHaveTextContent("December 2026");
+    await userEvent.click(canvas.getByRole("button", { name: "Today" }));
+    await expect(canvas.getByRole("heading", { level: 2 })).toHaveTextContent("November 2026");
   },
 };

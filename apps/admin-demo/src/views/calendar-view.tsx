@@ -1,7 +1,7 @@
 import { Calendar, PageHeader, Panel, type CalendarEvent } from "@99mini/admin-ui";
 import { useState } from "react";
 import * as css from "../app.css";
-import { EVENTS, MONTH, day } from "../data";
+import { DEMO_NOW, EVENTS, MONTH, day } from "../data";
 
 const long = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -32,6 +32,8 @@ export function CalendarView() {
           label="Team calendar"
           locale="en-US"
           defaultMonth={MONTH}
+          // 예시 데이터의 "지금" — 오늘 표시가 실제 날짜가 아니라 데모의 12월 28일을 따른다
+          today={DEMO_NOW.slice(0, 10)}
           views={["month", "week", "agenda"]}
           value={date}
           onValueChange={setDate}
