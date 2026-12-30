@@ -5,7 +5,8 @@
   "description": "Composable React primitives for admin and back-office dashboards",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./charts": "./src/charts/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"

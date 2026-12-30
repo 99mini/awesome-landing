@@ -158,3 +158,35 @@ const events: CalendarEvent[] = [
 - Events: `date` and an optional inclusive `end`; an event over several days shows on each day, with `data-starts` / `data-ends`. `tone` becomes `data-tone` for coloring. Past `maxEventsPerDay` (3) a day says how many more. `onEventClick` makes events buttons; `renderEvent` replaces their content.
 - `weekStartsOn`, `locale` (month and weekday names), `isDateDisabled`.
 - Dates are `YYYY-MM-DD` strings throughout. Recurrence and time zones stay with you: pass each occurrence as an event, on the day it falls in your users' time zone.
+
+## Charts (`@99mini/admin/charts`)
+
+A separate entry, so the base `@99mini/admin` import never pulls chart code in. Plain SVG, no chart library.
+
+```tsx
+import { ChartFrame, LineChart } from "@99mini/admin/charts";
+
+<ChartFrame
+  title="Orders and refunds"
+  description="Per day"
+  state={rows.length ? undefined : "empty"}
+>
+  <LineChart
+    label="Orders and refunds per day"
+    rows={rows}
+    x={(d) => d.day}
+    xLabel="Day"
+    series={[
+      { id: "orders", label: "Orders", value: (d) => d.orders },
+      { id: "refunds", label: "Refunds", value: (d) => d.refunds },
+    ]}
+  />
+</ChartFrame>;
+```
+
+- `LineChart`, `AreaChart` (tinted, not stacked) and `BarChart` (grouped) share one model: `rows`, an `x` label per row and up to 8 `series` with a `value` per row (`null` leaves a gap). One value axis from 0 with round ticks (`domain` to change it), `formatValue` for the axis, tooltip and table.
+- `DonutChart`: parts of one whole, with a legend and an optional `center` (such as the total).
+- Reading values: hover, or focus the chart and use ←/→ (Home / End, Esc to leave). The tooltip is a live region, so screen readers hear what it shows. Every chart also renders its numbers as a hidden table named by `label`.
+- Legend: shown for two or more series (a single series is named by the title). `ChartLegend` is exported for custom layouts.
+- `ChartFrame`: a titled `<figure>` with `loading`, `empty` and `error` states that keep the chart's height.
+- Colors: series take `--chart-1` … `--chart-8` in order, a categorical palette checked for color-vision deficiency, with separate steps for light and dark. Override the variables, or pass `color` per series. Series keep their slot by position, so give a series the same index (or `color`) when a filter hides others.
