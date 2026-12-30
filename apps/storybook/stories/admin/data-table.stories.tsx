@@ -493,3 +493,63 @@ export const NarrowTableScrollsWithTheKeyboard: StoryObj = {
     await expect(canvas.queryByRole("region", { name: "Customers" })).toBeNull();
   },
 };
+
+export const RowsPerPageAndRange: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS}
+      columns={COLUMNS}
+      getRowId={(o) => o.id}
+      defaultPageSize={10}
+      pageSizeOptions={[10, 20, 50]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const rows = () => within(canvas.getByRole("table")).getAllByRole("row").length - 1;
+    await expect(canvas.getByText("Showing 1 to 10 of 45")).toBeVisible();
+    await expect(rows()).toBe(10);
+
+    // 다음 쪽에서 크기를 바꾸면 첫 쪽으로
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(canvas.getByText("Showing 11 to 20 of 45")).toBeVisible();
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Rows per page" }), "20");
+    await expect(canvas.getByText("Showing 1 to 20 of 45")).toBeVisible();
+    await expect(canvas.getByText("Page 1 of 3")).toBeVisible();
+    await expect(rows()).toBe(20);
+
+    // 마지막 쪽은 남은 만큼
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(canvas.getByText("Showing 41 to 45 of 45")).toBeVisible();
+
+    // 한 쪽에 다 들어가면 쪽 버튼은 숨고 고르기는 남는다
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Rows per page" }), "50");
+    await expect(canvas.queryByRole("navigation", { name: "Pagination" })).toBeNull();
+    await expect(canvas.getByRole("combobox", { name: "Rows per page" })).toHaveValue("50");
+    await expect(rows()).toBe(45);
+  },
+};
+
+export const CurrentPageSizeIsAlwaysAnOption: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS}
+      columns={COLUMNS}
+      getRowId={(o) => o.id}
+      pageSizeOptions={[10, 50]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    // 기본 20 이 목록에 없어도 고르기는 실제 크기를 보인다
+    const select = within(canvasElement).getByRole("combobox", { name: "Rows per page" });
+    await expect(select).toHaveValue("20");
+    await expect(
+      within(select)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["10", "20", "50"]);
+  },
+};

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -58,6 +59,10 @@ export interface DataTableLabels {
   nextPage: string;
   /** Current page out of all pages */
   pageStatus: (page: number, pageCount: number) => string;
+  /** Which rows are shown, e.g. "Showing 1 to 20 of 139" */
+  rangeStatus: (from: number, to: number, total: number) => string;
+  /** Label of the rows-per-page choice */
+  pageSize: string;
   /** How many rows are selected (read out when it changes) */
   selectedCount: (count: number) => string;
   /** Name of the group holding `bulkActions` */
@@ -74,6 +79,8 @@ const LABELS: DataTableLabels = {
   previousPage: "Previous page",
   nextPage: "Next page",
   pageStatus: (page, pageCount) => `Page ${page} of ${pageCount}`,
+  rangeStatus: (from, to, total) => `Showing ${from} to ${to} of ${total}`,
+  pageSize: "Rows per page",
   selectedCount: (count) => `${count} selected`,
   bulkActions: "Actions for selected rows",
   clearSelection: "Clear selection",
@@ -94,8 +101,13 @@ export interface DataTableProps<Row> {
   defaultSort?: DataTableSort | null;
   onSortChange?: (sort: DataTableSort | null) => void;
 
-  /** Rows per page. The pagination hides when everything fits on one page */
+  /** Rows per page (controlled). The page buttons hide when everything fits on one page */
   pageSize?: number;
+  /** Rows per page at first (20) */
+  defaultPageSize?: number;
+  onPageSizeChange?: (pageSize: number) => void;
+  /** Offers these page sizes in a "Rows per page" choice below the table; changing it goes back to page 1 */
+  pageSizeOptions?: readonly number[];
   /** Current page, from 1 (controlled) */
   page?: number;
   defaultPage?: number;
@@ -181,7 +193,10 @@ export function DataTable<Row>({
   sort: controlledSort,
   defaultSort = null,
   onSortChange,
-  pageSize = 20,
+  pageSize: controlledPageSize,
+  defaultPageSize = 20,
+  onPageSizeChange,
+  pageSizeOptions,
   page: controlledPage,
   defaultPage = 1,
   onPageChange,
@@ -206,6 +221,11 @@ export function DataTable<Row>({
   const labels = { ...LABELS, ...labelOverrides };
   const [sort, setSort] = useControllable(controlledSort, defaultSort, onSortChange);
   const [page, setPage] = useControllable(controlledPage, defaultPage, onPageChange);
+  const [pageSize, setPageSize] = useControllable(
+    controlledPageSize,
+    defaultPageSize,
+    onPageSizeChange,
+  );
   const [selection, setSelection] = useControllable<readonly string[]>(
     controlledSelection,
     defaultSelection,
@@ -286,7 +306,17 @@ export function DataTable<Row>({
 
   const span = ordered.length + (selectable ? 1 : 0);
   const message = error ?? (loading && rows.length === 0 ? labels.loading : null);
-  const showPagination = pageCount > 1 && !error;
+  const showPages = pageCount > 1 && !error;
+  // 고를 수 있는 크기가 있으면 한 쪽에 다 들어가도 아래 줄은 남긴다 (가장 작은 크기보다 많을 때)
+  const showSizes = pageSizeOptions !== undefined && !error && total > Math.min(...pageSizeOptions);
+  const showPagination = showPages || showSizes;
+  const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
+  const to = Math.min(total, current * pageSize);
+  const sizeId = useId();
+  // 지금 크기가 목록에 없으면 끼워 넣는다 — 고르기가 실제와 다른 값을 보이지 않게
+  const sizes = pageSizeOptions
+    ? [...new Set([...pageSizeOptions, pageSize])].toSorted((a, b) => a - b)
+    : [];
 
   return (
     <div className={cx(css.root, className)}>
@@ -453,27 +483,50 @@ export function DataTable<Row>({
       </div>
       {showPagination && (
         <div className={css.footer}>
-          <nav aria-label={labels.pagination} className={css.pagination}>
-            <button
-              type="button"
-              className={css.pageButton}
-              disabled={current <= 1}
-              onClick={() => setPage(current - 1)}
-            >
-              {labels.previousPage}
-            </button>
-            <span aria-live="polite" className={css.pageStatus}>
-              {labels.pageStatus(current, pageCount)}
+          <span className={css.pageStatus}>{labels.rangeStatus(from, to, total)}</span>
+          {showSizes && (
+            <span className={css.pagination}>
+              <label htmlFor={sizeId}>{labels.pageSize}</label>
+              <select
+                id={sizeId}
+                className={css.pageSize}
+                value={pageSize}
+                onChange={(event) => {
+                  setPageSize(Number(event.target.value));
+                  setPage(1);
+                }}
+              >
+                {sizes.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
             </span>
-            <button
-              type="button"
-              className={css.pageButton}
-              disabled={current >= pageCount}
-              onClick={() => setPage(current + 1)}
-            >
-              {labels.nextPage}
-            </button>
-          </nav>
+          )}
+          {showPages && (
+            <nav aria-label={labels.pagination} className={css.pagination}>
+              <button
+                type="button"
+                className={css.pageButton}
+                disabled={current <= 1}
+                onClick={() => setPage(current - 1)}
+              >
+                {labels.previousPage}
+              </button>
+              <span aria-live="polite" className={css.pageStatus}>
+                {labels.pageStatus(current, pageCount)}
+              </span>
+              <button
+                type="button"
+                className={css.pageButton}
+                disabled={current >= pageCount}
+                onClick={() => setPage(current + 1)}
+              >
+                {labels.nextPage}
+              </button>
+            </nav>
+          )}
         </div>
       )}
     </div>

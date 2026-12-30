@@ -235,7 +235,8 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
           onSelectionChange={setSelection}
           page={page}
           onPageChange={setPage}
-          pageSize={12}
+          defaultPageSize={12}
+          pageSizeOptions={[12, 24, 48]}
           empty="No orders match these filters."
           // oxlint-disable-next-line react/no-unstable-nested-components -- 컴포넌트가 아니라 DataTable 이 함수로 부르는 render prop
           bulkActions={(ids, clear) => (

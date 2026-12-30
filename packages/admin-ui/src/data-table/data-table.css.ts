@@ -132,6 +132,16 @@ export const pagination = style({ display: "flex", alignItems: "center", gap: 8 
 
 export const pageStatus = style({ fontVariantNumeric: "tabular-nums" });
 
+export const pageSize = style({ cursor: "pointer", selectors: focusRing });
+globalStyle(`:where(${pageSize})`, {
+  font: "inherit",
+  color: "inherit",
+  padding: "4px 8px",
+  border: "1px solid color-mix(in oklab, CanvasText 24%, transparent)",
+  borderRadius: 6,
+  background: "Canvas",
+});
+
 export const pageButton = style({
   cursor: "pointer",
   selectors: { ...focusRing, "&:disabled": { cursor: "default" } },

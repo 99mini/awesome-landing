@@ -49,7 +49,7 @@ const columns: DataTableColumn<Order>[] = [
 ```
 
 - Sorting: a column with `sortValue` gets a sort button in its header (`aria-sort`); ascending, descending, then off. Empty values go last.
-- Pagination: `pageSize` (20), `page` / `onPageChange`, from 1. Hidden when everything fits on one page.
+- Pagination: `pageSize` (controlled) or `defaultPageSize` (20), `page` / `onPageChange`, from 1. Below the table: "Showing 1 to 20 of 139" and the page buttons, which hide when everything fits on one page. `pageSizeOptions={[10, 20, 50]}` adds a "Rows per page" choice (`onPageSizeChange`); changing it goes back to page 1.
 - Selection: `selectable`, `selection` / `onSelectionChange`. Kept across sorting and pages; the header checkbox covers the current page.
 - States: `loading`, `error`, `empty`.
 - Server data: pass `rowCount` and the current page as `rows`. The table then neither sorts nor slices; fetch when `page` or `sort` changes (sorting goes back to page 1 in the same update).
