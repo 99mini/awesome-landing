@@ -38,12 +38,19 @@ export interface CartesianChartProps<Row> {
   domain?: readonly [number, number];
   /** Shows a legend; by default only for two or more series (a single series is named by the title) */
   legend?: boolean;
+  /**
+   * Line and area charts: names each series at its last value, beside the line, so the eye need not go
+   * back to the legend. Best for up to four series; the legend stays
+   */
+  directLabels?: boolean;
   className?: string;
 }
 
 type Kind = "line" | "area" | "bar";
 
 const MARGIN = { top: 8, right: 12, bottom: 28, left: 48 };
+// 선 끝 이름: 선과의 간격 · 색 표시 길이 · 글자 사이, 이름끼리 최소 세로 간격, 글자 폭 어림(12px 글꼴)
+const LABEL = { gap: 6, mark: 8, text: 4, spacing: 14, charWidth: 7, max: 140 };
 const format = (value: number) => value.toLocaleString();
 
 /** Line, area and bar charts share axes, the hover/keyboard layer, the legend and the data table */
@@ -58,6 +65,7 @@ export function CartesianChart<Row>({
   formatValue = format,
   domain,
   legend,
+  directLabels = false,
   className,
 }: CartesianChartProps<Row> & { kind: Kind }) {
   const plotRef = useRef<HTMLDivElement>(null);
@@ -73,8 +81,19 @@ export function CartesianChart<Row>({
   );
   const [low = 0, high = 1] = [ticks[0], ticks.at(-1)];
 
+  // 선 끝 이름이 들어갈 자리를 오른쪽에 둔다
+  const labeled = directLabels && kind !== "bar";
+  const right = labeled
+    ? Math.min(
+        LABEL.max,
+        LABEL.gap +
+          LABEL.mark +
+          LABEL.text +
+          Math.max(0, ...colored.map((s) => s.label.length)) * LABEL.charWidth,
+      ) + MARGIN.right
+    : MARGIN.right;
   const inner = {
-    width: Math.max(0, width - MARGIN.left - MARGIN.right),
+    width: Math.max(0, width - MARGIN.left - right),
     height: height - MARGIN.top - MARGIN.bottom,
   };
   const y = linear(low, high, MARGIN.top + inner.height, MARGIN.top);
@@ -136,7 +155,7 @@ export function CartesianChart<Row>({
               <g key={tick}>
                 <line
                   x1={MARGIN.left}
-                  x2={width - MARGIN.right}
+                  x2={width - right}
                   y1={y(tick)}
                   y2={y(tick)}
                   className={tick === 0 ? css.baseline : css.grid}
@@ -223,6 +242,45 @@ export function CartesianChart<Row>({
                     </g>
                   );
                 })}
+            {labeled && (
+              <g>
+                {endLabels(
+                  colored.map((s) => {
+                    const last = rows.findLastIndex((row) => s.value(row) !== null);
+                    const row = rows[last];
+                    const v = row === undefined ? null : s.value(row);
+                    return {
+                      id: s.id,
+                      label: s.label,
+                      color: s.color,
+                      x: xAt(last),
+                      y: v === null ? null : y(v),
+                    };
+                  }),
+                  MARGIN.top,
+                  MARGIN.top + inner.height,
+                ).map((l) => (
+                  <g key={l.id}>
+                    <line
+                      x1={l.x + LABEL.gap}
+                      x2={l.x + LABEL.gap + LABEL.mark}
+                      y1={l.y}
+                      y2={l.y}
+                      stroke={l.color}
+                      strokeWidth={2}
+                    />
+                    <text
+                      x={l.x + LABEL.gap + LABEL.mark + LABEL.text}
+                      y={l.y}
+                      dominantBaseline="middle"
+                      data-direct-label=""
+                    >
+                      {l.label}
+                    </text>
+                  </g>
+                ))}
+              </g>
+            )}
           </svg>
         )}
         <div
@@ -270,6 +328,38 @@ export function CartesianChart<Row>({
       />
     </div>
   );
+}
+
+interface EndLabel {
+  id: string;
+  label: string;
+  color: string;
+  x: number;
+  y: number | null;
+}
+
+/**
+ * Places each series' name at its last value, then nudges them apart (at least LABEL.spacing) so they
+ * never overlap, staying between `top` and `bottom`. Series without any value get no label.
+ * Moves the `y` of the given objects (made fresh for each render)
+ */
+function endLabels(labels: readonly EndLabel[], top: number, bottom: number) {
+  const placed = labels
+    .filter((l): l is EndLabel & { y: number } => l.y !== null)
+    .toSorted((a, b) => a.y - b.y);
+  // 위에서 아래로 밀고, 바닥을 넘으면 아래에서 위로 다시 민다
+  for (let i = 1; i < placed.length; i++) {
+    const prev = placed[i - 1] as { y: number };
+    const label = placed[i] as { y: number };
+    label.y = Math.max(label.y, prev.y + LABEL.spacing);
+  }
+  for (let i = placed.length - 1; i >= 0; i--) {
+    const label = placed[i] as { y: number };
+    const below = placed[i + 1];
+    label.y = Math.min(label.y, below ? below.y - LABEL.spacing : bottom);
+    label.y = Math.max(label.y, top);
+  }
+  return placed;
 }
 
 /** A bar from the baseline with the far end rounded (4px), for positive and negative values */
