@@ -90,6 +90,11 @@ export interface CalendarProps<Event extends CalendarEvent = CalendarEvent> {
   maxEventsPerDay?: number;
   /** First day of the week, 0 = Sunday (0) */
   weekStartsOn?: number;
+  /**
+   * Today, `YYYY-MM-DD` (default: the browser's date). Marks the day, the Today button goes there,
+   * and it picks the first month shown. Pass it for sample data, server rendering or another time zone.
+   */
+  today?: string;
   /** Locale for month and weekday names (the browser's by default) */
   locale?: string;
   /** Days that cannot be selected */
@@ -122,6 +127,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   renderEvent,
   maxEventsPerDay = 3,
   weekStartsOn = 0,
+  today: todayProp,
   locale,
   isDateDisabled,
   labels: labelOverrides,
@@ -130,7 +136,9 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   eventClassName,
 }: CalendarProps<Event>) {
   const labels = { ...LABELS, ...labelOverrides };
-  const [now] = useState(today);
+  // 정하지 않으면 처음 그릴 때의 브라우저 날짜 — 렌더마다 바뀌지 않게 한 번만 읽는다
+  const [browserToday] = useState(today);
+  const now = todayProp ?? browserToday;
   const [value, setValue] = useControllable<string | undefined>(
     valueProp,
     defaultValue,
