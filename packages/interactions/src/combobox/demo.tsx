@@ -17,7 +17,7 @@ export default function Demo() {
     <Popover trigger={value.length ? `${value.length} selected` : "Choose people"} label="People">
       <Combobox.Root label="People" multiple value={value} onValueChange={setValue}>
         <Combobox.Values
-          renderValue={(id) => PEOPLE.find(([value]) => value === id)?.[1] ?? id}
+          renderValue={(id) => PEOPLE.find(([key]) => key === id)?.[1] ?? id}
           className={css.values}
         />
         <Combobox.Input placeholder="Search people…" className={css.input} />

@@ -1,4 +1,11 @@
-import { createContext, useContext, useState, type ChangeEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 import { cx } from "../lib/cx";
 import * as css from "./date-range-picker.css";
 
@@ -18,6 +25,8 @@ interface DateRangeContextValue {
 }
 
 const DateRangeContext = createContext<DateRangeContextValue | null>(null);
+
+const NO_RANGE: DateRange = {};
 
 function useDateRangePicker() {
   const context = useContext(DateRangeContext);
@@ -39,7 +48,7 @@ export interface DateRangePickerRootProps {
 
 export function DateRangePickerRoot({
   value: controlled,
-  defaultValue = {},
+  defaultValue = NO_RANGE,
   onValueChange,
   min,
   max,
@@ -50,23 +59,25 @@ export function DateRangePickerRoot({
   const [inner, setInner] = useState<DateRange>(defaultValue);
   const value = controlled ?? inner;
 
-  const setRange = (next: DateRange) => {
-    if (controlled === undefined) setInner(next);
-    onValueChange?.(next);
-  };
+  // 값이 그대로면 같은 객체를 준다 — Root 가 다시 그려져도 필드·프리셋이 따라 그려지지 않게
+  const context = useMemo<DateRangeContextValue>(() => {
+    const setRange = (next: DateRange) => {
+      if (controlled === undefined) setInner(next);
+      onValueChange?.(next);
+    };
+    return {
+      value,
+      min,
+      max,
+      disabled,
+      setStart: (start) => setRange({ ...value, start: start || undefined }),
+      setEnd: (end) => setRange({ ...value, end: end || undefined }),
+      setRange,
+    };
+  }, [value, min, max, disabled, controlled, onValueChange]);
 
   return (
-    <DateRangeContext.Provider
-      value={{
-        value,
-        min,
-        max,
-        disabled,
-        setStart: (start) => setRange({ ...value, start: start || undefined }),
-        setEnd: (end) => setRange({ ...value, end: end || undefined }),
-        setRange,
-      }}
-    >
+    <DateRangeContext.Provider value={context}>
       <div className={cx(css.root, className)}>{children}</div>
     </DateRangeContext.Provider>
   );

@@ -3,6 +3,7 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -119,24 +120,18 @@ export function ComboboxRoot(props: ComboboxRootProps) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const selected = props.multiple
-    ? (props.value ?? many)
-    : [props.value ?? single].filter((value): value is string => Boolean(value));
-
-  const choose = (next: string) => {
-    if (props.multiple) {
-      const current = props.value ?? many;
-      const values = current.includes(next)
-        ? current.filter((value) => value !== next)
-        : [...current, next];
-      if (props.value === undefined) setMany(values);
-      props.onValueChange?.(values);
-      return;
-    }
-
-    if (props.value === undefined) setSingle(next);
-    props.onValueChange?.(next);
-  };
+  // 판별 유니온을 단일·다중 값으로 풀어 둔다 — 아래 useMemo 가 props 객체(매번 새것) 대신 이 값들에 기대게
+  const valueMany = props.multiple ? props.value : undefined;
+  const valueSingle = props.multiple ? undefined : props.value;
+  const onMany = props.multiple ? props.onValueChange : undefined;
+  const onSingle = props.multiple ? undefined : props.onValueChange;
+  const selected = useMemo(
+    () =>
+      multiple
+        ? (valueMany ?? many)
+        : [valueSingle ?? single].filter((value): value is string => Boolean(value)),
+    [multiple, valueMany, many, valueSingle, single],
+  );
 
   // 검색어가 바뀌면 처음 맞는 옵션을 가리킨다 (Enter 로 바로 고르게). 비우면 아무것도 가리키지 않는다
   // (어느 옵션이 남는지는 걸러진 뒤의 DOM 을 봐야 안다)
@@ -149,24 +144,53 @@ export function ComboboxRoot(props: ComboboxRootProps) {
     setActive(query ? rootRef.current?.querySelector<HTMLElement>(NAVIGABLE)?.id : undefined);
   }, [query]);
 
+  // 값이 그대로면 같은 객체를 준다 — Root 가 다시 그려져도 옵션이 따라 그려지지 않게
+  const context = useMemo<ComboboxContextValue>(
+    () => ({
+      label,
+      labels: { ...LABELS, ...labels },
+      disabled,
+      query,
+      setQuery,
+      matches: (option) => query === "" || filter(option, query),
+      selected,
+      multiple,
+      choose: (next) => {
+        if (multiple) {
+          const values = selected.includes(next)
+            ? selected.filter((value) => value !== next)
+            : [...selected, next];
+          if (valueMany === undefined) setMany(values);
+          onMany?.(values);
+          return;
+        }
+        if (valueSingle === undefined) setSingle(next);
+        onSingle?.(next);
+      },
+      active,
+      setActive,
+      listId,
+      rootRef,
+    }),
+    [
+      label,
+      labels,
+      disabled,
+      query,
+      filter,
+      selected,
+      multiple,
+      valueMany,
+      valueSingle,
+      onMany,
+      onSingle,
+      active,
+      listId,
+    ],
+  );
+
   return (
-    <ComboboxContext.Provider
-      value={{
-        label,
-        labels: { ...LABELS, ...labels },
-        disabled,
-        query,
-        setQuery,
-        matches: (option) => query === "" || filter(option, query),
-        selected,
-        multiple,
-        choose,
-        active,
-        setActive,
-        listId,
-        rootRef,
-      }}
-    >
+    <ComboboxContext.Provider value={context}>
       <div
         ref={rootRef}
         role="group"
@@ -371,7 +395,9 @@ export interface ComboboxValuesProps {
   className?: string;
 }
 
-export function ComboboxValues({ renderValue = (value) => value, className }: ComboboxValuesProps) {
+const showValue = (value: string): ReactNode => value;
+
+export function ComboboxValues({ renderValue = showValue, className }: ComboboxValuesProps) {
   const { selected, choose, multiple, disabled, labels } = useCombobox();
   if (!multiple || selected.length === 0) return null;
 

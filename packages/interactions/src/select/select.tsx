@@ -3,6 +3,7 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -66,10 +67,19 @@ export function SelectRoot({
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- 옵션의 DOM 이 바뀌는 때를 알리는 값들
   }, [value, disabled, children]);
 
-  const setValue = (next: string) => {
-    if (controlled === undefined) setInner(next);
-    onValueChange?.(next);
-  };
+  // 값이 그대로면 같은 객체를 준다 — Root 가 다시 그려져도 옵션이 따라 그려지지 않게
+  const context = useMemo<SelectContextValue>(
+    () => ({
+      value,
+      tabStop: tabStop ?? value,
+      disabled,
+      onValueChange: (next) => {
+        if (controlled === undefined) setInner(next);
+        onValueChange?.(next);
+      },
+    }),
+    [value, tabStop, disabled, controlled, onValueChange],
+  );
 
   const focusOption = (
     event: KeyboardEvent<HTMLDivElement>,
@@ -93,9 +103,7 @@ export function SelectRoot({
   };
 
   return (
-    <SelectContext.Provider
-      value={{ value, tabStop: tabStop ?? value, disabled, onValueChange: setValue }}
-    >
+    <SelectContext.Provider value={context}>
       {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- 포커스는 옵션이 roving tabindex 로 받는다 */}
       <div
         ref={rootRef}
