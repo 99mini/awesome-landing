@@ -2,6 +2,7 @@ import {
   AdminNav,
   AdminShell,
   Breadcrumbs,
+  CommandMenu,
   DashboardGrid,
   DashboardGridItem,
   DataTable,
@@ -10,6 +11,7 @@ import {
   Panel,
   type AdminNavSection,
   type DataTableColumn,
+  navigationCommands,
 } from "@99mini/admin";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
@@ -82,7 +84,16 @@ function Dashboard() {
   return (
     <AdminShell
       brand={<strong>Storefront</strong>}
-      header={<button type="button">Account</button>}
+      header={
+        <>
+          <CommandMenu
+            commands={navigationCommands(NAV)}
+            trigger="Search"
+            onNavigate={(href) => setCurrent(href.slice(1))}
+          />
+          <button type="button">Account</button>
+        </>
+      }
       sidebar={
         <AdminNav
           label="Main"
