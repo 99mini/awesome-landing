@@ -17,6 +17,7 @@ export {
 export {
   FilterBar,
   isFilterActive,
+  sameFilters,
   type DateRangeFilter,
   type FilterBarLabels,
   type FilterBarProps,
@@ -91,6 +92,12 @@ export {
 export { SettingsSection, type SettingsSectionProps } from "./form/settings-section";
 export { EmptyState, type EmptyStateProps } from "./empty-state/empty-state";
 export { Meter, type MeterProps } from "./meter/meter";
+export {
+  SavedViews,
+  type SavedView,
+  type SavedViewsLabels,
+  type SavedViewsProps,
+} from "./saved-views/saved-views";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./status/status-badge";
 export {
   Calendar,
