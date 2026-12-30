@@ -205,3 +205,41 @@ export const drawer = style({
 globalStyle('[role="menu"] [data-tone="danger"]', {
   color: `color-mix(in oklab, var(--status-danger) 70%, ${vars.color.text})`,
 });
+
+// 설정 화면 — 섹션 사이에 줄, 입력은 버튼과 같은 높이 · 테두리
+// surface 를 합치지 않는다 — surface 의 Panel 머리 규칙(첫 자식 안의 p)이 첫 섹션에만 걸린다
+export const settings = style({
+  display: "grid",
+  gap: 28,
+  padding: 24,
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: vars.radius.lg,
+  background: vars.color.surface,
+});
+
+// 설명 · 도움말 · 오류 글은 한 크기로
+globalStyle(`${settings} p`, { fontSize: 14 });
+
+export const divider = style({
+  margin: 0,
+  border: 0,
+  borderTop: `1px solid ${vars.color.border}`,
+});
+
+export const input = style({
+  minBlockSize: 36,
+  inlineSize: "100%",
+  maxInlineSize: 420,
+  paddingInline: 10,
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: vars.radius.md,
+  background: vars.color.surfaceRaised,
+  color: vars.color.text,
+  font: "inherit",
+  fontSize: 14,
+  selectors: {
+    "&:focus-visible": { outline: `2px solid ${vars.color.accent}`, outlineOffset: 1 },
+    // 라이브러리의 오류 테두리는 :where() 라 이 클래스가 덮는다 — 같은 상태 색을 다시 단다
+    '&[aria-invalid="true"]': { borderColor: "var(--status-danger)" },
+  },
+});

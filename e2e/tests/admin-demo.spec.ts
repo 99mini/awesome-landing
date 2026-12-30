@@ -184,3 +184,24 @@ test("export downloads the filtered orders with the shown columns", async ({ pag
   expect(lines).toHaveLength(shown + 1);
   expect(lines.slice(1).every((line) => line.includes(",Pending,"))).toBe(true);
 });
+
+test("settings check the fields, save, and show up in the app", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#settings`);
+  await expect(heading(page)).toHaveText("Settings");
+  const name = page.getByRole("textbox", { name: "Store name (required)" });
+  await name.fill("");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  // 오류는 입력의 설명으로 읽히고, 포커스가 그 칸으로 간다
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toHaveAccessibleDescription("Enter a store name.");
+  await expect(name).toBeFocused();
+  await name.fill("Corner Shop");
+  await page.getByRole("combobox", { name: "Order emails" }).selectOption("every");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Settings saved.")).toBeVisible();
+  await expect(name).not.toHaveAttribute("aria-invalid");
+  // 상단의 상점 이름과 활동 기록이 바뀐다
+  await expect(page.getByRole("banner").getByText("Corner Shop")).toBeVisible();
+  await page.getByRole("link", { name: "Overview" }).click();
+  await expect(page.getByText("updated 2 store settings")).toBeVisible();
+});
