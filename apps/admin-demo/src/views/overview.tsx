@@ -12,7 +12,7 @@ import {
   type DataTableColumn,
 } from "@99mini/admin-ui";
 import { useState } from "react";
-import { BarChart, DonutChart, LineChart, Sparkline } from "@99mini/admin-ui/charts";
+import { BarChart, BarList, DonutChart, LineChart, Sparkline } from "@99mini/admin-ui/charts";
 import * as css from "../app.css";
 import {
   DEMO_NOW,
@@ -39,6 +39,18 @@ const RECENT: DataTableColumn<Order>[] = [
   },
   { id: "total", header: "Total", cell: (o) => money.format(o.total), align: "end" },
 ];
+
+// 결제 매출이 큰 고객 다섯 — 주문 행에서 합친다
+function topCustomers(rows: readonly Order[]) {
+  const totals = new Map<string, number>();
+  for (const o of rows) {
+    if (o.status === "Paid") totals.set(o.customer, (totals.get(o.customer) ?? 0) + o.total);
+  }
+  return [...totals]
+    .toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 5)
+    .map(([customer, value]) => ({ id: customer, label: customer, value }));
+}
 
 const average = (rows: readonly Order[]) => {
   const paid = count(rows, "Paid");
@@ -186,6 +198,20 @@ export function OverviewView({
                 { id: "pending", label: "Pending", value: (r) => r.pending },
               ]}
               formatValue={(v) => money.format(v)}
+            />
+          </Panel>
+        </DashboardGridItem>
+        <DashboardGridItem span={2}>
+          <Panel
+            className={css.surface}
+            title="Top customers"
+            description="Paid revenue, December 1 to 28"
+          >
+            <BarList
+              label="Top customers by paid revenue"
+              items={topCustomers(orders)}
+              formatValue={(v) => money.format(v)}
+              empty="No paid orders yet."
             />
           </Panel>
         </DashboardGridItem>
