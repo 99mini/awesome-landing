@@ -247,3 +247,56 @@ export const WeekViewMovesByWeek: Story = {
     await expect(canvasElement.querySelectorAll("[data-outside]")).toHaveLength(0);
   },
 };
+
+export const AgendaListsDaysWithEvents: Story = {
+  render: (args) => (
+    <div style={{ maxWidth: 360 }}>
+      <Calendar
+        label="Team calendar"
+        locale="en-US"
+        defaultMonth="2026-11"
+        defaultValue="2026-11-18"
+        views={["month", "agenda"]}
+        defaultView="agenda"
+        events={EVENTS}
+        onEventClick={args.onEventClick}
+      />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Team calendar" });
+    // 일정이 있는 날만, 날짜 순 — 여러 날 일정은 덮는 날마다 (11월 안만)
+    const dates = within(list)
+      .getAllByRole("heading", { level: 3 })
+      .map((h) => h.querySelector("time")?.getAttribute("datetime"));
+    await expect(dates).toEqual([
+      "2026-11-04",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-18",
+      "2026-11-24",
+      "2026-11-30",
+    ]);
+    // 날짜 제목은 읽을 수 있는 날짜, 한 날의 일정은 자르지 않는다
+    await expect(
+      within(list).getByRole("heading", { name: "Wednesday, November 18, 2026" }),
+    ).toBeVisible();
+    await expect(within(list).getByText("Quarter plan")).toBeVisible();
+    await userEvent.click(within(list).getByRole("button", { name: "Design review" }));
+    await expect(args.onEventClick).toHaveBeenCalledWith(expect.objectContaining({ id: "review" }));
+
+    // 다음 달로 — 12월 1~2일의 Code freeze 만
+    await userEvent.click(canvas.getByRole("button", { name: "Next month" }));
+    await expect(canvas.getByRole("heading", { level: 2 })).toHaveTextContent("December 2026");
+    await expect(
+      within(canvas.getByRole("list", { name: "Team calendar" })).getAllByRole("heading", {
+        level: 3,
+      }),
+    ).toHaveLength(2);
+    // 일정 없는 달
+    await userEvent.click(canvas.getByRole("button", { name: "Next month" }));
+    await expect(canvas.getByText("No events this month.")).toBeVisible();
+  },
+};

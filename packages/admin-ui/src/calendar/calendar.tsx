@@ -24,7 +24,7 @@ export interface CalendarEvent {
   time?: string;
 }
 
-export type CalendarView = "month" | "week";
+export type CalendarView = "month" | "week" | "agenda";
 
 export interface CalendarLabels {
   previousMonth: string;
@@ -35,6 +35,9 @@ export interface CalendarLabels {
   view: string;
   month: string;
   week: string;
+  agenda: string;
+  /** Shown in the agenda view when the month has no events */
+  noEvents: string;
   today: string;
   /** Added to a day's accessible name when it has events */
   eventCount: (count: number) => string;
@@ -50,6 +53,8 @@ const LABELS: CalendarLabels = {
   view: "View",
   month: "Month",
   week: "Week",
+  agenda: "Agenda",
+  noEvents: "No events this month.",
   today: "Today",
   eventCount: (count) => (count === 1 ? "1 event" : `${count} events`),
   moreEvents: (count) => `${count} more`,
@@ -138,6 +143,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   );
   const [view, setView] = useControllable(viewProp, defaultView, onViewChange);
   const isWeek = view === "week";
+  const isAgenda = view === "agenda";
   // 화살표로 옮겨 다니는 날 — 달 보기에서 보이는 달 밖이면 그 달의 같은 날짜로
   const [cursor, setCursor] = useState(value ?? now);
   const active = isWeek || monthOf(cursor) === month ? cursor : clampToMonth(cursor, month);
@@ -155,6 +161,8 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
     [isWeek, anchor, weekStartsOn],
   );
   const weeks = isWeek ? [days] : Array.from({ length: 6 }, (_, w) => days.slice(w * 7, w * 7 + 7));
+  // 목록 보기는 보이는 달의 날만
+  const monthDays = isAgenda ? days.filter((date) => monthOf(date) === month) : [];
 
   const names = useMemo(() => {
     const short = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
@@ -285,98 +293,176 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
           </button>
         </div>
       </div>
-      {/* 화살표 키는 날짜 버튼들이 받는 것을 표가 한곳에서 처리한다 (이벤트 위임) */}
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-      <table
-        ref={gridRef}
-        aria-label={label}
-        data-view={view}
-        className={css.grid}
-        onKeyDown={onKeyDown}
-      >
-        <thead>
-          <tr>
-            {names.map((name) => (
-              <th key={name.long} scope="col" abbr={name.long} className={css.weekday}>
-                {name.short}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week) => (
-            <tr key={week[0]}>
-              {week.map((date) => {
-                const dayEvents = byDay.get(date) ?? [];
-                // 주 보기는 자르지 않는다
-                const shown = isWeek ? dayEvents : dayEvents.slice(0, maxEventsPerDay);
-                const hidden = dayEvents.length - shown.length;
-                const disabled = isDateDisabled?.(date) ?? false;
-                return (
-                  <td
-                    key={date}
-                    data-outside={(!isWeek && monthOf(date) !== month) || undefined}
-                    data-today={date === now || undefined}
-                    data-selected={date === value || undefined}
-                    className={cx(css.day, dayClassName)}
-                  >
-                    <button
-                      type="button"
-                      data-date={date}
-                      tabIndex={date === active ? 0 : -1}
-                      aria-pressed={date === value}
-                      aria-current={date === now ? "date" : undefined}
-                      aria-disabled={disabled || undefined}
-                      aria-label={[
-                        fullDate.format(new Date(`${date}T00:00:00Z`)),
-                        dayEvents.length > 0 && labels.eventCount(dayEvents.length),
-                      ]
-                        .filter(Boolean)
-                        .join(", ")}
-                      className={css.dayButton}
-                      onClick={() => select(date)}
-                      onFocus={() => setCursor(date)}
-                    >
-                      {Number(date.slice(8))}
-                    </button>
-                    {shown.length > 0 && (
-                      <ul className={css.events}>
-                        {shown.map((event) => (
-                          <li
-                            key={event.id}
-                            data-tone={event.tone}
-                            data-starts={event.date === date || undefined}
-                            data-ends={(event.end ?? event.date) === date || undefined}
-                            className={cx(css.event, eventClassName)}
-                          >
-                            {onEventClick ? (
-                              <button
-                                type="button"
-                                // 지금 날의 일정만 Tab 순서에 — 날짜 다음에 온다
-                                tabIndex={date === active ? 0 : -1}
-                                className={css.eventButton}
-                                onClick={() => onEventClick(event)}
+      {isAgenda ? (
+        <Agenda
+          label={label}
+          days={monthDays.filter((date) => byDay.has(date))}
+          byDay={byDay}
+          now={now}
+          dayTitle={(date) => fullDate.format(utc(date))}
+          labels={labels}
+          onEventClick={onEventClick}
+          renderEvent={renderEvent}
+          eventClassName={eventClassName}
+        />
+      ) : (
+        <>
+          {/* 화살표 키는 날짜 버튼들이 받는 것을 표가 한곳에서 처리한다 (이벤트 위임) */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
+          <table
+            ref={gridRef}
+            aria-label={label}
+            data-view={view}
+            className={css.grid}
+            onKeyDown={onKeyDown}
+          >
+            <thead>
+              <tr>
+                {names.map((name) => (
+                  <th key={name.long} scope="col" abbr={name.long} className={css.weekday}>
+                    {name.short}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {weeks.map((week) => (
+                <tr key={week[0]}>
+                  {week.map((date) => {
+                    const dayEvents = byDay.get(date) ?? [];
+                    // 주 보기는 자르지 않는다
+                    const shown = isWeek ? dayEvents : dayEvents.slice(0, maxEventsPerDay);
+                    const hidden = dayEvents.length - shown.length;
+                    const disabled = isDateDisabled?.(date) ?? false;
+                    return (
+                      <td
+                        key={date}
+                        data-outside={(!isWeek && monthOf(date) !== month) || undefined}
+                        data-today={date === now || undefined}
+                        data-selected={date === value || undefined}
+                        className={cx(css.day, dayClassName)}
+                      >
+                        <button
+                          type="button"
+                          data-date={date}
+                          tabIndex={date === active ? 0 : -1}
+                          aria-pressed={date === value}
+                          aria-current={date === now ? "date" : undefined}
+                          aria-disabled={disabled || undefined}
+                          aria-label={[
+                            fullDate.format(new Date(`${date}T00:00:00Z`)),
+                            dayEvents.length > 0 && labels.eventCount(dayEvents.length),
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                          className={css.dayButton}
+                          onClick={() => select(date)}
+                          onFocus={() => setCursor(date)}
+                        >
+                          {Number(date.slice(8))}
+                        </button>
+                        {shown.length > 0 && (
+                          <ul className={css.events}>
+                            {shown.map((event) => (
+                              <li
+                                key={event.id}
+                                data-tone={event.tone}
+                                data-starts={event.date === date || undefined}
+                                data-ends={(event.end ?? event.date) === date || undefined}
+                                className={cx(css.event, eventClassName)}
                               >
-                                {renderEvent ? renderEvent(event) : <EventText event={event} />}
-                              </button>
-                            ) : renderEvent ? (
-                              renderEvent(event)
-                            ) : (
-                              <EventText event={event} />
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {hidden > 0 && <p className={css.more}>{labels.moreEvents(hidden)}</p>}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                                {onEventClick ? (
+                                  <button
+                                    type="button"
+                                    // 지금 날의 일정만 Tab 순서에 — 날짜 다음에 온다
+                                    tabIndex={date === active ? 0 : -1}
+                                    className={css.eventButton}
+                                    onClick={() => onEventClick(event)}
+                                  >
+                                    {renderEvent ? renderEvent(event) : <EventText event={event} />}
+                                  </button>
+                                ) : renderEvent ? (
+                                  renderEvent(event)
+                                ) : (
+                                  <EventText event={event} />
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {hidden > 0 && <p className={css.more}>{labels.moreEvents(hidden)}</p>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
     </div>
+  );
+}
+
+interface AgendaProps<Event extends CalendarEvent> {
+  label: string;
+  days: readonly string[];
+  byDay: ReadonlyMap<string, readonly Event[]>;
+  now: string;
+  dayTitle: (date: string) => string;
+  labels: CalendarLabels;
+  onEventClick?: (event: Event) => void;
+  renderEvent?: (event: Event) => ReactNode;
+  eventClassName?: string;
+}
+
+/** 목록 보기 — 일정이 있는 날만, 날짜 제목 아래 그날의 일정 */
+function Agenda<Event extends CalendarEvent>({
+  label,
+  days,
+  byDay,
+  now,
+  dayTitle,
+  labels,
+  onEventClick,
+  renderEvent,
+  eventClassName,
+}: AgendaProps<Event>) {
+  if (days.length === 0) return <p className={css.agendaEmpty}>{labels.noEvents}</p>;
+  return (
+    <ol aria-label={label} className={css.agenda}>
+      {days.map((date) => (
+        <li key={date} className={css.agendaDay} data-today={date === now || undefined}>
+          <h3 className={css.agendaDate}>
+            <time dateTime={date}>{dayTitle(date)}</time>
+            {date === now && <span className={css.agendaToday}>{labels.today}</span>}
+          </h3>
+          <ul className={css.agendaEvents}>
+            {(byDay.get(date) ?? []).map((event) => (
+              <li
+                key={event.id}
+                data-tone={event.tone}
+                className={cx(css.event, css.agendaEvent, eventClassName)}
+              >
+                {onEventClick ? (
+                  <button
+                    type="button"
+                    className={css.eventButton}
+                    onClick={() => onEventClick(event)}
+                  >
+                    {renderEvent ? renderEvent(event) : <EventText event={event} />}
+                  </button>
+                ) : renderEvent ? (
+                  renderEvent(event)
+                ) : (
+                  <EventText event={event} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
   );
 }
 
