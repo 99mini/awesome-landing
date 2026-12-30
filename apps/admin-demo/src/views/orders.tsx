@@ -1,6 +1,7 @@
 import {
   ActionMenu,
   ConfirmDialog,
+  CopyButton,
   DataTable,
   DataTableColumnPicker,
   FilterBar,
@@ -371,6 +372,17 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
           <DescriptionList
             columns={2}
             items={[
+              {
+                term: "Order",
+                details: (
+                  <span className={css.copyRow}>
+                    {shown.id}
+                    <CopyButton value={shown.id} label="Copy order ID">
+                      Copy
+                    </CopyButton>
+                  </span>
+                ),
+              },
               { term: "Customer", details: shown.customer },
               {
                 term: "Status",

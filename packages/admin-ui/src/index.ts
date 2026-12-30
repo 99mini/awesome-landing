@@ -71,6 +71,7 @@ export {
   type ConfirmDialogLabels,
   type ConfirmDialogProps,
 } from "./confirm-dialog/confirm-dialog";
+export { CopyButton, type CopyButtonLabels, type CopyButtonProps } from "./copy-button/copy-button";
 export { Drawer, type DrawerLabels, type DrawerProps } from "./drawer/drawer";
 export {
   DescriptionList,
