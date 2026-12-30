@@ -158,3 +158,12 @@ test("the calendar switches to a week with timed events in order", async ({ page
   await page.getByRole("button", { name: "Next week" }).click();
   await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Dec 20 – 26, 2026");
 });
+
+test("rows per page changes how many orders a page shows", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByText("Showing 1 to 12 of 139")).toBeVisible();
+  await page.getByRole("combobox", { name: "Rows per page" }).selectOption("48");
+  await expect(page.getByText("Showing 1 to 48 of 139")).toBeVisible();
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+});
