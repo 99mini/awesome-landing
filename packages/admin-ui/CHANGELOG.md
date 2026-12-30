@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.28.0
+
+### Minor Changes
+
+- f9a6372: Add `group` to `ActionMenu` items: a separator goes where the group changes, and the arrow keys skip it.
+
 ## 0.27.0
 
 ### Minor Changes
