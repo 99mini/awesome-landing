@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./charts": "./src/charts/index.ts"
+    "./charts": "./src/charts/index.ts",
+    "./flow": "./src/flow/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"

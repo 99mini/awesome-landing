@@ -5,10 +5,10 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
-  type RefObject,
 } from "react";
 import { cx } from "../lib/cx";
 import { useControllable } from "../lib/use-controllable";
+import { useOverflows } from "../lib/use-overflows";
 import * as css from "./data-table.css";
 
 export type SortDirection = "asc" | "desc";
@@ -491,23 +491,6 @@ function usePinOffsets(
   // 잰 너비라 인라인으로 — Popover 의 left·top 과 같은 이유
   return (id: string, pin: "start" | "end"): CSSProperties =>
     pin === "start" ? { insetInlineStart: offsets[id] ?? 0 } : { insetInlineEnd: offsets[id] ?? 0 };
-}
-
-/** Whether the element's content overflows it (so it scrolls) — rechecked when it or its content resizes */
-function useOverflows(ref: RefObject<HTMLElement | null>) {
-  const [overflows, setOverflows] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () =>
-      setOverflows(el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    if (el.firstElementChild) observer.observe(el.firstElementChild);
-    return () => observer.disconnect();
-  }, [ref]);
-  return overflows;
 }
 
 function Checkbox({
