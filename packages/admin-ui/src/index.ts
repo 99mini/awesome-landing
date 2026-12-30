@@ -90,6 +90,7 @@ export {
 } from "./form/form-field";
 export { SettingsSection, type SettingsSectionProps } from "./form/settings-section";
 export { EmptyState, type EmptyStateProps } from "./empty-state/empty-state";
+export { Meter, type MeterProps } from "./meter/meter";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./status/status-badge";
 export {
   Calendar,
