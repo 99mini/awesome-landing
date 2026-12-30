@@ -1,4 +1,5 @@
 import {
+  ActionMenu,
   DataTable,
   DataTableColumnPicker,
   FilterBar,
@@ -122,6 +123,42 @@ function BulkActions({ ids, onDone, onStatusChange }: BulkActionsProps) {
   );
 }
 
+interface OrderActions {
+  open: (order: Order) => void;
+  setStatus: (ids: string[], status: OrderStatus) => void;
+}
+
+/** 행마다 붙는 작업 메뉴 — 끝에 고정, 숨길 수 없다 */
+function actionsColumn({ open, setStatus }: OrderActions): DataTableColumn<Order> {
+  return {
+    id: "actions",
+    header: "Actions",
+    pin: "end",
+    hideable: false,
+    cell: (o) => (
+      <ActionMenu
+        label={`Actions for ${o.id}`}
+        items={[
+          { id: "view", label: "View details", onSelect: () => open(o) },
+          {
+            id: "paid",
+            label: "Mark as paid",
+            disabled: o.status === "Paid",
+            onSelect: () => setStatus([o.id], "Paid"),
+          },
+          {
+            id: "refund",
+            label: "Refund",
+            tone: "danger",
+            disabled: o.status === "Refunded",
+            onSelect: () => setStatus([o.id], "Refunded"),
+          },
+        ]}
+      />
+    ),
+  };
+}
+
 // 처음에는 대기 중인 주문만 — 할 일이 있는 목록으로 연다
 const START: FilterValues = { status: ["Pending"] };
 
@@ -149,6 +186,13 @@ export function OrdersView({ orders, onOrdersChange }: OrdersViewProps) {
       `${ids.length} ${ids.length === 1 ? "order" : "orders"} marked as ${status.toLowerCase()}.`,
     );
   };
+
+  const openOrder = (order: Order) => {
+    setOpenId(order.id);
+    setShownId(order.id);
+  };
+
+  const columns = [...COLUMNS, actionsColumn({ open: openOrder, setStatus })];
 
   return (
     <>
@@ -182,14 +226,11 @@ export function OrdersView({ orders, onOrdersChange }: OrdersViewProps) {
         <DataTable
           label="Orders"
           rows={rows}
-          columns={COLUMNS}
+          columns={columns}
           getRowId={(o) => o.id}
           hiddenColumns={hidden}
           selectable
-          onRowOpen={(order) => {
-            setOpenId(order.id);
-            setShownId(order.id);
-          }}
+          onRowOpen={openOrder}
           currentRow={openId ?? undefined}
           selection={selection}
           onSelectionChange={setSelection}

@@ -86,7 +86,7 @@ test("an order opens in a drawer and can be updated there", async ({ page }) => 
   await page.goto(`${URLS.admin}/#orders`);
   const table = page.getByRole("table", { name: "Orders", exact: true });
   // 첫 행의 주문 번호 칸이 여는 버튼 (머리 줄의 정렬 버튼이 아니라)
-  const opener = table.getByRole("row").nth(1).getByRole("button");
+  const opener = table.getByRole("row").nth(1).getByRole("button", { name: /^ORD-/ });
   const id = await opener.innerText();
   await opener.click();
 
@@ -102,4 +102,20 @@ test("an order opens in a drawer and can be updated there", async ({ page }) => 
   // Esc 로 닫는다 (그 주문은 대기 목록에서 빠져 연 버튼은 이제 없다)
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
+});
+
+test("a row's action menu runs an action without opening the row", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  const table = page.getByRole("table", { name: "Orders", exact: true });
+  const trigger = table.getByRole("button", { name: /^Actions for / }).first();
+  const id = (await trigger.getAttribute("aria-label"))?.replace("Actions for ", "") ?? "";
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const menu = page.getByRole("menu", { name: `Actions for ${id}` });
+  await expect(menu.getByRole("menuitem", { name: "View details" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("1 order marked as paid.")).toBeVisible();
+  // 메뉴 버튼을 누른 것은 행 열기가 아니다
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
