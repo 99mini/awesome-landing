@@ -313,6 +313,10 @@ export function DataTable<Row>({
   const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
   const to = Math.min(total, current * pageSize);
   const sizeId = useId();
+  // 지금 크기가 목록에 없으면 끼워 넣는다 — 고르기가 실제와 다른 값을 보이지 않게
+  const sizes = pageSizeOptions
+    ? [...new Set([...pageSizeOptions, pageSize])].toSorted((a, b) => a - b)
+    : [];
 
   return (
     <div className={cx(css.root, className)}>
@@ -492,7 +496,7 @@ export function DataTable<Row>({
                   setPage(1);
                 }}
               >
-                {pageSizeOptions.map((size) => (
+                {sizes.map((size) => (
                   <option key={size} value={size}>
                     {size}
                   </option>

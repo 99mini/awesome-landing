@@ -531,3 +531,25 @@ export const RowsPerPageAndRange: StoryObj = {
     await expect(rows()).toBe(45);
   },
 };
+
+export const CurrentPageSizeIsAlwaysAnOption: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS}
+      columns={COLUMNS}
+      getRowId={(o) => o.id}
+      pageSizeOptions={[10, 50]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    // 기본 20 이 목록에 없어도 고르기는 실제 크기를 보인다
+    const select = within(canvasElement).getByRole("combobox", { name: "Rows per page" });
+    await expect(select).toHaveValue("20");
+    await expect(
+      within(select)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["10", "20", "50"]);
+  },
+};
