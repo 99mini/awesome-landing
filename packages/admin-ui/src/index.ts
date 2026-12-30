@@ -25,6 +25,8 @@ export {
   type FilterOption,
   type FilterValue,
   type FilterValues,
+  type NumberRange,
+  type NumberRangeFilter,
   type SearchFilter,
   type SelectFilter,
 } from "./filter-bar/filter-bar";

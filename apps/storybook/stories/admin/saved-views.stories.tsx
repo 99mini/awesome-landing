@@ -98,3 +98,13 @@ export const SameFiltersIgnoresOrderAndEmptyValues: StoryObj = {
     );
   },
 };
+
+export const SameFiltersKnowsNumberRanges: StoryObj = {
+  render: () => <p>sameFilters</p>,
+  play: async () => {
+    await expect(sameFilters({ t: { min: 0 } }, { t: { min: 0 } })).toBe(true);
+    await expect(sameFilters({ t: { min: 0 } }, {})).toBe(false);
+    await expect(sameFilters({ t: { min: 5, max: 10 } }, { t: { min: 5 } })).toBe(false);
+    await expect(sameFilters({ t: {} }, {})).toBe(true);
+  },
+};

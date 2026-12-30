@@ -105,3 +105,19 @@ globalStyle(`:where(${clearAll})`, {
   color: "inherit",
   textDecoration: "underline",
 });
+
+// 숫자 범위 — 최소 · 최대 두 칸을 나란히
+export const numberRange = style({ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 });
+
+export const numberField = style({ display: "grid", gap: 4, minWidth: 0 });
+
+export const numberInput = style({ minWidth: 0, width: "100%", selectors: focusRing });
+
+globalStyle(`:where(${numberInput})`, {
+  padding: "6px 8px",
+  border: "1px solid color-mix(in oklab, CanvasText 32%, transparent)",
+  borderRadius: 6,
+  background: "Canvas",
+  color: "inherit",
+  font: "inherit",
+});

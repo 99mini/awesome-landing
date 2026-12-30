@@ -21,6 +21,7 @@ import {
   type DataTableColumn,
   type FilterDefinition,
   type FilterValues,
+  type NumberRange,
 } from "@99mini/admin-ui";
 import type { DateRange } from "@99mini/interactions";
 import { useState } from "react";
@@ -94,6 +95,14 @@ const FILTERS: FilterDefinition[] = [
     options: REGIONS.map((r) => ({ value: r, label: r })),
   },
   {
+    type: "numberRange",
+    id: "total",
+    label: "Total",
+    min: 0,
+    step: 5,
+    formatValue: (v) => money.format(v),
+  },
+  {
     type: "dateRange",
     id: "placed",
     label: "Placed",
@@ -113,13 +122,16 @@ function narrow(rows: readonly Order[], values: FilterValues) {
   const status = Array.isArray(values.status) ? values.status : [];
   const region = typeof values.region === "string" ? values.region : "";
   const placed = (values.placed ?? {}) as DateRange;
+  const total = (values.total ?? {}) as NumberRange;
   return rows.filter(
     (o) =>
       (!q || `${o.id} ${o.customer}`.toLowerCase().includes(q)) &&
       (!status.length || status.includes(o.status)) &&
       (!region || o.region === region) &&
       (!placed.start || o.placed >= placed.start) &&
-      (!placed.end || o.placed <= placed.end),
+      (!placed.end || o.placed <= placed.end) &&
+      (total.min === undefined || o.total >= total.min) &&
+      (total.max === undefined || o.total <= total.max),
   );
 }
 
