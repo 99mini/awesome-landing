@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.27.0
+
+### Minor Changes
+
+- ce8ef5e: Add `collapsible` to `Panel`: the title becomes a disclosure button that shows and hides the body, with `open` / `defaultOpen` / `onOpenChange`.
+
 ## 0.26.0
 
 ### Minor Changes
