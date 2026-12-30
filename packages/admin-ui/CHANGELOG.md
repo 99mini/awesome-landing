@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.21.0
+
+### Minor Changes
+
+- 0b13bb2: Add expandable rows to `DataTable`: `renderExpanded(row)` adds a toggle before each row and shows the content in a full-width row under it, with `expanded` / `defaultExpanded` / `onExpandedChange`.
+
 ## 0.20.0
 
 ### Minor Changes
