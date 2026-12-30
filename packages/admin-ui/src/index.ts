@@ -59,6 +59,11 @@ export {
 } from "./command-menu/command-menu";
 export { formatShortcut, useShortcuts, type Shortcut } from "./command-menu/shortcuts";
 export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from "./action-menu/action-menu";
+export {
+  ConfirmDialog,
+  type ConfirmDialogLabels,
+  type ConfirmDialogProps,
+} from "./confirm-dialog/confirm-dialog";
 export { Drawer, type DrawerLabels, type DrawerProps } from "./drawer/drawer";
 export {
   DescriptionList,

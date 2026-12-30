@@ -243,3 +243,27 @@ export const input = style({
     '&[aria-invalid="true"]': { borderColor: "var(--status-danger)" },
   },
 });
+
+// 확인 창 — 면은 테마 토큰, 버튼은 다른 버튼과 같은 높이 · 모양
+export const confirm = style({
+  background: vars.color.surface,
+  color: vars.color.text,
+  borderColor: vars.color.border,
+  borderRadius: vars.radius.lg,
+});
+
+globalStyle(`${confirm} button`, {
+  minBlockSize: 36,
+  paddingInline: 12,
+  borderColor: vars.color.border,
+  borderRadius: vars.radius.md,
+  background: vars.color.surfaceRaised,
+  fontSize: 14,
+  fontWeight: 500,
+});
+
+// 되돌릴 수 없는 확인 버튼 — 메뉴의 위험 항목과 같은 색 규칙
+globalStyle(`${confirm} button[data-tone="danger"]`, {
+  borderColor: "var(--status-danger)",
+  color: `color-mix(in oklab, var(--status-danger) 70%, ${vars.color.text})`,
+});
