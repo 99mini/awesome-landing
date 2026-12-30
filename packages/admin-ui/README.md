@@ -120,7 +120,7 @@ import { DataTable, DescriptionList, Drawer } from "@99mini/admin-ui";
 </Drawer>;
 ```
 
-- `Drawer` is a side panel on the native modal `<dialog>`: focus stays inside, Esc and the close button close it, so does a press on the backdrop, the page behind is inert and stops scrolling, and focus returns to the control that opened it. `title` names the dialog; `description`, `footer` and `side` (`end` or `start`) are optional. It slides in with a CSS transition and appears at once with reduced motion.
+- `Drawer` is a side panel on the native modal `<dialog>`: focus stays inside, Esc and the close button close it, so does a press on the backdrop, the page behind is inert and stops scrolling, and focus returns to the control that opened it. `title` names the dialog; `description`, `footer` and `side` (`end` or `start`) are optional. `size="large"` makes it 720px wide instead of 480px, for tables or two-column forms; either way it stays 32px narrower than the screen. It slides in with a CSS transition and appears at once with reduced motion.
 - Keep the last opened record in its own state while `open` goes false, so the panel keeps its content as it slides away.
 - `DescriptionList` shows fields as `dt` / `dd` pairs; `columns` sets how many side by side.
 

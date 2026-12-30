@@ -21,6 +21,7 @@ export const root = style({
   overflow: "hidden",
   selectors: {
     '&[data-side="start"]': { insetInlineStart: 0, insetInlineEnd: "auto" },
+    '&[data-size="large"]': { width: "min(720px, calc(100% - 32px))" },
   },
 });
 

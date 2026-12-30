@@ -21,6 +21,8 @@ export interface DrawerProps {
   footer?: ReactNode;
   /** Edge it slides in from (default `end`: the right in left-to-right text) */
   side?: "start" | "end";
+  /** `medium` 480px (default) or `large` 720px for tables and wide forms; never wider than the screen less 32px */
+  size?: "medium" | "large";
   labels?: Partial<DrawerLabels>;
   className?: string;
   bodyClassName?: string;
@@ -39,6 +41,7 @@ export function Drawer({
   children,
   footer,
   side = "end",
+  size = "medium",
   labels: labelOverrides,
   className,
   bodyClassName,
@@ -63,6 +66,7 @@ export function Drawer({
     <dialog
       ref={ref}
       data-side={side}
+      data-size={size}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cx(css.root, className)}
