@@ -227,3 +227,67 @@ export const UncontrolledWithDefaults: StoryObj = {
     await expect(chips.getByRole("button", { name: "Remove Status filter" })).toHaveFocus();
   },
 };
+
+const money = (v: number) => `$${v}`;
+
+function TotalFilter() {
+  const [values, setValues] = useState<FilterValues>({});
+  return (
+    <>
+      <FilterBar
+        label="Order filters"
+        filters={[{ type: "numberRange", id: "total", label: "Total", min: 0, formatValue: money }]}
+        values={values}
+        onValuesChange={setValues}
+      />
+      <output>{JSON.stringify(values.total ?? null)}</output>
+    </>
+  );
+}
+
+export const NumberRangeFromAndTo: StoryObj = {
+  render: () => <TotalFilter />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Total" }));
+    const group = canvas.getByRole("group", { name: "Total" });
+    const min = within(group).getByRole("spinbutton", { name: "Min" });
+    const max = within(group).getByRole("spinbutton", { name: "Max" });
+    // 한쪽만 — 열린 범위, 0 도 값이다 (요약은 필터 버튼과 칩 둘 다에 나온다)
+    await userEvent.type(min, "0");
+    await expect(canvas.getByText('{"min":0}')).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Total: ≥ $0" })).toBeInTheDocument();
+    await userEvent.clear(min);
+    await userEvent.type(min, "50");
+    await userEvent.type(max, "200");
+    await expect(canvas.getByText('{"min":50,"max":200}')).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Total: $50 – $200" })).toBeInTheDocument();
+    await userEvent.clear(min);
+    await expect(canvas.getByRole("button", { name: "Total: ≤ $200" })).toBeInTheDocument();
+    // 둘 다 비우면 꺼진다
+    await userEvent.clear(max);
+    await expect(canvas.getByText("null")).toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: "Remove Total filter" })).toBeNull();
+  },
+};
+
+function PresetTotal() {
+  const [values, setValues] = useState<FilterValues>({ total: { min: 50 } });
+  return (
+    <FilterBar
+      label="Order filters"
+      filters={[{ type: "numberRange", id: "total", label: "Total", formatValue: money }]}
+      values={values}
+      onValuesChange={setValues}
+    />
+  );
+}
+
+export const NumberRangeChipClears: StoryObj = {
+  render: () => <PresetTotal />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Remove Total filter" }));
+    await expect(canvas.getByRole("button", { name: "Total" })).toBeInTheDocument();
+  },
+};

@@ -179,7 +179,8 @@ const [values, setValues] = useState<FilterValues>({});
 - Search: a search field; its value is a string.
 - Select: a Popover with the options; single select (`Select` from `@99mini/interactions`, with an "Any" option) gives a string, `multiple` gives a checklist and a `string[]`.
 - Date range: a Popover with `DateRangePicker` fields and your `presets`; the value is `{ start?, end? }` in `YYYY-MM-DD`.
-- Active select and date filters show as chips with a remove button, and "Clear filters" turns every filter off. Filter buttons summarize their value too.
+- Number range: `{ type: "numberRange", id, label, min?, max?, step?, formatValue? }` shows "Min" and "Max" number inputs in a Popover. The value is `{ min?, max? }` (numbers, and 0 counts); leave one empty for an open end. Buttons and chips read "$50 – $200", "≥ $50" or "≤ $200" with `formatValue`.
+- Active select, date and number filters show as chips with a remove button, and "Clear filters" turns every filter off. Filter buttons summarize their value too.
 - Wrapped in a `<search>` landmark named by `label`. Extra controls (such as `DataTableColumnPicker`) go in `children`.
 - Every built-in text is in `labels`.
 

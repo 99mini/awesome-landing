@@ -41,10 +41,29 @@ export interface DateRangeFilter extends FilterBase {
   max?: string;
 }
 
-export type FilterDefinition = SearchFilter | SelectFilter | DateRangeFilter;
+export interface NumberRangeFilter extends FilterBase {
+  type: "numberRange";
+  /** Lowest and highest values the inputs accept */
+  min?: number;
+  max?: number;
+  step?: number;
+  /** Formats the numbers in the button and chip, such as currency */
+  formatValue?: (value: number) => string;
+}
 
-/** `string` for search and single select, `string[]` for multiple select, `DateRange` for date ranges */
-export type FilterValue = string | readonly string[] | DateRange;
+export type FilterDefinition = SearchFilter | SelectFilter | DateRangeFilter | NumberRangeFilter;
+
+/** A range of numbers; a missing end is open */
+export interface NumberRange {
+  min?: number;
+  max?: number;
+}
+
+/**
+ * `string` for search and single select, `string[]` for multiple select, `DateRange` for date
+ * ranges, `NumberRange` for number ranges
+ */
+export type FilterValue = string | readonly string[] | DateRange | NumberRange;
 
 export type FilterValues = Readonly<Record<string, FilterValue | undefined>>;
 
@@ -65,6 +84,13 @@ export interface FilterBarLabels {
   rangeSeparator: string;
   /** Stands in for a missing start or end date */
   openDate: string;
+  /** Labels of a number range's inputs */
+  minimum: string;
+  maximum: string;
+  /** Summary of a number range with only a lowest value, e.g. "≥ $50" */
+  atLeast: (value: string) => string;
+  /** Summary of a number range with only a highest value, e.g. "≤ $200" */
+  atMost: (value: string) => string;
 }
 
 const LABELS: FilterBarLabels = {
@@ -77,6 +103,10 @@ const LABELS: FilterBarLabels = {
   endDate: "To",
   rangeSeparator: " – ",
   openDate: "…",
+  minimum: "Min",
+  maximum: "Max",
+  atLeast: (value) => `≥ ${value}`,
+  atMost: (value) => `≤ ${value}`,
 };
 
 export interface FilterBarProps {
@@ -99,12 +129,23 @@ export interface FilterBarProps {
 
 const EMPTY: FilterValues = {};
 
-/** Whether a filter value narrows anything: a non-empty string, a non-empty list, or a range with a date */
+/**
+ * Whether a filter value narrows anything: a non-empty string, a non-empty list, a range with a
+ * date, or a range with a number (0 counts)
+ */
 export function isFilterActive(value: FilterValue | undefined): boolean {
   if (value === undefined) return false;
   if (typeof value === "string") return value.trim() !== "";
   if (isList(value)) return value.length > 0;
+  if (isNumberRange(value)) return isNumber(value.min) || isNumber(value.max);
   return Boolean(value.start || value.end);
+}
+
+const isNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+
+function isNumberRange(value: FilterValue): value is NumberRange {
+  return typeof value === "object" && !isList(value) && ("min" in value || "max" in value);
 }
 
 /**
@@ -126,7 +167,13 @@ export function sameFilters(a: FilterValues, b: FilterValues): boolean {
       if (!isList(x) || !isList(y)) return false;
       const set = new Set(x);
       if (set.size !== new Set(y).size || !y.every((v) => set.has(v))) return false;
-    } else if ((x.start ?? "") !== (y.start ?? "") || (x.end ?? "") !== (y.end ?? "")) return false;
+    } else if (isNumberRange(x) || isNumberRange(y)) {
+      const [p, q] = [asNumbers(x), asNumbers(y)];
+      if (p.min !== q.min || p.max !== q.max) return false;
+    } else {
+      const [p, q] = [asRange(x), asRange(y)];
+      if ((p.start ?? "") !== (q.start ?? "") || (p.end ?? "") !== (q.end ?? "")) return false;
+    }
   }
   return true;
 }
@@ -138,7 +185,15 @@ function isList(value: FilterValue): value is readonly string[] {
 const asText = (value: FilterValue | undefined) => (typeof value === "string" ? value : "");
 const asList = (value: FilterValue | undefined) => (value && isList(value) ? value : []);
 const asRange = (value: FilterValue | undefined): DateRange =>
-  value && typeof value === "object" && !isList(value) ? value : {};
+  value && typeof value === "object" && !isList(value) && !isNumberRange(value) ? value : {};
+// 숫자가 아닌 끝(NaN 등)은 열린 끝으로
+const asNumbers = (value: FilterValue | undefined): NumberRange => {
+  if (!value || !isNumberRange(value)) return {};
+  return {
+    min: isNumber(value.min) ? value.min : undefined,
+    max: isNumber(value.max) ? value.max : undefined,
+  };
+};
 
 /**
  * Search, select and date range filters in one row, with chips for the active ones and a button
@@ -175,8 +230,15 @@ export function FilterBar({
     target?.focus();
   };
 
-  const summary = (filter: SelectFilter | DateRangeFilter): string => {
+  const summary = (filter: SelectFilter | DateRangeFilter | NumberRangeFilter): string => {
     const value = values[filter.id];
+    if (filter.type === "numberRange") {
+      const { min, max } = asNumbers(value);
+      const format = filter.formatValue ?? String;
+      if (min !== undefined && max !== undefined)
+        return `${format(min)}${labels.rangeSeparator}${format(max)}`;
+      return min !== undefined ? labels.atLeast(format(min)) : labels.atMost(format(max ?? 0));
+    }
     if (filter.type === "dateRange") {
       const { start, end } = asRange(value);
       return `${start ?? labels.openDate}${labels.rangeSeparator}${end ?? labels.openDate}`;
@@ -188,7 +250,9 @@ export function FilterBar({
 
   // 검색은 입력란에 이미 보이니 칩을 만들지 않는다
   const active = filters.filter((f) => isFilterActive(values[f.id]));
-  const chips = active.filter((f): f is SelectFilter | DateRangeFilter => f.type !== "search");
+  const chips = active.filter(
+    (f): f is SelectFilter | DateRangeFilter | NumberRangeFilter => f.type !== "search",
+  );
 
   return (
     <search ref={rootRef} aria-label={label} className={cx(css.root, className)}>
@@ -238,6 +302,13 @@ export function FilterBar({
                     ))}
                   </Select.Root>
                 )
+              ) : filter.type === "numberRange" ? (
+                <NumberRangeFields
+                  filter={filter}
+                  value={asNumbers(values[filter.id])}
+                  labels={labels}
+                  onChange={(next) => setValue(filter.id, next)}
+                />
               ) : (
                 <DateRangePicker.Root
                   value={asRange(values[filter.id])}
@@ -352,6 +423,47 @@ function CheckList({
           </label>
         );
       })}
+    </fieldset>
+  );
+}
+
+function NumberRangeFields({
+  filter,
+  value,
+  labels,
+  onChange,
+}: {
+  filter: NumberRangeFilter;
+  value: NumberRange;
+  labels: FilterBarLabels;
+  onChange: (value: NumberRange | undefined) => void;
+}) {
+  // 빈 칸은 그쪽 끝을 연다 — 둘 다 비면 필터가 꺼진다
+  const set = (end: "min" | "max", text: string) => {
+    const number = text.trim() === "" ? undefined : Number(text);
+    const next = { ...value, [end]: Number.isFinite(number) ? number : undefined };
+    onChange(isNumber(next.min) || isNumber(next.max) ? next : undefined);
+  };
+  return (
+    <fieldset className={css.fieldset}>
+      <legend className={css.legend}>{filter.label}</legend>
+      <div className={css.numberRange}>
+        {(["min", "max"] as const).map((end) => (
+          <label key={end} className={css.numberField}>
+            {end === "min" ? labels.minimum : labels.maximum}
+            <input
+              type="number"
+              inputMode="decimal"
+              min={filter.min}
+              max={filter.max}
+              step={filter.step}
+              value={value[end] ?? ""}
+              className={css.numberInput}
+              onChange={(event) => set(end, event.target.value)}
+            />
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }
