@@ -29,13 +29,15 @@ export const EveryTone: StoryObj = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    for (const { label } of TONES) await expect(canvas.getByText(label)).toBeVisible();
+    await Promise.all(TONES.map(({ label }) => expect(canvas.getByText(label)).toBeVisible()));
     // 색만으로 전하지 않는다 — tone 마다 아이콘 모양이 다르다
     const shapes = [...canvasElement.querySelectorAll("svg")].map((svg) => svg.innerHTML);
     await expect(new Set(shapes).size).toBe(TONES.length);
     // 아이콘은 장식, 이름은 글자
-    for (const svg of canvasElement.querySelectorAll("svg"))
-      await expect(svg).toHaveAttribute("aria-hidden", "true");
+    const hidden = [...canvasElement.querySelectorAll("svg")].map((svg) =>
+      svg.getAttribute("aria-hidden"),
+    );
+    await expect(hidden).toEqual(TONES.map(() => "true"));
   },
 };
 
