@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.10.1
+
+### Patch Changes
+
+- 6b31776: Opening a `DataTable` row by pressing it now moves focus to the row's open button, so closing a `Drawer` returns focus to the row instead of the page. `ActionMenu` lines up with the button's left edge in right-to-left text.
+
 ## 0.10.0
 
 ### Minor Changes
