@@ -1,4 +1,4 @@
-import { FlowView, type FlowEdge, type FlowNode } from "@99mini/admin/flow";
+import { FlowView, type FlowEdge, type FlowNode } from "@99mini/admin-ui/flow";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";

@@ -4,7 +4,7 @@
 
 - 툴 버전은 mise(`mise.toml`)로 관리. corepack 사용 안 함.
 - 상대 import 에 `.ts`/`.tsx` 확장자를 붙이지 않는다 (`allowImportingTsExtensions` 를 꺼 두어 tsc 가 막는다).
-  빌드되는 패키지(`@99mini/interactions`·`@99mini/admin`)의 `.d.ts` 는 build 가 `scripts/dts-extensions.mjs` 로 상대 경로에 `.js` 를 붙인다 (node16/nodenext 사용자용, `check:package` 가 확인).
+  빌드되는 패키지(`@99mini/interactions`·`@99mini/admin-ui`)의 `.d.ts` 는 build 가 `scripts/dts-extensions.mjs` 로 상대 경로에 `.js` 를 붙인다 (node16/nodenext 사용자용, `check:package` 가 확인).
 - 파일명은 kebab-case (`interaction-modal.tsx`, `use-selected-interaction.ts`). oxlint `unicorn/filename-case` 가 error 로 검사한다. 컴포넌트 이름(export)은 PascalCase 그대로.
 - 의존성 추가 시 `pnpm-workspace.yaml` catalog 에 버전을 넣고 패키지에선 `"catalog:"`.
 - 애니메이션은 `motion/react` import. 모든 인터랙션은 동작 줄이기 대응 — `lib/reduced-motion` 의 `useReduceMotion` 을 쓴다
@@ -21,23 +21,23 @@
 - 새 Vite 앱은 `vanillaExtractPlugin()` 필수. 워크스페이스 패키지의 `.css.ts` 는 앱 플러그인이 컴파일한다.
   또 `resolve.conditions: ["source", ...defaultClientConditions]` 를 넣는다 — `@99mini/interactions` 의 exports 는
   `source` 조건이면 소스, 아니면 빌드 결과(`dist`)로 풀린다 (tsconfig.base 의 `customConditions` 도 같은 이유).
-- `@99mini/interactions` 는 바깥에서 쓸 수 있게 빌드된다(`vite build` + `tsc`, CSS 는 `@layer awesome` 로 감쌈).
-  npm 공개 패키지다 — 사용자에게 보이는 변경(`index.ts` export, props, CSS 변수, 동작, 타입)이 있으면 `pnpm changeset` 으로
+- `@99mini/interactions` 와 `@99mini/admin-ui` 는 바깥에서 쓸 수 있게 빌드된다(`vite build` + `tsc`, CSS 는 `@layer awesome` 로 감쌈).
+  둘 다 npm 공개 패키지다 (목록은 `scripts/release-packages.mjs`) — 사용자에게 보이는 변경(`index.ts` export, props, CSS 변수, 동작, 타입)이 있으면 `pnpm changeset` 으로
   `.changeset/*.md` 를 더한다 (단계와 영어 설명, CHANGELOG 에 그대로 실린다). `version`·`CHANGELOG.md` 는 직접 고치지 않는다.
   `pnpm check:package` 가 tarball 내용을 확인한다(CI).
   배포: PR 에는 changeset 만 둔다 (Release preview 워크플로가 나갈 버전을 댓글로 알린다). 병합되면 Release 워크플로가
-  main 에서 `changeset version` 으로 `chore(interactions): <버전> [skip ci]` 커밋을 main 에 더하고
+  main 에서 `changeset version` 으로 `chore(release): <패키지> <버전>, … [skip ci]` 커밋을 main 에 더하고
   (ruleset 우회 배포 키 `RELEASE_DEPLOY_KEY` 로 푸시) 정식(latest · 태그 · GitHub Release,
-  본문에 직전 정식 태그부터의 PR 목록)으로 낸다 — PR 끼리 version 이 충돌하지 않는다. 그 밖에 패키지를 바꾼 병합은 canary.
+  본문에 직전 정식 태그부터의 PR 목록)으로 낸다 — PR 끼리 version 이 충돌하지 않는다. 그 밖에 패키지를 바꾼 병합은 바뀐 패키지만 canary.
+  태그는 interactions `v<버전>`, admin-ui `admin-ui-v<버전>`. 새 패키지의 첫 버전은 손으로 낸다 (README 의 npm 배포 — Trusted Publisher 는 있는 패키지에만 등록된다).
   공개 규칙: props 타입은 `<Name>Props` 로 export, 문서 주석(`/** */`)은 영어(타입 선언에 실려 npm 사용자에게 보인다, `//` 는 한국어 가능).
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
   `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 — 컴포넌트 구조 스타일을
   바꾸면 Tailwind 클래스가 여전히 덮어쓰는지 거기서 본다.
-- `packages/admin`(`@99mini/admin`, #60)은 관리자 대시보드 부품. interactions 와 같은 방식으로 빌드된다(진입점 셋, `@layer awesome`,
-  `@99mini/interactions` 는 묶지 않는 의존성 — `scripts/vite-lib-plugins.mjs` 를 함께 쓴다). 아직 `private` 이라 배포·changeset 은 없고
-  저장소 안에서는 `source` 조건으로 소스를 쓴다. `check:package` 가 tarball 을 미리 검사한다 (private·CHANGELOG 는 공개할 때).
+- `packages/admin-ui`(`@99mini/admin-ui`, #60)은 관리자 대시보드 부품. 진입점 셋(`.`·`/charts`·`/flow`),
+  `@99mini/interactions` 는 묶지 않는 의존성 — 빌드 설정은 `scripts/vite-lib-plugins.mjs` 를 함께 쓴다. changeset · 배포 규칙은 위와 같다.
   공개 규칙(`<Name>Props`·영어 문서 주석·`labels`)과 구조 스타일만 두는 방식(`:where()` 기본값, 시스템 색)은 interactions 와 같다.
-  무거운 의존성(차트·플로우)은 base 진입점에 넣지 않고 하위 경로로 (차트는 `@99mini/admin/charts`, 흐름도는 `@99mini/admin/flow`, 둘 다 라이브러리 없는 SVG).
+  무거운 의존성(차트·플로우)은 base 진입점에 넣지 않고 하위 경로로 (차트는 `@99mini/admin-ui/charts`, 흐름도는 `@99mini/admin-ui/flow`, 둘 다 라이브러리 없는 SVG).
   차트만은 계열 색이 필요해 `--chart-1…8` 기본 팔레트를 둔다 — 바꿀 때는 dataviz 검증기로 라이트·다크 둘 다 확인. 검사는 Storybook `stories/admin/`.
 - 첫 화면에 바로 보일 수 있는 인터랙션은 `useInView` 로 `animate` 값을 바꾸지 말고 `whileInView` 를 쓴다 —
   LazyMotion 기능 묶음이 늦게 오면 그 전에 바뀐 animate 를 놓친다. `animate()` 직접 호출은 엔진을 첫 로드로 끌어온다.

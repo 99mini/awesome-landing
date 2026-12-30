@@ -1,28 +1,24 @@
-// 사용법: pnpm check:package [패키지 이름...]   (기본: 빌드되는 패키지 전부)
+// 사용법: pnpm check:package [패키지...]   (기본: scripts/release-packages.mjs 의 패키지 전부)
 // npm 에 올라갈 tarball 을 실제로 만들어, 공개돼도 되는 것만 들어 있는지 확인한다.
-// 아직 private 인 패키지(@99mini/admin)도 같은 검사를 하되, private 과 CHANGELOG 는 공개할 때 본다.
+// 첫 버전 전(0.0.0)인 패키지는 CHANGELOG 가 아직 없어 그것만 건너뛴다 — Release 는 version 을 만든 뒤 검사한다.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { PACKAGES, findPackage } from "./release-packages.mjs";
 
 const root = resolve(new URL("..", import.meta.url).pathname);
-const PACKAGES = {
-  "@99mini/interactions": "packages/interactions",
-  "@99mini/admin": "packages/admin",
-};
 const names = process.argv.slice(2);
-for (const name of names) if (!(name in PACKAGES)) throw new Error(`모르는 패키지: ${name}`);
 const problems = [];
 
-for (const name of names.length > 0 ? names : Object.keys(PACKAGES)) check(name);
+for (const pkg of names.length > 0 ? names.map(findPackage) : PACKAGES) check(pkg.name, pkg.dir);
 
 for (const problem of problems) console.error(`✘ ${problem}`);
 if (problems.length > 0) process.exit(1);
 
-function check(name) {
-  const source = JSON.parse(readFileSync(join(root, PACKAGES[name], "package.json"), "utf8"));
-  const unpublished = source.private === true;
+function check(name, packageDir) {
+  const source = JSON.parse(readFileSync(join(root, packageDir, "package.json"), "utf8"));
+  const unpublished = source.version === "0.0.0";
   const dir = mkdtempSync(join(tmpdir(), "package-check-"));
   const expect = (ok, message) => ok || problems.push(`${name}: ${message}`);
 
@@ -57,7 +53,7 @@ function check(name) {
       manifest.repository?.url === "git+https://github.com/99mini/awesome-landing.git",
       "repository.url 이 GitHub 저장소와 다르다",
     );
-    if (!unpublished) expect(!manifest.private, "private 이라 배포되지 않는다");
+    expect(!manifest.private, "private 이라 배포되지 않는다");
     expect(!manifest.devDependencies && !manifest.scripts, "개발용 항목이 남아 있다");
 
     // exports 가 가리키는 파일이 모두 있고, 저장소 안에서만 쓰는 조건·경로는 없다
@@ -125,7 +121,7 @@ function check(name) {
 
     if (!problems.some((p) => p.startsWith(`${name}: `)))
       console.log(
-        `✔ ${manifest.name}@${manifest.version} (파일 ${files.length}개)${unpublished ? " — private, 공개 전 검사" : ""}`,
+        `✔ ${manifest.name}@${manifest.version} (파일 ${files.length}개)${unpublished ? " — 첫 버전 전 (CHANGELOG 는 version 뒤에)" : ""}`,
       );
   } finally {
     rmSync(dir, { recursive: true, force: true });

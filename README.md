@@ -1,7 +1,7 @@
 # awesome-landing
 
 **데모:** [갤러리](https://99mini.github.io/awesome-landing/) · [Storybook](https://99mini.github.io/awesome-landing/storybook/) · 랜딩 [Aurora](https://99mini.github.io/awesome-landing/landings/aurora/), [Editorial](https://99mini.github.io/awesome-landing/landings/editorial/), [Index](https://99mini.github.io/awesome-landing/landings/index/), [Ochre](https://99mini.github.io/awesome-landing/landings/ochre/)  
-**npm:** [`@99mini/interactions`](https://www.npmjs.com/package/@99mini/interactions)
+**npm:** [`@99mini/interactions`](https://www.npmjs.com/package/@99mini/interactions), [`@99mini/admin-ui`](https://www.npmjs.com/package/@99mini/admin-ui)
 
 멋진 랜딩 페이지 예제와 재사용 가능한 UX 인터랙션 모음.
 
@@ -26,7 +26,7 @@ pnpm dev:all        # 갤러리 + 모든 랜딩 동시 실행
 │  └─ aurora/               #   landing.json(메타·포트) 으로 갤러리에 자동 노출 (:5200~)
 ├─ packages/
 │  ├─ theme/                # @awesome/theme — 디자인 토큰(--al-*) + 공통 reset
-│  ├─ admin/                # @99mini/admin — 관리자 대시보드 부품 (#60, 아직 private · 소스로만 씀)
+│  ├─ admin-ui/             # @99mini/admin-ui — 관리자 대시보드 부품 (#60)
 │  └─ interactions/         # @99mini/interactions — 재사용 인터랙션 컴포넌트
 │     └─ src/<slug>/
 │        ├─ <slug>.tsx      #   실제 구현 (index.ts 에서 export)
@@ -78,7 +78,9 @@ CSS 는 `@layer awesome` 안에 있어서, 쓰는 쪽의 클래스가 우선순�
 Tailwind 에서 `layer(...)` 없이 가져오면 `awesome` 레이어가 utilities 뒤에 선언되어 패키지 스타일이 이긴다 — `examples/tailwind` 와
 `e2e/tests/tailwind.spec.ts` 가 이것을 확인한다.
 
-## npm 배포 (`@99mini/interactions`)
+## npm 배포 (`@99mini/interactions`, `@99mini/admin-ui`)
+
+두 패키지는 같은 방식으로 나간다. 목록은 `scripts/release-packages.mjs` 하나에 있다.
 
 배포물은 빌드 결과(JS · 타입 · CSS)와 README · LICENSE · CHANGELOG 뿐이다. 레지스트리·데모·소스 경로는 저장소 안에서만 쓰이고
 (`publishConfig.exports` 가 지운다), 개발용 항목은 `.pnpmfile.mjs` 가 뺀다. `pnpm check:package` 가 tarball 을 만들어 확인한다 (CI).
@@ -90,26 +92,46 @@ version 과 `CHANGELOG.md` 는 직접 고치지 않는다.
 PR 에는 changeset 만 둔다. `.github/workflows/release-preview.yml` 이 병합되면 나갈 버전을 PR 댓글로 알린다
 (같은 댓글을 고쳐 쓴다. changeset 이 없는 PR 에는 달지 않는다).
 병합되면 `.github/workflows/release.yml` 이 main 에서 `changeset version` 을 돌려 version · CHANGELOG 커밋
-(`chore(interactions): <버전>`)을 main 에 더하고 정식으로 낸다. 배포는 하나씩 차례로 돌고 버전은 병합된 뒤의 main 에서 정하므로,
+(`chore(release): interactions <버전>, admin-ui <버전>` — 오른 패키지만)을 main 에 더하고 오른 패키지마다 정식으로 낸다.
+interactions 가 minor·major 로 오르면 admin-ui 도 의존 범위(`^`)를 맞추려고 patch 로 함께 오른다. 배포는 하나씩 차례로 돌고 버전은 병합된 뒤의 main 에서 정하므로,
 여러 PR 에 changeset 이 있어도 서로 충돌하지 않는다 (먼저 병합된 것이 먼저 나간다). 그사이 main 이 앞서가면 version 커밋을
 그 위로 옮겨 푸시한다. main 은 ruleset 이 PR 로만 받으므로 이 푸시는 우회 목록에 든 쓰기 배포 키(secret `RELEASE_DEPLOY_KEY`)로 하고,
 커밋에 `[skip ci]` 를 붙여 워크플로를 다시 깨우지 않는다. 푸시하지 못하면 아무것도 내지 않고 실패로 끝난다 (고친 뒤 Release 를 다시 돌린다). GitHub Release 본문은 CHANGELOG 의 그 버전에 직전 정식 태그부터 이번 태그까지 병합된 PR 목록과
-비교 링크(`v<이전>...v<이번>`)가 붙는다.
+비교 링크(`v<이전>...v<이번>`)가 붙는다. 저장소의 "Latest" 표시는 interactions 의 Release 만 가져간다.
 
-| 병합한 것                                  | 배포                                                                                                                  |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| changeset 이 든 PR                         | 정식: npm `latest`, 태그 `v<버전>`, GitHub Release (본문은 CHANGELOG 의 그 버전 + PR 목록)                            |
-| 그 밖에 `packages/interactions` 를 바꾼 PR | canary: npm `<다음 버전>-canary.<커밋 8자리>` (`npm i @99mini/interactions@canary`), 태그 `v<다음 버전>-<커밋 8자리>` |
+| 병합한 것                | 배포                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| changeset 이 든 PR       | 오른 패키지마다 정식: npm `latest`, 태그, GitHub Release (본문은 CHANGELOG 의 그 버전 + PR 목록) |
+| 그 밖에 패키지를 바꾼 PR | 바뀐 패키지만 canary: npm `<다음 버전>-canary.<커밋 8자리>` (`npm i <패키지>@canary`), 태그      |
 
-어느 쪽인지는 version 을 올린 뒤 태그 `v<버전>` 이 이미 있는지로 정한다(`scripts/release-plan.mjs`). canary 는 다음 패치
-(`<지금 버전의 다음 패치>-canary.…` — 이미 나간 정식보다 낮아지지 않게). 실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run).
+태그는 interactions 가 `v<버전>`(canary `v<다음 버전>-<커밋 8자리>`), admin-ui 가 `admin-ui-v<버전>`(canary `admin-ui-v<다음 버전>-<커밋 8자리>`).
+어느 쪽인지는 version 을 올린 뒤 그 태그가 이미 있는지로 정한다(`scripts/release-plan.mjs`). canary 는 다음 패치
+(`<지금 버전의 다음 패치>-canary.…` — 이미 나간 정식보다 낮아지지 않게)이고, 그 패키지의 마지막 태그 뒤로 패키지 폴더나
+빌드에 쓰이는 공유 파일(`scripts/vite-lib-plugins.mjs` · `scripts/dts-extensions.mjs` · `pnpm-workspace.yaml`)이 바뀌었을 때만 낸다.
+실패한 배포는 Actions → Release → Run workflow 로 다시 돌린다(기본은 dry-run). 이미 npm 에 있는 버전은 다시 올리지 않고 태그 · Release 만 이어서 만든다.
 
-토큰은 쓰지 않는다. npmjs.com 의 패키지 Settings → Trusted publishing → GitHub Actions 에 한 번 등록한다:
+토큰은 쓰지 않는다. npmjs.com 의 패키지 Settings → Trusted publishing → GitHub Actions 에 패키지마다 한 번 등록한다:
 `99mini` / `awesome-landing` / `release.yml`, Environment 는 비우고 Allowed actions 에서 `npm publish` 를 켠다.
 
 - 등록하고 2일 안에 배포에 성공해야 한다(아니면 만료) — 배포 직전에 등록한다.
 - `package.json` 의 `repository.url` 이 이 저장소와 정확히 같아야 한다 (`check:package` 가 확인).
 - 배포에 성공하면 Settings → Publishing access 에서 2FA 를 요구하고 토큰을 막는다.
+
+### 새 패키지의 첫 배포
+
+Trusted publishing 은 npm 에 이미 있는 패키지에만 등록할 수 있다. 그래서 첫 버전은 손으로 낸다.
+
+1. 첫 버전 changeset 이 든 PR 을 병합한다. Release 는 version · CHANGELOG 커밋(`chore(release): admin-ui 0.1.0`)만 만들고,
+   그 패키지는 "첫 버전은 손으로 낸다" 경고를 남기고 건너뛴다.
+2. 그 커밋을 받아 로컬에서 낸다 (npm 로그인 · 2FA 필요):
+   ```sh
+   git switch main && git pull
+   pnpm --filter @99mini/admin-ui pack --pack-destination /tmp
+   npm publish /tmp/99mini-admin-ui-0.1.0.tgz --access public
+   ```
+3. npmjs.com 에서 그 패키지의 Trusted publishing 을 위처럼 등록한다.
+4. Actions → Release → Run workflow (dry-run 끔) — 이미 npm 에 있는 0.1.0 은 건너뛰고 태그 `admin-ui-v0.1.0` 과 GitHub Release 를 만든다.
+   다음 버전부터는 병합만 하면 워크플로가 낸다.
 
 ## 데모 사이트 (GitHub Pages)
 

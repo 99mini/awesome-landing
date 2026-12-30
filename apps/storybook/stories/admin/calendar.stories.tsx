@@ -1,4 +1,4 @@
-import { Calendar, type CalendarEvent } from "@99mini/admin";
+import { Calendar, type CalendarEvent } from "@99mini/admin-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 

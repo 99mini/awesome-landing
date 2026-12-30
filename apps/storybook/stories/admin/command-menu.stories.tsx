@@ -4,7 +4,7 @@ import {
   navigationCommands,
   type AdminCommand,
   type AdminNavSection,
-} from "@99mini/admin";
+} from "@99mini/admin-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 

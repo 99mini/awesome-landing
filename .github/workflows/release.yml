@@ -1,10 +1,12 @@
-# @99mini/interactions 를 npm 에 올린다. 패키지에 영향을 주는 변경이 main 에 병합될 때마다 돈다.
+# @99mini/interactions · @99mini/admin-ui 를 npm 에 올린다. 패키지에 영향을 주는 변경이 main 에 병합될 때마다 돈다.
 #   - changeset 이 든 PR 이 병합되면: 여기서 `changeset version` 으로 version · CHANGELOG 를 만들어
-#     main 에 커밋(chore(interactions): <버전>)하고 → 정식(latest) + 태그 v<버전> + GitHub Release
+#     main 에 커밋(chore(release): <패키지> <버전>, ...)하고 → 오른 패키지마다 정식(latest) + 태그 + GitHub Release
+#     (태그: interactions 는 v<버전>, admin-ui 는 admin-ui-v<버전>)
 #     버전은 병합된 뒤의 main 에서 하나씩(concurrency) 정하므로 PR 끼리 version 이 충돌하지 않는다
-#   - 그 밖의 병합: canary (npm i @99mini/interactions@canary) + 태그 v<다음 패치>-<커밋 8자리>
-# 무엇을 낼지는 scripts/release-plan.mjs 가 정한다. npm 토큰은 두지 않는다 — npm Trusted Publisher(OIDC).
-# main 푸시는 secret RELEASE_DEPLOY_KEY(쓰기 배포 키, ruleset 우회 목록에 있다)로.
+#   - 그 밖의 병합: 마지막 태그 뒤로 바뀐 패키지만 canary (npm i <패키지>@canary) + 태그 <접두>v<다음 패치>-<커밋 8자리>
+#   - npm 에 아직 없는 패키지의 첫 버전은 손으로 낸다 (Trusted Publisher 는 있는 패키지에만 설정된다) — README 의 npm 배포
+# 패키지 목록은 scripts/release-packages.mjs, 무엇을 낼지는 release-plan.mjs, 내는 것은 release-publish.mjs.
+# npm 토큰은 두지 않는다 — npm Trusted Publisher(OIDC). main 푸시는 secret RELEASE_DEPLOY_KEY(쓰기 배포 키, ruleset 우회 목록에 있다)로.
 name: Release
 
 on:
@@ -12,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "packages/interactions/**"
+      - "packages/admin-ui/**"
       - ".changeset/*.md"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -66,12 +69,11 @@ jobs:
             echo "changeset 이 없다"
             exit 0
           fi
-          pnpm changeset version
-          VERSION=$(node -p 'require("./packages/interactions/package.json").version')
+          BUMPED=$(node scripts/release-version.mjs)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A .changeset packages/interactions/package.json packages/interactions/CHANGELOG.md
-          git commit -m "chore(interactions): ${VERSION} [skip ci]"
+          git add -A .changeset packages/*/package.json packages/*/CHANGELOG.md
+          git commit -m "chore(release): ${BUMPED} [skip ci]"
           if [ -n "$DRY_RUN" ]; then
             echo "dry-run — main 에 푸시하지 않는다"
             exit 0
@@ -93,44 +95,15 @@ jobs:
           done
           echo "::error::main 에 version 커밋을 푸시하지 못했다 — RELEASE_DEPLOY_KEY secret 과 ruleset 의 배포 키 우회를 확인하고 다시 돌린다"
           exit 1
-      - name: Decide stable or canary
-        id: plan
-        run: node scripts/release-plan.mjs
-      # 정식 버전 그대로 검사한다 (CHANGELOG 항목까지) — canary 는 그 뒤에 버전만 바꾼다
+      # 정식 버전 그대로 검사한다 (CHANGELOG 항목까지) — canary 는 그 뒤에 버전만 바꿔 pack 한다
       - run: pnpm check:package
-      - name: Set the canary version
-        if: steps.plan.outputs.kind == 'canary'
-        working-directory: packages/interactions
-        run: npm version "${{ steps.plan.outputs.version }}" --no-git-tag-version --ignore-scripts
-      - run: pnpm --filter @99mini/interactions pack --pack-destination "$RUNNER_TEMP"
+      # 패키지마다 계획 → pack → publish → 태그 · GitHub Release. 하나가 실패해도 다른 것은 낸다
       - name: Publish
-        if: steps.plan.outputs.publish == 'true'
-        run: >-
-          npm publish "$RUNNER_TEMP/99mini-interactions-${{ steps.plan.outputs.version }}.tgz"
-          --access public --tag ${{ steps.plan.outputs.tag }} $DRY_RUN
-      - name: Tag and GitHub Release
-        if: steps.plan.outputs.kind == 'stable' && !inputs.dry-run
         run: |
-          VERSION="${{ steps.plan.outputs.version }}"
-          node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
-          # 본문: CHANGELOG 의 이 버전 + 직전 정식 태그..이번 태그 사이에 병합된 PR 목록과 비교 링크 (GitHub 이 만든다).
-          # canary 태그(v<x.y.z>-<커밋>)는 건너뛴다
-          PREV=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' \
-            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "v$VERSION" | sort -V | tail -1)
-          gh release create "v$VERSION" "$RUNNER_TEMP/99mini-interactions-$VERSION.tgz" \
-            --target "${{ steps.plan.outputs.sha }}" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
-            --generate-notes ${PREV:+--notes-start-tag "$PREV"}
-      # 이미 있으면(같은 커밋을 다시 돌린 경우) 그대로 둔다
-      - name: Tag the canary
-        if: steps.plan.outputs.kind == 'canary' && !inputs.dry-run
-        run: |
-          TAG="${{ steps.plan.outputs.gitTag }}"
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
-            echo "$TAG already exists"
-          else
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="${{ steps.plan.outputs.sha }}" --silent
-          fi
-      - name: Summary
-        run: |
-          echo "### ${{ steps.plan.outputs.kind }} ${{ steps.plan.outputs.version }} (${{ steps.plan.outputs.gitTag }})" >> "$GITHUB_STEP_SUMMARY"
-          echo "npm publish: ${{ steps.plan.outputs.publish }} ${DRY_RUN}" >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          for PKG in interactions admin-ui; do
+            echo "::group::$PKG"
+            node scripts/release-publish.mjs "$PKG" $DRY_RUN || status=1
+            echo "::endgroup::"
+          done
+          exit $status
