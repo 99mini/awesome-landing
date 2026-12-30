@@ -57,7 +57,7 @@ const columns: DataTableColumn<Order>[] = [
 - Hiding columns: pass `hiddenColumns`, and share the same state with `DataTableColumnPicker` (a Popover checklist from `@99mini/interactions`). `hideable: false` keeps a column always shown; the last shown column cannot be hidden.
 - Pinned columns: `pin: "start" | "end"` keeps a column in view while the table scrolls sideways; pinned columns move to that edge, and the checkbox column pins with the start ones.
 - Sticky header: give `scrollerClassName` a `max-height`; the header row stays while the rows scroll.
-- Opening a row: `onRowOpen={(row) => ...}` turns the first shown column's cell (or `openColumn`) into a button, so a row opens with Tab and Enter; a press anywhere else on the row opens it too, except on its controls or while selecting text. `currentRow` marks the open row with `aria-current`. Pair it with `Drawer`.
+- Opening a row: `onRowOpen={(row) => ...}` turns the first shown column's cell (or `openColumn`) into a button, so a row opens with Tab and Enter; a press anywhere else on the row opens it too, except on its controls or while selecting text, and moves focus to that button so it comes back there when the drawer closes. `currentRow` marks the open row with `aria-current`. Pair it with `Drawer`.
 - Every built-in text is in `labels`.
 
 ### CSV export
@@ -91,7 +91,7 @@ import { ActionMenu } from "@99mini/admin-ui";
 ```
 
 - A menu button (`aria-haspopup="menu"`), such as a table row's "⋯". Enter, Space or ↓ opens it on the first item, ↑ on the last; inside, ↑/↓ (wrapping), Home/End and typing a letter move, Enter runs the item and Esc closes. Both return focus to the button; Tab or a press outside closes it.
-- The menu sits in the top layer (native `popover`), so a table's scroll box never clips it. It lines up with the button's end edge below it and moves above when there is no room, following scroll and resize.
+- The menu sits in the top layer (native `popover`), so a table's scroll box never clips it. It lines up with the button's end edge (the left edge in right-to-left text) below it and moves above when there is no room, following scroll and resize.
 - `label` names the button and the menu; `trigger` changes the button content (default "⋯"). Items take `disabled` (focusable, does nothing) and `tone: "danger"` (set as `data-tone`).
 - In a `DataTable` with `onRowOpen`, pressing the menu button does not open the row.
 

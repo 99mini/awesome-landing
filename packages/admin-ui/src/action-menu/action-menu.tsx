@@ -61,14 +61,16 @@ export function ActionMenu({
     if (returnFocus) buttonRef.current?.focus();
   };
 
-  // 버튼 옆에 둔다: 오른쪽 끝을 맞추고, 아래에 자리가 없으면 위로, 화면 밖으로 나가지 않게
+  // 버튼 옆에 둔다: 글 방향의 끝(왼→오 문서는 오른쪽, 오→왼 문서는 왼쪽)을 맞추고, 아래에 자리가 없으면 위로, 화면 밖으로 나가지 않게
   const place = () => {
     const button = buttonRef.current;
     const menu = menuRef.current;
     if (!button || !menu) return;
     const anchor = button.getBoundingClientRect();
     const { offsetWidth: width, offsetHeight: height } = menu;
-    const left = Math.min(Math.max(EDGE, anchor.right - width), innerWidth - width - EDGE);
+    const rtl = getComputedStyle(button).direction === "rtl";
+    const start = rtl ? anchor.left : anchor.right - width;
+    const left = Math.min(Math.max(EDGE, start), innerWidth - width - EDGE);
     const below = anchor.bottom + GAP;
     const above = anchor.top - GAP - height;
     const top = below + height > innerHeight - EDGE && above >= EDGE ? above : below;

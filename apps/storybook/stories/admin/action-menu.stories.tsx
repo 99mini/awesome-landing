@@ -134,3 +134,17 @@ export const NotClippedByTheTable: Story = {
     await expect(Math.round(rect.right)).toBe(Math.round(anchor.right));
   },
 };
+
+export const RightToLeftAlignsTheLeftEdge: Story = {
+  render: (args) => <div dir="rtl">{render(args, {} as never)}</div>,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(button(canvas, "ORD-1"));
+    const menu = canvas.getByRole("menu", { name: "Actions for ORD-1" });
+    await waitFor(() => expect(menu.matches(":popover-open")).toBe(true));
+    // 오→왼 문서에서는 글 방향의 끝인 왼쪽 끝을 맞춘다
+    const anchor = button(canvas, "ORD-1").getBoundingClientRect();
+    const rect = menu.getBoundingClientRect();
+    await expect(Math.round(rect.left)).toBe(Math.round(Math.max(8, anchor.left)));
+  },
+};
