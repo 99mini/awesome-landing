@@ -57,6 +57,7 @@ export {
   type CommandMenuProps,
 } from "./command-menu/command-menu";
 export { formatShortcut, useShortcuts, type Shortcut } from "./command-menu/shortcuts";
+export { ActionMenu, type ActionMenuItem, type ActionMenuProps } from "./action-menu/action-menu";
 export { Drawer, type DrawerLabels, type DrawerProps } from "./drawer/drawer";
 export {
   DescriptionList,

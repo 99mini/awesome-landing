@@ -200,3 +200,8 @@ export const drawer = style({
   color: vars.color.text,
   borderColor: vars.color.border,
 });
+
+// 작업 메뉴의 되돌릴 수 없는 항목(data-tone="danger") — 글자색에 위험 색을 섞어 두 테마 모두 대비를 지킨다
+globalStyle('[role="menu"] [data-tone="danger"]', {
+  color: `color-mix(in oklab, var(--status-danger) 70%, ${vars.color.text})`,
+});
