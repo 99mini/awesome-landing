@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.17.0
+
+### Minor Changes
+
+- d9063bb: Add `SavedViews`, filter presets as toggle buttons with counts and an optional "Save view" button, and `sameFilters` to find the view that matches the current `FilterBar` values.
+
 ## 0.16.0
 
 ### Minor Changes
