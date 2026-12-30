@@ -99,3 +99,19 @@ export const InATable: StoryObj = {
     await expect(rows[3]?.querySelector("[data-tone]")).toHaveAttribute("data-tone", "danger");
   },
 };
+
+export const LongTextStaysInItsCell: StoryObj = {
+  render: () => (
+    <div style={{ width: 96 }}>
+      <StatusBadge tone="warning">Awaiting customer reply</StatusBadge>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const badge = canvasElement.querySelector<HTMLElement>("[data-tone]");
+    const label = badge?.lastElementChild as HTMLElement;
+    // 칸보다 길면 넘치지 않고 말줄임 — 글자는 DOM 에 그대로 있어 읽기 도구는 다 읽는다
+    await expect(badge?.getBoundingClientRect().width).toBeLessThanOrEqual(96);
+    await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    await expect(label).toHaveTextContent("Awaiting customer reply");
+  },
+};
