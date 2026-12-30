@@ -1,4 +1,4 @@
-// 사용법: node scripts/dts-extensions.mjs [dist/types]   (build 가 tsc 다음에 부른다)
+// 사용법: node ../../scripts/dts-extensions.mjs [dist/types]   (패키지의 build 가 tsc 다음에 부른다)
 // 소스는 확장자 없이 import 한다(moduleResolution: bundler). tsc 는 .d.ts 에도 그 경로를 그대로 쓰는데,
 // moduleResolution 이 node16/nodenext 인 사용자는 ESM 상대 경로에 확장자가 없으면 타입을 찾지 못해
 // 조용히 any 가 된다. 그래서 .d.ts 의 상대 경로마다 실제 파일을 찾아 `.js` 를 붙인다.
