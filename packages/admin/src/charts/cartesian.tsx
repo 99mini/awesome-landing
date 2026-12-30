@@ -1,0 +1,358 @@
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { cx } from "../lib/cx";
+import * as hidden from "../lib/visually-hidden.css";
+import * as css from "./charts.css";
+import { ChartLegend, seriesColor } from "./legend";
+import { linear, niceTicks, spreadIndexes } from "./scale";
+import { useWidth } from "./use-width";
+
+// 차트 판은 포커스를 받아 ←/→ 로 값을 읽는 진입점이다 — 이름 붙은 group 이 맞고(fieldset 은 폼 묶음),
+// 키 입력은 판 자체가 받는다
+/* oxlint-disable jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role */
+
+export interface ChartSeries<Row> {
+  id: string;
+  label: string;
+  /** The value for a row; null leaves a gap */
+  value: (row: Row) => number | null;
+  /** CSS color; defaults to the palette slot for its position (`--chart-1` …) */
+  color?: string;
+}
+
+export interface CartesianChartProps<Row> {
+  /** Accessible name of the chart; also the caption of its data table */
+  label: string;
+  rows: readonly Row[];
+  /** Category or time label of a row, shown on the x axis */
+  x: (row: Row) => string;
+  /** Name of what `x` gives, such as "Day"; heads the first column of the data table ("Category") */
+  xLabel?: string;
+  /** Up to 8 series; fold the rest into an "Other" series */
+  series: readonly ChartSeries<Row>[];
+  /** Plot height in px (240) */
+  height?: number;
+  /** Formats values on the axis, in the tooltip and in the data table */
+  formatValue?: (value: number) => string;
+  /** Lower and upper bound of the value axis; defaults to 0 and the largest value, rounded */
+  domain?: readonly [number, number];
+  /** Shows a legend; by default only for two or more series (a single series is named by the title) */
+  legend?: boolean;
+  className?: string;
+}
+
+type Kind = "line" | "area" | "bar";
+
+const MARGIN = { top: 8, right: 12, bottom: 28, left: 48 };
+const format = (value: number) => value.toLocaleString();
+
+/** Line, area and bar charts share axes, the hover/keyboard layer, the legend and the data table */
+export function CartesianChart<Row>({
+  kind,
+  label,
+  rows,
+  x,
+  xLabel = "Category",
+  series,
+  height = 240,
+  formatValue = format,
+  domain,
+  legend,
+  className,
+}: CartesianChartProps<Row> & { kind: Kind }) {
+  const plotRef = useRef<HTMLDivElement>(null);
+  const width = useWidth(plotRef);
+  const [active, setActive] = useState<number | null>(null);
+
+  const colored = series.map((s, i) => ({ ...s, color: seriesColor(i, s.color) }));
+  const values = colored.flatMap((s) => rows.map((r) => s.value(r)).filter((v) => v !== null));
+  const ticks = niceTicks(
+    domain?.[0] ?? Math.min(0, ...values),
+    domain?.[1] ?? Math.max(0, ...values),
+    Math.max(2, Math.floor(height / 48)),
+  );
+  const [low = 0, high = 1] = [ticks[0], ticks.at(-1)];
+
+  const inner = {
+    width: Math.max(0, width - MARGIN.left - MARGIN.right),
+    height: height - MARGIN.top - MARGIN.bottom,
+  };
+  const y = linear(low, high, MARGIN.top + inner.height, MARGIN.top);
+  const n = rows.length;
+  // 막대는 칸(band)의 가운데, 선은 양 끝까지 고르게
+  const band = n > 0 ? inner.width / n : 0;
+  const xAt = (i: number) =>
+    kind === "bar" || n === 1
+      ? MARGIN.left + band * (i + 0.5)
+      : MARGIN.left + (i * inner.width) / (n - 1);
+  const labelIndexes = spreadIndexes(n, Math.max(2, Math.floor(inner.width / 72)));
+
+  const nearest = (clientX: number) => {
+    const rect = plotRef.current?.getBoundingClientRect();
+    if (!rect || n === 0) return null;
+    const px = clientX - rect.left;
+    let best = 0;
+    for (let i = 1; i < n; i++) if (Math.abs(xAt(i) - px) < Math.abs(xAt(best) - px)) best = i;
+    return best;
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const last = n - 1;
+    const current = active ?? -1;
+    const next: Record<string, number> = {
+      ArrowRight: Math.min(last, current + 1),
+      ArrowLeft: Math.max(0, current - 1),
+      Home: 0,
+      End: last,
+    };
+    if (event.key === "Escape") return setActive(null);
+    if (!(event.key in next) || n === 0) return;
+    event.preventDefault();
+    setActive(next[event.key] ?? 0);
+  };
+
+  const showLegend = legend ?? colored.length > 1;
+  const activeRow = active === null ? undefined : rows[active];
+
+  return (
+    <div className={cx(css.root, className)}>
+      {showLegend && <ChartLegend items={colored} />}
+      {/* 판에 포커스하면 ←/→ 로 값을 하나씩 읽는다 — 값은 툴팁의 live region 이 알린다 */}
+      <div
+        ref={plotRef}
+        role="group"
+        tabIndex={0}
+        aria-label={label}
+        className={css.plot}
+        style={{ height }}
+        onKeyDown={onKeyDown}
+        onPointerMove={(event: PointerEvent) => setActive(nearest(event.clientX))}
+        onPointerLeave={() => setActive(null)}
+        onBlur={() => setActive(null)}
+      >
+        {width > 0 && (
+          <svg aria-hidden="true" width={width} height={height} className={css.svg}>
+            {ticks.map((tick) => (
+              <g key={tick}>
+                <line
+                  x1={MARGIN.left}
+                  x2={width - MARGIN.right}
+                  y1={y(tick)}
+                  y2={y(tick)}
+                  className={tick === 0 ? css.baseline : css.grid}
+                />
+                <text x={MARGIN.left - 8} y={y(tick)} textAnchor="end" dominantBaseline="middle">
+                  {formatValue(tick)}
+                </text>
+              </g>
+            ))}
+            {labelIndexes.map((i) => (
+              <text
+                key={i}
+                x={xAt(i)}
+                y={height - 8}
+                textAnchor={
+                  kind !== "bar" && i === 0
+                    ? "start"
+                    : kind !== "bar" && i === n - 1
+                      ? "end"
+                      : "middle"
+                }
+              >
+                {rows[i] ? x(rows[i]) : ""}
+              </text>
+            ))}
+            {kind !== "bar" && active !== null && (
+              <line
+                x1={xAt(active)}
+                x2={xAt(active)}
+                y1={MARGIN.top}
+                y2={MARGIN.top + inner.height}
+                className={css.crosshair}
+              />
+            )}
+            {kind === "bar"
+              ? colored.map((s, si) => {
+                  // 묶음 막대: 칸의 70% 를 계열 수로 나누고 사이에 2px
+                  const group = band * 0.7;
+                  const barWidth = Math.max(1, (group - 2 * (colored.length - 1)) / colored.length);
+                  return (
+                    <g key={s.id} fill={s.color}>
+                      {rows.map((row, i) => {
+                        const v = s.value(row);
+                        if (v === null) return null;
+                        const left =
+                          MARGIN.left + band * i + (band - group) / 2 + si * (barWidth + 2);
+                        return (
+                          <path
+                            key={i}
+                            d={barPath(left, barWidth, y(Math.max(0, low)), y(v))}
+                            opacity={active === null || active === i ? 1 : 0.55}
+                          />
+                        );
+                      })}
+                    </g>
+                  );
+                })
+              : colored.map((s) => {
+                  const points = rows.map((row, i) => {
+                    const v = s.value(row);
+                    return v === null ? null : ([xAt(i), y(v)] as const);
+                  });
+                  return (
+                    <g key={s.id}>
+                      {kind === "area" && (
+                        <path
+                          d={areaPath(points, y(Math.max(0, low)))}
+                          fill={s.color}
+                          opacity={0.16}
+                        />
+                      )}
+                      <path d={linePath(points)} fill="none" stroke={s.color} strokeWidth={2} />
+                      {active !== null && points[active] && (
+                        <circle
+                          cx={points[active][0]}
+                          cy={points[active][1]}
+                          r={4}
+                          fill={s.color}
+                          // 겹친 점이 구분되게 바탕색 테두리
+                          stroke="Canvas"
+                          strokeWidth={2}
+                        />
+                      )}
+                    </g>
+                  );
+                })}
+          </svg>
+        )}
+        <div
+          aria-live="polite"
+          className={activeRow ? css.tooltip : hidden.visuallyHidden}
+          style={
+            activeRow && active !== null
+              ? xAt(active) > width / 2
+                ? { right: width - xAt(active) + 12 }
+                : { left: xAt(active) + 12 }
+              : undefined
+          }
+        >
+          {activeRow && (
+            <>
+              <span className={css.tooltipTitle}>{x(activeRow)}</span>
+              {colored.map((s) => {
+                const v = s.value(activeRow);
+                return (
+                  <span key={s.id} className={css.tooltipRow}>
+                    <span
+                      aria-hidden="true"
+                      className={css.swatch}
+                      style={{ background: s.color }}
+                    />
+                    {s.label}
+                    <span className={css.tooltipValue}>{v === null ? "–" : formatValue(v)}</span>
+                  </span>
+                );
+              })}
+            </>
+          )}
+        </div>
+      </div>
+      <ChartDataTable
+        caption={label}
+        head={[xLabel, ...colored.map((s) => s.label)]}
+        rows={rows.map((row) => [
+          x(row),
+          ...colored.map((s) => {
+            const v = s.value(row);
+            return v === null ? "" : formatValue(v);
+          }),
+        ])}
+      />
+    </div>
+  );
+}
+
+type Point = readonly [number, number] | null;
+
+/** Line through the points, broken where a value is missing */
+function linePath(points: readonly Point[]) {
+  let d = "";
+  let pen = false;
+  for (const p of points) {
+    if (!p) {
+      pen = false;
+      continue;
+    }
+    d += `${pen ? "L" : "M"}${p[0]},${p[1]}`;
+    pen = true;
+  }
+  return d;
+}
+
+/** Area under each unbroken run of points, down to the baseline */
+function areaPath(points: readonly Point[], base: number) {
+  const runs: (readonly [number, number])[][] = [[]];
+  for (const p of points) {
+    if (p) runs.at(-1)?.push(p);
+    else if (runs.at(-1)?.length) runs.push([]);
+  }
+  return runs
+    .filter((run) => run.length > 0)
+    .map((run) => {
+      const first = run[0] as readonly [number, number];
+      const last = run.at(-1) as readonly [number, number];
+      return `M${first[0]},${base}${run.map((p) => `L${p[0]},${p[1]}`).join("")}L${last[0]},${base}Z`;
+    })
+    .join("");
+}
+
+/** A bar from the baseline with the far end rounded (4px), for positive and negative values */
+function barPath(left: number, width: number, base: number, top: number) {
+  const height = Math.abs(base - top);
+  const r = Math.min(4, width / 2, height);
+  const right = left + width;
+  if (top <= base) {
+    return `M${left},${base}V${top + r}Q${left},${top} ${left + r},${top}H${right - r}Q${right},${top} ${right},${top + r}V${base}Z`;
+  }
+  return `M${left},${base}V${top - r}Q${left},${top} ${left + r},${top}H${right - r}Q${right},${top} ${right},${top - r}V${base}Z`;
+}
+
+/** The chart's numbers as a table for screen readers (hidden on screen) */
+export function ChartDataTable({
+  caption,
+  head,
+  rows,
+}: {
+  caption: string;
+  head: readonly string[];
+  rows: readonly (readonly string[])[];
+}) {
+  return (
+    <table className={hidden.visuallyHidden}>
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          {head.map((cell, i) => (
+            <th key={i} scope="col">
+              {cell}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, r) => (
+          <tr key={r}>
+            {row.map((cell, i) =>
+              i === 0 ? (
+                <th key={i} scope="row">
+                  {cell}
+                </th>
+              ) : (
+                <td key={i}>{cell}</td>
+              ),
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

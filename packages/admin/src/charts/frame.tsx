@@ -1,0 +1,70 @@
+import { useId, type ReactNode } from "react";
+import { cx } from "../lib/cx";
+import * as css from "./charts.css";
+
+export interface ChartFrameLabels {
+  loading: string;
+  empty: string;
+  error: string;
+}
+
+const LABELS: ChartFrameLabels = {
+  loading: "Loading",
+  empty: "No data for this period",
+  error: "The data could not be loaded",
+};
+
+export interface ChartFrameProps {
+  title: ReactNode;
+  description?: ReactNode;
+  /** Replaces the chart with a message of the same height */
+  state?: "loading" | "empty" | "error";
+  /** Height kept by the state message (240) */
+  height?: number;
+  /** Controls next to the title, such as a period select */
+  actions?: ReactNode;
+  children: ReactNode;
+  labels?: Partial<ChartFrameLabels>;
+  className?: string;
+}
+
+/** A titled `<figure>` for a chart, with loading, empty and error states that keep its height. */
+export function ChartFrame({
+  title,
+  description,
+  state,
+  height = 240,
+  actions,
+  children,
+  labels: labelOverrides,
+  className,
+}: ChartFrameProps) {
+  const labels = { ...LABELS, ...labelOverrides };
+  const id = useId();
+  return (
+    <figure
+      aria-labelledby={id}
+      aria-busy={state === "loading" || undefined}
+      className={cx(css.frame, className)}
+    >
+      <figcaption className={css.caption}>
+        <span id={id} className={css.frameTitle}>
+          {title}
+        </span>
+        {description && <span className={css.frameDescription}>{description}</span>}
+      </figcaption>
+      {actions}
+      {state ? (
+        <div
+          role={state === "error" ? "alert" : undefined}
+          className={css.message}
+          style={{ minHeight: height }}
+        >
+          {labels[state]}
+        </div>
+      ) : (
+        children
+      )}
+    </figure>
+  );
+}
