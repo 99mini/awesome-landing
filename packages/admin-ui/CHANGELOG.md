@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.24.0
+
+### Minor Changes
+
+- 857ed38: Add `today` to `Calendar` to set the day marked as today (and where the Today button goes) instead of the browser's date.
+
 ## 0.23.0
 
 ### Minor Changes
