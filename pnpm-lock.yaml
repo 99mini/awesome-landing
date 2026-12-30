@@ -477,6 +477,9 @@ importers:
 
   examples/tailwind:
     dependencies:
+      '@99mini/admin-ui':
+        specifier: workspace:*
+        version: link:../../packages/admin-ui
       '@99mini/interactions':
         specifier: workspace:*
         version: link:../../packages/interactions
