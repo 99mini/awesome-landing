@@ -106,6 +106,18 @@ export function perDay(rows: readonly Order[]) {
   });
 }
 
+/** 마지막 n 일(12월 28일까지) 하루하루의 값 (지표 카드의 추세선) */
+export function lastDays(
+  rows: readonly Order[],
+  n: number,
+  value: (today: Order[]) => number | null,
+) {
+  return Array.from({ length: n }, (_, i) => {
+    const date = day(DAYS - n + 1 + i);
+    return value(rows.filter((o) => o.placed === date));
+  });
+}
+
 /** 지역별 매출 (막대 차트): 결제됨·대기 */
 export function perRegion(rows: readonly Order[]) {
   return REGIONS.map((region) => {

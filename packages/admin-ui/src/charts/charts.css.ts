@@ -137,3 +137,10 @@ export const donutCenter = style({
   textAlign: "center",
   pointerEvents: "none",
 });
+
+// 작은 추세선 — 축 없이 선 하나. 색은 --sparkline-color (기본 1번 계열색), 조상에서 바꿀 수 있다
+export const sparkline = style({
+  display: "block",
+  minWidth: 0,
+  color: "var(--sparkline-color, var(--chart-1))",
+});
