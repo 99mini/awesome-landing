@@ -1,4 +1,5 @@
 import {
+  type ActivityItem,
   AdminNav,
   AdminShell,
   CommandMenu,
@@ -6,9 +7,17 @@ import {
   type AdminCommand,
   type AdminNavSection,
 } from "@99mini/admin-ui";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as css from "./app.css";
-import { ORDERS, count, toCsv, type Order } from "./data";
+import {
+  DEMO_NOW,
+  ORDERS,
+  count,
+  initialActivity,
+  toCsv,
+  type Order,
+  type OrderStatus,
+} from "./data";
 import { ThemeToggle } from "./theme-toggle";
 import { ApprovalsView } from "./views/approvals";
 import { CalendarView } from "./views/calendar-view";
@@ -53,6 +62,32 @@ export function App() {
   const [view, go] = useView();
   // 주문 상태는 여기서 들고 있다 — 일괄 작업이 바꾸면 개요의 숫자도 따라 바뀐다
   const [orders, setOrders] = useState<Order[]>(ORDERS);
+  const [activity, setActivity] = useState<ActivityItem[]>(() => initialActivity(ORDERS));
+  // 바꾼 횟수 — 같은 렌더 안에서 두 번 바꿔도 기록 id · 시각이 겹치지 않게 ref 로 센다
+  const changes = useRef(0);
+
+  // 상태를 바꾸면 주문과 활동 기록을 함께 고친다 — 기록 시각은 데모의 "지금"에서 1분씩 뒤로
+  const changeStatus = (ids: string[], status: OrderStatus) => {
+    const chosen = new Set(ids);
+    setOrders((all) => all.map((o) => (chosen.has(o.id) ? { ...o, status } : o)));
+    changes.current += 1;
+    const seq = changes.current;
+    const time = new Date(Date.parse(DEMO_NOW) + seq * 60_000).toISOString();
+    const action =
+      ids.length === 1
+        ? `marked ${ids[0]} as ${status.toLowerCase()}`
+        : `marked ${ids.length} orders as ${status.toLowerCase()}`;
+    setActivity((all) => [
+      {
+        id: `change-${seq}`,
+        time,
+        actor: "You",
+        action,
+        tone: status === "Paid" ? "success" : status === "Refunded" ? "danger" : "warning",
+      },
+      ...all,
+    ]);
+  };
 
   const sections: AdminNavSection[] = [
     {
@@ -98,8 +133,10 @@ export function App() {
   };
 
   const screens: Record<View, ReactNode> = {
-    overview: <OverviewView orders={orders} onOpenOrders={() => go("orders")} />,
-    orders: <OrdersView orders={orders} onOrdersChange={setOrders} />,
+    overview: (
+      <OverviewView orders={orders} activity={activity} onOpenOrders={() => go("orders")} />
+    ),
+    orders: <OrdersView orders={orders} onStatusChange={changeStatus} />,
     calendar: <CalendarView />,
     approvals: <ApprovalsView />,
   };

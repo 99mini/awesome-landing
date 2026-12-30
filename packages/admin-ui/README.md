@@ -186,6 +186,31 @@ import { StatusBadge } from "@99mini/admin-ui";
 - Colors are the fixed status steps (`--status-success` `#0ca30c`, `--status-warning` `#fab219`, `--status-danger` `#d03b3b`), separate from the chart palette and the same in both themes. Override them on `:root` or any ancestor. The text stays in the text color.
 - `icon` replaces the tone's icon, or `icon={false}` leaves it out.
 
+## ActivityFeed
+
+```tsx
+import { ActivityFeed } from "@99mini/admin-ui";
+
+<ActivityFeed
+  items={[
+    {
+      id: "1",
+      time: "2026-12-28T16:20:00Z",
+      actor: "Grace",
+      action: "refunded ORD-2041",
+      tone: "danger",
+    },
+  ]}
+  hasMore={cursor !== null}
+  onLoadMore={loadOlder}
+/>;
+```
+
+- What happened and when, newest first, grouped under day headings: Today, Yesterday, then dates. Each entry has an ordered-list item and a `<time datetime>` with the time of day.
+- `items`: `time` (ISO date-time), `action`, and optionally `actor` (bold, before the action), `tone` (dot color from the status colors) and `details` (a second line).
+- `now`, `locale` and `timeZone` decide "today" and the formats; pass them for stable output (tests, server rendering). A time that cannot be read is shown as written, in a group without a heading.
+- `hasMore` with `onLoadMore` adds a "Show more" button; `loading` turns it into a busy "Loading…". `headingLevel` (3) and every built-in text (`labels`) can change.
+
 ## CommandMenu
 
 ```tsx

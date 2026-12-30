@@ -164,10 +164,10 @@ const START: FilterValues = { status: ["Pending"] };
 
 interface OrdersViewProps {
   orders: readonly Order[];
-  onOrdersChange: (orders: Order[]) => void;
+  onStatusChange: (ids: string[], status: OrderStatus) => void;
 }
 
-export function OrdersView({ orders, onOrdersChange }: OrdersViewProps) {
+export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
   const [values, setValues] = useState<FilterValues>(START);
   const [hidden, setHidden] = useState<readonly string[]>(["items"]);
   const [selection, setSelection] = useState<string[]>([]);
@@ -180,8 +180,7 @@ export function OrdersView({ orders, onOrdersChange }: OrdersViewProps) {
   const rows = narrow(orders, values);
 
   const setStatus = (ids: string[], status: OrderStatus) => {
-    const chosen = new Set(ids);
-    onOrdersChange(orders.map((o) => (chosen.has(o.id) ? { ...o, status } : o)));
+    onStatusChange(ids, status);
     setNotice(
       `${ids.length} ${ids.length === 1 ? "order" : "orders"} marked as ${status.toLowerCase()}.`,
     );
