@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/*
+ * 미리 빌드된 두 패키지의 CSS (둘 다 안에서 @layer awesome 으로 감싸져 있다).
+ * admin-ui 는 interactions 의 Popover · Select · CommandPalette 를 쓰므로 둘 다 가져온다.
+ * components 레이어에 넣어 Tailwind utilities 보다 앞에 둔다 — className 의 유틸리티가 이긴다.
+ */
+@import "@99mini/interactions/style.css" layer(components);
+@import "@99mini/admin-ui/style.css" layer(components);

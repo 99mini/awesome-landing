@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "pnpm --filter @99mini/interactions build && tsc"
+    "typecheck": "pnpm --filter @99mini/interactions --filter @99mini/admin-ui build && tsc"
   },
   "dependencies": {
+    "@99mini/admin-ui": "workspace:*",
     "@99mini/interactions": "workspace:*",
     "motion": "catalog:",
     "react": "catalog:",

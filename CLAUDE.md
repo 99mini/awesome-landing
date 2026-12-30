@@ -32,7 +32,8 @@
   태그는 interactions `v<버전>`, admin-ui `admin-ui-v<버전>`. 새 패키지의 첫 버전은 손으로 낸다 (README 의 npm 배포 — Trusted Publisher 는 있는 패키지에만 등록된다).
   공개 규칙: props 타입은 `<Name>Props` 로 export, 문서 주석(`/** */`)은 영어(타입 선언에 실려 npm 사용자에게 보인다, `//` 는 한국어 가능).
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
-  `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 — 컴포넌트 구조 스타일을
+  `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 (interactions 는 `index.html` ·
+  `tailwind.spec.ts`, admin-ui 는 `admin.html` · `tailwind-admin.spec.ts`) — 컴포넌트 구조 스타일을
   바꾸면 Tailwind 클래스가 여전히 덮어쓰는지 거기서 본다.
 - `packages/admin-ui`(`@99mini/admin-ui`, #60)은 관리자 대시보드 부품. 진입점 셋(`.`·`/charts`·`/flow`),
   `@99mini/interactions` 는 묶지 않는 의존성 — 빌드 설정은 `scripts/vite-lib-plugins.mjs` 를 함께 쓴다. changeset · 배포 규칙은 위와 같다.
