@@ -174,3 +174,35 @@ export const PressingARowReturnsFocusToIt: Story = {
     await expect(canvas.getByRole("button", { name: "ORD-2" })).toHaveFocus();
   },
 };
+
+function Sized({ size }: { size: "medium" | "large" }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <Drawer open={open} onOpenChange={setOpen} title={`A ${size} drawer`} size={size}>
+      <p>Room for a table or a two-column form.</p>
+    </Drawer>
+  );
+}
+
+export const LargeIsWider: StoryObj = {
+  render: () => <Sized size="large" />,
+  play: async ({ canvasElement }) => {
+    const panel = within(canvasElement).getByRole("dialog", { name: "A large drawer" });
+    await waitFor(() => expect(panel).toHaveAttribute("open"));
+    const width = panel.getBoundingClientRect().width;
+    // 화면이 넓으면 720px, 좁으면 화면 - 32px 을 넘지 않는다
+    await expect(Math.round(width)).toBe(Math.round(Math.min(720, window.innerWidth - 32)));
+    await expect(panel).toHaveAttribute("data-size", "large");
+  },
+};
+
+export const MediumByDefault: StoryObj = {
+  render: () => <Sized size="medium" />,
+  play: async ({ canvasElement }) => {
+    const panel = within(canvasElement).getByRole("dialog", { name: "A medium drawer" });
+    await waitFor(() => expect(panel).toHaveAttribute("open"));
+    await expect(Math.round(panel.getBoundingClientRect().width)).toBe(
+      Math.round(Math.min(480, window.innerWidth - 32)),
+    );
+  },
+};
