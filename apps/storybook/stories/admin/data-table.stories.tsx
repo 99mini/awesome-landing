@@ -609,3 +609,34 @@ export const NoSummaryWhenEmpty: StoryObj = {
     await expect(within(canvasElement).getByText("No results")).toBeVisible();
   },
 };
+
+export const CompactRows: StoryObj = {
+  render: () => (
+    <div style={{ display: "grid", gap: 24 }}>
+      <DataTable
+        label="Comfortable"
+        rows={ORDERS.slice(0, 3)}
+        columns={COLUMNS}
+        getRowId={(o) => o.id}
+      />
+      <DataTable
+        label="Compact"
+        rows={ORDERS.slice(0, 3)}
+        columns={COLUMNS}
+        getRowId={(o) => o.id}
+        density="compact"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const rowHeight = (name: string) =>
+      canvas.getByRole("table", { name }).querySelector("tbody tr")!.getBoundingClientRect().height;
+    // 위아래 여백이 10px → 4px, 한 행이 12px 낮다
+    await expect(Math.round(rowHeight("Comfortable") - rowHeight("Compact"))).toBe(12);
+    // 머리글 줄은 그대로
+    const head = (name: string) =>
+      canvas.getByRole("table", { name }).querySelector("thead tr")!.getBoundingClientRect().height;
+    await expect(head("Compact")).toBe(head("Comfortable"));
+  },
+};

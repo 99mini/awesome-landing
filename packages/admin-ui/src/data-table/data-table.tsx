@@ -169,6 +169,8 @@ export interface DataTableProps<Row> {
    * in view while the rows scroll; it always scrolls sideways when the table is wider
    */
   scrollerClassName?: string;
+  /** `compact` tightens the rows for scanning many at once (default `comfortable`) */
+  density?: "comfortable" | "compact";
 }
 
 const NONE: readonly string[] = [];
@@ -227,6 +229,7 @@ export function DataTable<Row>({
   labels: labelOverrides,
   className,
   scrollerClassName,
+  density = "comfortable",
 }: DataTableProps<Row>) {
   const labels = { ...LABELS, ...labelOverrides };
   const [sort, setSort] = useControllable(controlledSort, defaultSort, onSortChange);
@@ -361,6 +364,7 @@ export function DataTable<Row>({
         <table
           ref={tableRef}
           className={css.table}
+          data-density={density}
           aria-label={label}
           aria-busy={loading || undefined}
         >
