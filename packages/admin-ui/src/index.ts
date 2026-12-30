@@ -71,6 +71,13 @@ export {
   type ActivityFeedProps,
   type ActivityItem,
 } from "./activity/activity-feed";
+export {
+  FormField,
+  type FormFieldControl,
+  type FormFieldLabels,
+  type FormFieldProps,
+} from "./form/form-field";
+export { SettingsSection, type SettingsSectionProps } from "./form/settings-section";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./status/status-badge";
 export {
   Calendar,

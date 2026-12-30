@@ -190,6 +190,33 @@ import {
 - `MetricCard`: label, value and a delta. The delta has `data-trend` and `data-sentiment` for coloring (set `sentiment` where less is better), and says its direction in words for screen readers.
 - `DashboardGrid`: `columns` (4) on wide containers, 2 from 560px, 1 below. It follows its own width, not the viewport. `DashboardGridItem` takes `span` / `rowSpan`; a span never grows past the columns the grid has at that width.
 
+## FormField and SettingsSection
+
+```tsx
+import { FormField, SettingsSection } from "@99mini/admin-ui";
+
+<form onSubmit={save} noValidate>
+  <SettingsSection
+    title="Store"
+    description="Shown on receipts and in emails to customers."
+    footer={<button type="submit">Save changes</button>}
+  >
+    <FormField label="Store name" required error={errors.name}>
+      {(control) => <input {...control} value={name} onChange={onName} />}
+    </FormField>
+    <FormField label="Currency" hint="Used for new orders.">
+      {(control) => <select {...control}>...</select>}
+    </FormField>
+  </SettingsSection>
+</form>;
+```
+
+- `FormField` renders the label, `hint` and `error`; its child is a function that gets `control` (`id`, `aria-describedby`, `aria-invalid`, `required`) to spread onto any input, so the hint and the error are read with it.
+  - The error shows with an icon in the status color (`--status-danger`), and its text keeps the text color.
+  - A required field gets a decorative `*` and a hidden "(required)" (`labels.required`).
+  - Native inputs inside an invalid field get a danger border by default. If you style your inputs with a class, add your own `[aria-invalid="true"]` rule, because the default sits in `:where()`.
+- `SettingsSection` is a named `<section>`. Title and description sit beside the fields when the section is at least 640px wide (a container query, so it works inside any layout) and above them when narrower. `footer` holds the actions, at the end of the fields. Use `headingLevel` (2 by default) to fit it under the page heading.
+
 ## StatusBadge
 
 ```tsx

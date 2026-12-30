@@ -23,8 +23,9 @@ import { ApprovalsView } from "./views/approvals";
 import { CalendarView } from "./views/calendar-view";
 import { OrdersView } from "./views/orders";
 import { OverviewView } from "./views/overview";
+import { DEFAULT_SETTINGS, SettingsView, type StoreSettings } from "./views/settings";
 
-const VIEWS = ["overview", "orders", "calendar", "approvals"] as const;
+const VIEWS = ["overview", "orders", "calendar", "approvals", "settings"] as const;
 type View = (typeof VIEWS)[number];
 
 const isView = (value: string): value is View => (VIEWS as readonly string[]).includes(value);
@@ -66,27 +67,34 @@ export function App() {
   // 바꾼 횟수 — 같은 렌더 안에서 두 번 바꿔도 기록 id · 시각이 겹치지 않게 ref 로 센다
   const changes = useRef(0);
 
-  // 상태를 바꾸면 주문과 활동 기록을 함께 고친다 — 기록 시각은 데모의 "지금"에서 1분씩 뒤로
-  const changeStatus = (ids: string[], status: OrderStatus) => {
-    const chosen = new Set(ids);
-    setOrders((all) => all.map((o) => (chosen.has(o.id) ? { ...o, status } : o)));
+  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+
+  // 내가 한 일을 활동 기록 맨 앞에 — 기록 시각은 데모의 "지금"에서 1분씩 뒤로
+  const record = (action: string, tone?: ActivityItem["tone"]) => {
     changes.current += 1;
     const seq = changes.current;
     const time = new Date(Date.parse(DEMO_NOW) + seq * 60_000).toISOString();
-    const action =
+    setActivity((all) => [{ id: `change-${seq}`, time, actor: "You", action, tone }, ...all]);
+  };
+
+  // 상태를 바꾸면 주문과 활동 기록을 함께 고친다
+  const changeStatus = (ids: string[], status: OrderStatus) => {
+    const chosen = new Set(ids);
+    setOrders((all) => all.map((o) => (chosen.has(o.id) ? { ...o, status } : o)));
+    record(
       ids.length === 1
         ? `marked ${ids[0]} as ${status.toLowerCase()}`
-        : `marked ${ids.length} orders as ${status.toLowerCase()}`;
-    setActivity((all) => [
-      {
-        id: `change-${seq}`,
-        time,
-        actor: "You",
-        action,
-        tone: status === "Paid" ? "success" : status === "Refunded" ? "danger" : "warning",
-      },
-      ...all,
-    ]);
+        : `marked ${ids.length} orders as ${status.toLowerCase()}`,
+      status === "Paid" ? "success" : status === "Refunded" ? "danger" : "warning",
+    );
+  };
+
+  const saveSettings = (next: StoreSettings, changed: (keyof StoreSettings)[]) => {
+    setSettings(next);
+    record(
+      changed.length === 1 ? "updated a store setting" : `updated ${changed.length} store settings`,
+      "info",
+    );
   };
 
   const sections: AdminNavSection[] = [
@@ -104,6 +112,7 @@ export function App() {
       items: [
         { id: "calendar", label: "Calendar", href: "#calendar" },
         { id: "approvals", label: "Approvals", href: "#approvals" },
+        { id: "settings", label: "Settings", href: "#settings" },
       ],
     },
   ];
@@ -139,6 +148,7 @@ export function App() {
     orders: <OrdersView orders={orders} onStatusChange={changeStatus} />,
     calendar: <CalendarView />,
     approvals: <ApprovalsView />,
+    settings: <SettingsView saved={settings} onSave={saveSettings} />,
   };
 
   return (
@@ -150,7 +160,7 @@ export function App() {
       brand={
         <span className={css.brand}>
           <span className={css.mark} aria-hidden="true" />
-          <span className={css.brandName}>Larkspur Goods</span>
+          <span className={css.brandName}>{settings.name}</span>
         </span>
       }
       header={

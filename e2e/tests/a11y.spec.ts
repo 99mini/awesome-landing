@@ -81,7 +81,7 @@ for (const scheme of ["dark", "light"] as const) {
 for (const scheme of ["dark", "light"] as const) {
   test.describe(`admin demo, ${scheme} system theme`, () => {
     test.use({ colorScheme: scheme });
-    for (const view of ["overview", "orders", "calendar", "approvals"] as const) {
+    for (const view of ["overview", "orders", "calendar", "approvals", "settings"] as const) {
       test(view, async ({ page }) => {
         await page.goto(`${URLS.admin}/#${view}`);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
