@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.18.0
+
+### Minor Changes
+
+- 467d693: Add `BarList` to `@99mini/admin-ui/charts`: a ranked list of named values with a thin bar under each, for long names that do not fit a bar chart axis.
+
 ## 0.17.0
 
 ### Minor Changes
