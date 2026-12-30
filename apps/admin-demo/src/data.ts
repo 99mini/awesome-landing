@@ -19,6 +19,9 @@ export interface Order {
 }
 
 export const MONTH = "2026-12";
+
+/** 상태 → StatusBadge 의 tone */
+export const STATUS_TONE = { Paid: "success", Pending: "warning", Refunded: "neutral" } as const;
 export const DAYS = 28;
 export const REGIONS: Region[] = ["North", "South", "East", "West"];
 export const STATUSES: OrderStatus[] = ["Paid", "Pending", "Refunded"];

@@ -4,6 +4,7 @@ import {
   DataTable,
   MetricCard,
   PageHeader,
+  StatusBadge,
   Panel,
   type DataTableColumn,
 } from "@99mini/admin-ui";
@@ -19,12 +20,17 @@ import {
   revenue,
   week,
   type Order,
+  STATUS_TONE,
 } from "../data";
 
 const RECENT: DataTableColumn<Order>[] = [
   { id: "id", header: "Order", cell: (o) => o.id },
   { id: "customer", header: "Customer", cell: (o) => o.customer },
-  { id: "status", header: "Status", cell: (o) => o.status },
+  {
+    id: "status",
+    header: "Status",
+    cell: (o) => <StatusBadge tone={STATUS_TONE[o.status]}>{o.status}</StatusBadge>,
+  },
   { id: "total", header: "Total", cell: (o) => money.format(o.total), align: "end" },
 ];
 

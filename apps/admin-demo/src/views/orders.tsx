@@ -3,6 +3,7 @@ import {
   DataTableColumnPicker,
   FilterBar,
   PageHeader,
+  StatusBadge,
   Panel,
   type DataTableColumn,
   type FilterDefinition,
@@ -11,7 +12,7 @@ import {
 import type { DateRange } from "@99mini/interactions";
 import { useState } from "react";
 import * as css from "../app.css";
-import { REGIONS, STATUSES, day, money, type Order, type OrderStatus } from "../data";
+import { REGIONS, STATUSES, STATUS_TONE, day, money, type Order, type OrderStatus } from "../data";
 
 const COLUMNS: DataTableColumn<Order>[] = [
   {
@@ -24,7 +25,12 @@ const COLUMNS: DataTableColumn<Order>[] = [
   },
   { id: "customer", header: "Customer", cell: (o) => o.customer, sortValue: (o) => o.customer },
   { id: "region", header: "Region", cell: (o) => o.region, sortValue: (o) => o.region },
-  { id: "status", header: "Status", cell: (o) => o.status, sortValue: (o) => o.status },
+  {
+    id: "status",
+    header: "Status",
+    cell: (o) => <StatusBadge tone={STATUS_TONE[o.status]}>{o.status}</StatusBadge>,
+    sortValue: (o) => o.status,
+  },
   { id: "items", header: "Items", cell: (o) => o.items, sortValue: (o) => o.items, align: "end" },
   {
     id: "total",
