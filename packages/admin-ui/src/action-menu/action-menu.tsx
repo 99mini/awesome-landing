@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useId,
   useLayoutEffect,
@@ -18,6 +19,8 @@ export interface ActionMenuItem {
   disabled?: boolean;
   /** `danger` for actions that cannot be undone; set as `data-tone` for styling */
   tone?: "danger";
+  /** A separator goes between neighbouring items whose groups differ, e.g. to set dangerous actions apart */
+  group?: string;
 }
 
 export interface ActionMenuProps {
@@ -176,23 +179,28 @@ export function ActionMenu({
         className={cx(css.menu, menuClassName)}
         onKeyDown={onMenuKey}
       >
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            aria-disabled={item.disabled || undefined}
-            data-tone={item.tone}
-            className={css.item}
-            onClick={() => {
-              if (item.disabled) return;
-              close(true);
-              item.onSelect();
-            }}
-          >
-            {item.label}
-          </button>
+        {items.map((item, index) => (
+          <Fragment key={item.id}>
+            {/* 묶음이 바뀌는 자리에 구분선 — 키보드 이동은 menuitem 만 오가므로 건너뛴다 */}
+            {index > 0 && item.group !== items[index - 1]?.group && (
+              <hr className={css.separator} />
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              aria-disabled={item.disabled || undefined}
+              data-tone={item.tone}
+              className={css.item}
+              onClick={() => {
+                if (item.disabled) return;
+                close(true);
+                item.onSelect();
+              }}
+            >
+              {item.label}
+            </button>
+          </Fragment>
         ))}
       </div>
     </>

@@ -95,7 +95,7 @@ import { ActionMenu } from "@99mini/admin-ui";
 
 - A menu button (`aria-haspopup="menu"`), such as a table row's "⋯". Enter, Space or ↓ opens it on the first item, ↑ on the last; inside, ↑/↓ (wrapping), Home/End and typing a letter move, Enter runs the item and Esc closes. Both return focus to the button; Tab or a press outside closes it.
 - The menu sits in the top layer (native `popover`), so a table's scroll box never clips it. It lines up with the button's end edge (the left edge in right-to-left text) below it and moves above when there is no room, following scroll and resize.
-- `label` names the button and the menu; `trigger` changes the button content (default "⋯"). Items take `disabled` (focusable, does nothing) and `tone: "danger"` (set as `data-tone`).
+- `label` names the button and the menu; `trigger` changes the button content (default "⋯"). Items take `disabled` (focusable, does nothing) and `tone: "danger"` (set as `data-tone`). Give items a `group` to put a separator (`<hr>`) where the group changes, for example to set dangerous actions apart; the arrow keys skip it.
 - In a `DataTable` with `onRowOpen`, pressing the menu button does not open the row.
 
 ## Drawer and DescriptionList

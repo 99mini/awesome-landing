@@ -148,3 +148,40 @@ export const RightToLeftAlignsTheLeftEdge: Story = {
     await expect(Math.round(rect.left)).toBe(Math.round(Math.max(8, anchor.left)));
   },
 };
+
+export const GroupsAreSeparated: Story = {
+  render: (args) => (
+    <ActionMenu
+      label="Actions for ORD-3"
+      items={[
+        { id: "view", label: "View details", onSelect: () => args.view("ORD-3"), group: "view" },
+        { id: "edit", label: "Edit", onSelect: () => {}, group: "view" },
+        {
+          id: "refund",
+          label: "Refund",
+          tone: "danger",
+          onSelect: () => args.refund("ORD-3"),
+          group: "danger",
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Actions for ORD-3" });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    const menu = canvas.getByRole("menu", { name: "Actions for ORD-3" });
+    // 묶음이 바뀌는 자리에만 구분선 하나
+    const separators = within(menu).getAllByRole("separator");
+    await expect(separators).toHaveLength(1);
+    await expect(separators[0]?.previousElementSibling).toHaveTextContent("Edit");
+    // 키보드 이동은 구분선을 건너뛴다
+    await waitFor(() =>
+      expect(within(menu).getByRole("menuitem", { name: "View details" })).toHaveFocus(),
+    );
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await expect(within(menu).getByRole("menuitem", { name: "Refund" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+  },
+};
