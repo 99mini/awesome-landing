@@ -640,3 +640,47 @@ export const CompactRows: StoryObj = {
     await expect(head("Compact")).toBe(head("Comfortable"));
   },
 };
+
+export const RowsExpandInPlace: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS}
+      columns={COLUMNS.map((c) =>
+        c.id === "id" ? Object.assign({}, c, { pin: "start" as const }) : c,
+      )}
+      getRowId={(o) => o.id}
+      selectable
+      rowLabel={(o) => o.id}
+      onRowOpen={() => {}}
+      renderExpanded={(o) => (
+        <p style={{ margin: 0 }}>
+          Placed by {o.customer} on {o.placed}.
+        </p>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole("button", { name: "Show details for ORD-1002" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(toggle);
+    // 이름이 바뀌고, 펼친 내용이 바로 아래 행에 전체 폭으로
+    await expect(toggle).toHaveAccessibleName("Hide details for ORD-1002");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const panel = document.getElementById(toggle.getAttribute("aria-controls") ?? "")!;
+    await expect(panel).toHaveTextContent("Placed by Grace on 2026-11-02.");
+    await expect(panel.closest("tr")?.previousElementSibling).toBe(toggle.closest("tr"));
+    await expect(Number(panel.getAttribute("colspan"))).toBe(COLUMNS.length + 2);
+    // 펼치기는 행 열기가 아니다 — 고정 열 다음 칸들도 그대로
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    // 쪽을 넘겼다 돌아와도 펼친 채
+    await userEvent.click(canvas.getByRole("button", { name: "Next page" }));
+    await expect(canvas.queryByText(/Placed by Grace on 2026-11-02/)).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Previous page" }));
+    await expect(canvas.getByText("Placed by Grace on 2026-11-02.")).toBeVisible();
+    // 다시 누르면 접힌다
+    await userEvent.click(canvas.getByRole("button", { name: "Hide details for ORD-1002" }));
+    await expect(canvas.queryByText("Placed by Grace on 2026-11-02.")).toBeNull();
+  },
+};

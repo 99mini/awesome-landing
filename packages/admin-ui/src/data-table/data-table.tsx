@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useId,
   useLayoutEffect,
@@ -10,6 +11,7 @@ import {
 import { cx } from "../lib/cx";
 import { useControllable } from "../lib/use-controllable";
 import { useOverflows } from "../lib/use-overflows";
+import { visuallyHidden } from "../lib/visually-hidden.css";
 import * as css from "./data-table.css";
 
 export type SortDirection = "asc" | "desc";
@@ -58,6 +60,12 @@ export function columnTitle(column: { id: string; header: ReactNode; title?: str
 export interface DataTableLabels {
   /** Name of the checkbox that selects every row on the page */
   selectAll: string;
+  /** Hidden header of the expand-button column */
+  details: string;
+  /** Name of a row's expand button while collapsed, from its `rowLabel` */
+  expandRow: (row: string) => string;
+  /** Name of a row's expand button while expanded */
+  collapseRow: (row: string) => string;
   /** Name of a row's checkbox, from its `rowLabel` */
   selectRow: (row: string) => string;
   /** Name of the pagination landmark */
@@ -84,6 +92,9 @@ export interface DataTableLabels {
 const LABELS: DataTableLabels = {
   selectAll: "Select all rows on this page",
   selectRow: (row) => `Select ${row}`,
+  details: "Details",
+  expandRow: (row) => `Show details for ${row}`,
+  collapseRow: (row) => `Hide details for ${row}`,
   pagination: "Pagination",
   previousPage: "Previous page",
   nextPage: "Next page",
@@ -147,6 +158,15 @@ export interface DataTableProps<Row> {
    * anywhere else on the row opens it too, except on its controls or while selecting text
    */
   onRowOpen?: (row: Row) => void;
+  /**
+   * Content shown in a full-width row under a row when it is expanded. Adds a toggle button before
+   * each row (`aria-expanded`); expansion is kept across sorting and pages.
+   */
+  renderExpanded?: (row: Row) => ReactNode;
+  /** Ids of expanded rows (controlled) */
+  expanded?: readonly string[];
+  defaultExpanded?: readonly string[];
+  onExpandedChange?: (expanded: string[]) => void;
   /** Column whose cell opens the row; defaults to the first shown column */
   openColumn?: string;
   /** Id of the row that is open now; marked with `aria-current` */
@@ -220,6 +240,10 @@ export function DataTable<Row>({
   rowLabel,
   bulkActions,
   onRowOpen,
+  renderExpanded,
+  expanded: controlledExpanded,
+  defaultExpanded = NONE,
+  onExpandedChange,
   openColumn,
   currentRow,
   hiddenColumns = NONE,
@@ -244,6 +268,17 @@ export function DataTable<Row>({
     defaultSelection,
     onSelectionChange as ((selection: readonly string[]) => void) | undefined,
   );
+
+  const [expanded, setExpanded] = useControllable<readonly string[]>(
+    controlledExpanded,
+    defaultExpanded,
+    onExpandedChange as ((expanded: readonly string[]) => void) | undefined,
+  );
+  const expandable = renderExpanded !== undefined;
+  const open = new Set(expanded);
+  const toggleExpanded = (id: string) =>
+    setExpanded(open.has(id) ? expanded.filter((e) => e !== id) : [...expanded, id]);
+  const detailsId = useId();
 
   const manual = rowCount !== undefined;
   const total = manual ? rowCount : rows.length;
@@ -300,8 +335,9 @@ export function DataTable<Row>({
   const firstEnd = ordered.find((c) => c.pin === "end")?.id;
   // 앞에 고정한 열이 있으면 체크박스 열도 함께 붙인다
   const pinSelect = selectable && lastStart !== undefined;
+  const pinExpand = renderExpanded !== undefined && lastStart !== undefined;
   const tableRef = useRef<HTMLTableElement>(null);
-  const pinStyle = usePinOffsets(tableRef, ordered, pinSelect);
+  const pinStyle = usePinOffsets(tableRef, ordered, pinSelect, pinExpand);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const scrollable = useOverflows(scrollerRef);
   const pinned = (id: string, pin: "start" | "end" | undefined) => ({
@@ -316,8 +352,12 @@ export function DataTable<Row>({
         style: pinStyle(SELECT, "start"),
       }
     : {};
+  // 펼치기 열은 체크박스 열 다음 — 앞에 고정한 열이 있으면 함께 붙는다
+  const expandPin = pinExpand
+    ? { "data-pin": "start" as const, style: pinStyle(EXPAND, "start") }
+    : {};
 
-  const span = ordered.length + (selectable ? 1 : 0);
+  const span = ordered.length + (selectable ? 1 : 0) + (expandable ? 1 : 0);
   const message = error ?? (loading && rows.length === 0 ? labels.loading : null);
   // 합계 행 — 값을 낼 열이 보이고, 보일 행이 있을 때만
   const hasSummary = message === null && rows.length > 0 && ordered.some((c) => c.summary);
@@ -386,6 +426,16 @@ export function DataTable<Row>({
                   />
                 </th>
               )}
+              {expandable && (
+                <th
+                  scope="col"
+                  data-column={EXPAND}
+                  {...expandPin}
+                  className={cx(css.headerCell, css.checkCell)}
+                >
+                  <span className={visuallyHidden}>{labels.details}</span>
+                </th>
+              )}
               {ordered.map((column) => {
                 const direction = sort?.column === column.id ? sort.direction : undefined;
                 return (
@@ -445,57 +495,81 @@ export function DataTable<Row>({
                 const id = getRowId(row);
                 const checked = selected.has(id);
                 return (
-                  <tr
-                    key={id}
-                    data-selected={checked || undefined}
-                    data-openable={onRowOpen ? "" : undefined}
-                    aria-current={currentRow === id || undefined}
-                    onClick={
-                      onRowOpen
-                        ? (event) => {
-                            // 칸 안의 컨트롤을 누른 것, 글자를 드래그해 고른 것은 행을 열지 않는다
-                            if ((event.target as Element).closest(INTERACTIVE)) return;
-                            if (window.getSelection()?.toString()) return;
-                            // 포커스를 행의 열기 버튼에 둔다 — Drawer 가 닫히면 포커스가 페이지 맨 앞이 아니라 이 행으로 돌아온다
-                            event.currentTarget
-                              .querySelector<HTMLElement>("[data-row-open]")
-                              ?.focus({ preventScroll: true });
-                            onRowOpen(row);
-                          }
-                        : undefined
-                    }
-                  >
-                    {selectable && (
-                      <td {...selectPin} className={css.checkCell}>
-                        <Checkbox
-                          label={labels.selectRow(rowLabel?.(row) ?? id)}
-                          checked={checked}
-                          onChange={() => toggleRow(id)}
-                        />
-                      </td>
-                    )}
-                    {ordered.map((column) => (
-                      <td
-                        key={column.id}
-                        data-align={column.align}
-                        {...pinned(column.id, column.pin)}
-                        className={cx(css.cell, column.cellClassName)}
-                      >
-                        {onRowOpen && column.id === opener ? (
+                  <Fragment key={id}>
+                    <tr
+                      data-selected={checked || undefined}
+                      data-openable={onRowOpen ? "" : undefined}
+                      aria-current={currentRow === id || undefined}
+                      onClick={
+                        onRowOpen
+                          ? (event) => {
+                              // 칸 안의 컨트롤을 누른 것, 글자를 드래그해 고른 것은 행을 열지 않는다
+                              if ((event.target as Element).closest(INTERACTIVE)) return;
+                              if (window.getSelection()?.toString()) return;
+                              // 포커스를 행의 열기 버튼에 둔다 — Drawer 가 닫히면 포커스가 페이지 맨 앞이 아니라 이 행으로 돌아온다
+                              event.currentTarget
+                                .querySelector<HTMLElement>("[data-row-open]")
+                                ?.focus({ preventScroll: true });
+                              onRowOpen(row);
+                            }
+                          : undefined
+                      }
+                    >
+                      {selectable && (
+                        <td {...selectPin} className={css.checkCell}>
+                          <Checkbox
+                            label={labels.selectRow(rowLabel?.(row) ?? id)}
+                            checked={checked}
+                            onChange={() => toggleRow(id)}
+                          />
+                        </td>
+                      )}
+                      {expandable && (
+                        <td {...expandPin} className={css.checkCell}>
                           <button
                             type="button"
-                            className={css.openButton}
-                            data-row-open=""
-                            onClick={() => onRowOpen(row)}
+                            className={css.expandButton}
+                            aria-expanded={open.has(id)}
+                            aria-controls={open.has(id) ? `${detailsId}-${id}` : undefined}
+                            aria-label={(open.has(id) ? labels.collapseRow : labels.expandRow)(
+                              rowLabel?.(row) ?? id,
+                            )}
+                            onClick={() => toggleExpanded(id)}
                           >
-                            {column.cell(row)}
+                            <span aria-hidden="true" className={css.expandMark} />
                           </button>
-                        ) : (
-                          column.cell(row)
-                        )}
-                      </td>
-                    ))}
-                  </tr>
+                        </td>
+                      )}
+                      {ordered.map((column) => (
+                        <td
+                          key={column.id}
+                          data-align={column.align}
+                          {...pinned(column.id, column.pin)}
+                          className={cx(css.cell, column.cellClassName)}
+                        >
+                          {onRowOpen && column.id === opener ? (
+                            <button
+                              type="button"
+                              className={css.openButton}
+                              data-row-open=""
+                              onClick={() => onRowOpen(row)}
+                            >
+                              {column.cell(row)}
+                            </button>
+                          ) : (
+                            column.cell(row)
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                    {expandable && open.has(id) && (
+                      <tr className={css.detailsRow}>
+                        <td id={`${detailsId}-${id}`} colSpan={span} className={css.details}>
+                          {renderExpanded(row)}
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 );
               })
             )}
@@ -504,6 +578,7 @@ export function DataTable<Row>({
             <tfoot>
               <tr className={css.summaryRow}>
                 {selectable && <td {...selectPin} className={cx(css.cell, css.checkCell)} />}
+                {expandable && <td {...expandPin} className={cx(css.cell, css.checkCell)} />}
                 {ordered.map((column, index) => {
                   // 첫 열에 합계 값이 없으면 그 자리가 행의 이름("Total")
                   if (index === 0 && !column.summary)
@@ -588,6 +663,7 @@ export function DataTable<Row>({
 
 /** Key of the checkbox column among the pinned offsets */
 const SELECT = "__select";
+const EXPAND = "__expand";
 
 /** 행 누르기를 열기로 보지 않는 것: 칸 안의 컨트롤 */
 const INTERACTIVE =
@@ -604,10 +680,12 @@ function usePinOffsets(
   ref: React.RefObject<HTMLTableElement | null>,
   columns: readonly { id: string; pin?: "start" | "end" }[],
   pinSelect: boolean,
+  pinExpand = false,
 ) {
   const [offsets, setOffsets] = useState<Record<string, number>>({});
   const starts = [
     ...(pinSelect ? [SELECT] : []),
+    ...(pinExpand ? [EXPAND] : []),
     ...columns.filter((c) => c.pin === "start").map((c) => c.id),
   ];
   const ends = columns.filter((c) => c.pin === "end").map((c) => c.id);

@@ -170,7 +170,7 @@ export function App() {
         onOpenSettings={() => go("settings")}
       />
     ),
-    orders: <OrdersView orders={orders} onStatusChange={changeStatus} />,
+    orders: <OrdersView orders={orders} activity={activity} onStatusChange={changeStatus} />,
     calendar: <CalendarView />,
     approvals: <ApprovalsView />,
     settings: <SettingsView saved={settings} onSave={saveSettings} />,

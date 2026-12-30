@@ -1,5 +1,6 @@
 import {
   ActionMenu,
+  ActivityFeed,
   ConfirmDialog,
   CopyButton,
   DataTable,
@@ -15,6 +16,7 @@ import {
   Panel,
   downloadCsv,
   toCsv,
+  type ActivityItem,
   type DataTableColumn,
   type FilterDefinition,
   type FilterValues,
@@ -22,7 +24,16 @@ import {
 import type { DateRange } from "@99mini/interactions";
 import { useState } from "react";
 import * as css from "../app.css";
-import { REGIONS, STATUSES, STATUS_TONE, day, money, type Order, type OrderStatus } from "../data";
+import {
+  DEMO_NOW,
+  REGIONS,
+  STATUSES,
+  STATUS_TONE,
+  day,
+  money,
+  type Order,
+  type OrderStatus,
+} from "../data";
 
 const COLUMNS: DataTableColumn<Order>[] = [
   {
@@ -193,10 +204,12 @@ const VIEWS: OrderView[] = [
 
 interface OrdersViewProps {
   orders: readonly Order[];
+  /** 활동 기록 — 펼친 행에 그 주문의 일만 보인다 */
+  activity: readonly ActivityItem[];
   onStatusChange: (ids: string[], status: OrderStatus) => void;
 }
 
-export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
+export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps) {
   const [values, setValues] = useState<FilterValues>(START);
   const [views, setViews] = useState<OrderView[]>(VIEWS);
   const currentView = views.find((v) => sameFilters(v.values, values))?.id ?? null;
@@ -314,6 +327,20 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
           hiddenColumns={hidden}
           density={compact ? "compact" : "comfortable"}
           selectable
+          rowLabel={(o) => o.id}
+          // 펼치면 그 주문의 활동 기록 — 주문 번호가 들어간 기록만
+          renderExpanded={(o) => (
+            <ActivityFeed
+              items={activity.filter(
+                (item) => typeof item.action === "string" && item.action.includes(o.id),
+              )}
+              now={DEMO_NOW}
+              locale="en-US"
+              timeZone="UTC"
+              headingLevel={4}
+              labels={{ empty: "No activity for this order yet." }}
+            />
+          )}
           onRowOpen={openOrder}
           currentRow={openId ?? undefined}
           selection={selection}
