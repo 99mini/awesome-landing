@@ -133,3 +133,28 @@ const commands: AdminCommand[] = [
 - `shortcut` runs a command with the menu closed and is shown next to it: `mod+shift+e` (`mod` is ⌘ on Apple devices, Ctrl elsewhere), `g o` for a sequence, `?`. Shortcuts without `mod` or `alt` stay quiet while typing in a field; letter keys also match by position, so they work with other keyboard layouts. `useShortcuts` and `formatShortcut` are exported for shortcuts outside the menu.
 - Recently run commands come first while the query is empty: `recent` / `onRecentChange`, or `storageKey` to keep them in localStorage.
 - `navigationCommands(sections)` turns the `AdminNav` sections into commands, grouped by section.
+
+## Calendar
+
+```tsx
+import { Calendar, type CalendarEvent } from "@99mini/admin";
+
+const events: CalendarEvent[] = [
+  { id: "release", title: "Release", date: "2026-11-04", tone: "launch" },
+  { id: "offsite", title: "Team offsite", date: "2026-11-11", end: "2026-11-13" },
+];
+
+<Calendar
+  label="Team calendar"
+  events={events}
+  value={day}
+  onValueChange={setDay}
+  onEventClick={open}
+/>;
+```
+
+- A month grid (always six weeks, so its height does not jump) with prev / next / today buttons. `month` / `onMonthChange` control the shown month.
+- Selecting: click, or Enter / Space. Arrow keys move by day and week, Page Up / Page Down by month (with Shift, by year), Home / End to the start and end of the week. Only one day is a Tab stop; the events of that day follow it.
+- Events: `date` and an optional inclusive `end`; an event over several days shows on each day, with `data-starts` / `data-ends`. `tone` becomes `data-tone` for coloring. Past `maxEventsPerDay` (3) a day says how many more. `onEventClick` makes events buttons; `renderEvent` replaces their content.
+- `weekStartsOn`, `locale` (month and weekday names), `isDateDisabled`.
+- Dates are `YYYY-MM-DD` strings throughout. Recurrence and time zones stay with you: pass each occurrence as an event, on the day it falls in your users' time zone.

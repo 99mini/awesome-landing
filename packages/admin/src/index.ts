@@ -57,3 +57,9 @@ export {
   type CommandMenuProps,
 } from "./command-menu/command-menu";
 export { formatShortcut, useShortcuts, type Shortcut } from "./command-menu/shortcuts";
+export {
+  Calendar,
+  type CalendarEvent,
+  type CalendarLabels,
+  type CalendarProps,
+} from "./calendar/calendar";
