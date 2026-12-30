@@ -176,3 +176,25 @@ globalStyle(`:where(${table} tr[aria-current] > td)`, {
   backgroundImage:
     "linear-gradient(color-mix(in oklab, CanvasText 8%, transparent), color-mix(in oklab, CanvasText 8%, transparent))",
 });
+
+// 합계 행 — 표 아래에 붙고, 스크롤 상자에 높이를 주면 바닥에 남는다
+export const summaryRow = style({});
+
+globalStyle(`${summaryRow} > *`, {
+  position: "sticky",
+  bottom: 0,
+  zIndex: 1,
+});
+
+globalStyle(`:where(${summaryRow}) > *`, {
+  background: "Canvas",
+  fontWeight: 600,
+  textAlign: "start",
+  borderTop: "2px solid color-mix(in oklab, CanvasText 24%, transparent)",
+  borderBottom: "none",
+});
+
+globalStyle(`:where(${summaryRow}) > [data-align="end"]`, { textAlign: "end" });
+
+// 가로로 스크롤될 때 고정 열의 합계 칸이 옆 합계 칸 위에 오게
+globalStyle(`${table} ${summaryRow} > [data-pin]`, { zIndex: 2 });

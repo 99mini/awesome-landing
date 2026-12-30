@@ -57,6 +57,7 @@ const columns: DataTableColumn<Order>[] = [
 - Hiding columns: pass `hiddenColumns`, and share the same state with `DataTableColumnPicker` (a Popover checklist from `@99mini/interactions`). `hideable: false` keeps a column always shown; the last shown column cannot be hidden.
 - Pinned columns: `pin: "start" | "end"` keeps a column in view while the table scrolls sideways; pinned columns move to that edge, and the checkbox column pins with the start ones.
 - Sticky header: give `scrollerClassName` a `max-height`; the header row stays while the rows scroll.
+- Summary row: give columns `summary={(rows) => ...}` to add a row under the table, computed from every row rather than the current page (with `rowCount`, from the current page, so return your server's total). The first column shows `labels.summary` ("Total") as the row header when it has no summary of its own. The row stays at the bottom of a scroll box with a `max-height`. Its cells paint `Canvas` to cover the rows under them; match your surface with `tfoot :is(th, td)`.
 - Opening a row: `onRowOpen={(row) => ...}` turns the first shown column's cell (or `openColumn`) into a button, so a row opens with Tab and Enter; a press anywhere else on the row opens it too, except on its controls or while selecting text, and moves focus to that button so it comes back there when the drawer closes. `currentRow` marks the open row with `aria-current`. Pair it with `Drawer`.
 - Every built-in text is in `labels`.
 

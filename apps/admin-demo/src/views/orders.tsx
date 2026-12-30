@@ -38,13 +38,22 @@ const COLUMNS: DataTableColumn<Order>[] = [
     cell: (o) => <StatusBadge tone={STATUS_TONE[o.status]}>{o.status}</StatusBadge>,
     sortValue: (o) => o.status,
   },
-  { id: "items", header: "Items", cell: (o) => o.items, sortValue: (o) => o.items, align: "end" },
+  {
+    id: "items",
+    header: "Items",
+    cell: (o) => o.items,
+    sortValue: (o) => o.items,
+    align: "end",
+    summary: (rows) => rows.reduce((sum, o) => sum + o.items, 0),
+  },
   {
     id: "total",
     header: "Total",
     cell: (o) => money.format(o.total),
     sortValue: (o) => o.total,
     align: "end",
+    // 거른 행 전부의 합 — 지금 쪽만이 아니라
+    summary: (rows) => money.format(rows.reduce((sum, o) => sum + o.total, 0)),
   },
   { id: "placed", header: "Placed", cell: (o) => o.placed, sortValue: (o) => o.placed },
 ];

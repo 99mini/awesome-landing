@@ -41,6 +41,11 @@ export interface DataTableColumn<Row> {
   pin?: "start" | "end";
   /** `false` keeps it out of the column picker, always shown */
   hideable?: boolean;
+  /**
+   * Content of the column's cell in the summary row under the table, from every row (not just the
+   * current page). With `rowCount` (server data) it gets the current page; return your server's total.
+   */
+  summary?: (rows: readonly Row[]) => ReactNode;
   /** Value written by `toCsv`; defaults to `sortValue`. Columns with neither are left out of the CSV */
   exportValue?: (row: Row) => SortValue | boolean;
 }
@@ -72,6 +77,8 @@ export interface DataTableLabels {
   clearSelection: string;
   loading: string;
   empty: string;
+  /** Header of the summary row, in the first column when that column has no `summary` */
+  summary: string;
 }
 
 const LABELS: DataTableLabels = {
@@ -88,6 +95,7 @@ const LABELS: DataTableLabels = {
   clearSelection: "Clear selection",
   loading: "Loading…",
   empty: "No results",
+  summary: "Total",
 };
 
 export interface DataTableProps<Row> {
@@ -308,6 +316,8 @@ export function DataTable<Row>({
 
   const span = ordered.length + (selectable ? 1 : 0);
   const message = error ?? (loading && rows.length === 0 ? labels.loading : null);
+  // 합계 행 — 값을 낼 열이 보이고, 보일 행이 있을 때만
+  const hasSummary = message === null && rows.length > 0 && ordered.some((c) => c.summary);
   const showPages = pageCount > 1 && !error;
   // 고를 수 있는 크기가 있으면 한 쪽에 다 들어가도 아래 줄은 남긴다 (가장 작은 크기보다 많을 때)
   const showSizes = pageSizeOptions !== undefined && !error && total > Math.min(...pageSizeOptions);
@@ -486,6 +496,38 @@ export function DataTable<Row>({
               })
             )}
           </tbody>
+          {hasSummary && (
+            <tfoot>
+              <tr className={css.summaryRow}>
+                {selectable && <td {...selectPin} className={cx(css.cell, css.checkCell)} />}
+                {ordered.map((column, index) => {
+                  // 첫 열에 합계 값이 없으면 그 자리가 행의 이름("Total")
+                  if (index === 0 && !column.summary)
+                    return (
+                      <th
+                        key={column.id}
+                        scope="row"
+                        data-align={column.align}
+                        {...pinned(column.id, column.pin)}
+                        className={cx(css.cell, column.cellClassName)}
+                      >
+                        {labels.summary}
+                      </th>
+                    );
+                  return (
+                    <td
+                      key={column.id}
+                      data-align={column.align}
+                      {...pinned(column.id, column.pin)}
+                      className={cx(css.cell, column.cellClassName)}
+                    >
+                      {column.summary?.(rows)}
+                    </td>
+                  );
+                })}
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       {showPagination && (
