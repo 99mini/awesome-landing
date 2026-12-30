@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.29.0
+
+### Minor Changes
+
+- a3c3666: Add a number range filter to `FilterBar` (`type: "numberRange"`): "Min" and "Max" inputs, a `{ min?, max? }` value with open ends, and summaries such as "$50 – $200" or "≥ $50". `isFilterActive` and `sameFilters` understand it.
+
 ## 0.28.0
 
 ### Minor Changes
