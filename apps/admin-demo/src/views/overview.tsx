@@ -1,4 +1,5 @@
 import {
+  ActivityFeed,
   DashboardGrid,
   DashboardGridItem,
   DataTable,
@@ -6,11 +7,14 @@ import {
   PageHeader,
   StatusBadge,
   Panel,
+  type ActivityItem,
   type DataTableColumn,
 } from "@99mini/admin-ui";
+import { useState } from "react";
 import { BarChart, DonutChart, LineChart, Sparkline } from "@99mini/admin-ui/charts";
 import * as css from "../app.css";
 import {
+  DEMO_NOW,
   STATUSES,
   change,
   count,
@@ -42,10 +46,12 @@ const average = (rows: readonly Order[]) => {
 
 interface OverviewViewProps {
   orders: readonly Order[];
+  activity: readonly ActivityItem[];
   onOpenOrders: () => void;
 }
 
-export function OverviewView({ orders, onOpenOrders }: OverviewViewProps) {
+export function OverviewView({ orders, activity, onOpenOrders }: OverviewViewProps) {
+  const [shownActivity, setShownActivity] = useState(6);
   // 이번 주 = 12월 넷째 주(22~28일), 지난주와 비교
   const [now, before] = [week(orders, 4), week(orders, 3)];
   const refundsNow = count(now, "Refunded");
@@ -193,6 +199,22 @@ export function OverviewView({ orders, onOpenOrders }: OverviewViewProps) {
               rows={orders.slice(-6).toReversed()}
               columns={RECENT}
               getRowId={(o) => o.id}
+            />
+          </Panel>
+        </DashboardGridItem>
+        <DashboardGridItem span={2}>
+          <Panel
+            className={css.surface}
+            title="Recent activity"
+            description="Orders placed, refunds asked for and your changes"
+          >
+            <ActivityFeed
+              items={activity.slice(0, shownActivity)}
+              now={DEMO_NOW}
+              locale="en-US"
+              timeZone="UTC"
+              hasMore={activity.length > shownActivity}
+              onLoadMore={() => setShownActivity((n) => n + 6)}
             />
           </Panel>
         </DashboardGridItem>

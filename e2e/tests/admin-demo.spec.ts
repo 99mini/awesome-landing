@@ -119,3 +119,28 @@ test("a row's action menu runs an action without opening the row", async ({ page
   // 메뉴 버튼을 누른 것은 행 열기가 아니다
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("changes show up first in the recent activity", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  const table = page.getByRole("table", { name: "Orders", exact: true });
+  await table.getByRole("checkbox").nth(1).check();
+  await table.getByRole("checkbox").nth(2).check();
+  await page.getByRole("button", { name: "Mark as paid" }).click();
+
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Overview" })
+    .click();
+  const panel = page.getByRole("region", { name: "Recent activity" });
+  // 오늘 묶음의 첫 줄
+  await expect(panel.getByRole("heading", { level: 3 }).first()).toHaveText("Today");
+  await expect(panel.getByRole("listitem").first()).toContainText("You marked 2 orders as paid");
+  await expect(panel.locator("time").first()).toHaveAttribute(
+    "datetime",
+    "2026-12-28T18:01:00.000Z",
+  );
+  // 더 보기
+  const before = await panel.getByRole("listitem").count();
+  await panel.getByRole("button", { name: "Show more" }).click();
+  await expect(panel.getByRole("listitem")).toHaveCount(before + 6);
+});

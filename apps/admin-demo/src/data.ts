@@ -1,6 +1,6 @@
 // 예시 데이터 — 규칙으로 만든 값이라 매번 같다 (화면 회귀·E2E 가 같은 장면을 본다).
 // 화면의 숫자(카드·차트·배지)는 모두 이 행들에서 계산한다 — 지어낸 수치를 따로 두지 않는다.
-import type { CalendarEvent } from "@99mini/admin-ui";
+import type { ActivityItem, CalendarEvent } from "@99mini/admin-ui";
 import type { FlowEdge, FlowNode } from "@99mini/admin-ui/flow";
 
 export type OrderStatus = "Paid" | "Pending" | "Refunded";
@@ -180,3 +180,33 @@ export const APPROVAL_DETAILS: Record<string, string> = {
   legal: "The supplier is new, so legal reviews the contract before any order goes out.",
   order: "Once finance and legal both approve, the purchase order goes to the supplier.",
 };
+
+/** 데모의 "지금" — 예시 데이터의 마지막 날 저녁 (활동 기록의 오늘 · 어제가 매번 같게) */
+export const DEMO_NOW = "2026-12-28T18:00:00Z";
+
+/** 예시 주문에서 만든 활동 기록 — 새 것 먼저. 주문 시각은 날짜만 있어 규칙으로 시 · 분을 정한다 */
+export function initialActivity(rows: readonly Order[], limit = 24): ActivityItem[] {
+  return rows
+    .map((o, i) => {
+      const hour = 8 + Math.floor(hash(i * 29) * 10);
+      const minute = Math.floor(hash(i * 31) * 60);
+      const time = `${o.placed}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00Z`;
+      return o.status === "Refunded"
+        ? {
+            id: `a-${o.id}`,
+            time,
+            actor: o.customer,
+            action: `asked for a refund on ${o.id}`,
+            tone: "danger" as const,
+          }
+        : {
+            id: `a-${o.id}`,
+            time,
+            actor: o.customer,
+            action: `placed ${o.id}`,
+            details: money.format(o.total),
+          };
+    })
+    .toSorted((a, b) => b.time.localeCompare(a.time))
+    .slice(0, limit);
+}

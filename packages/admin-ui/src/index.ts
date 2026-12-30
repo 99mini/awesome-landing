@@ -64,6 +64,12 @@ export {
   type DescriptionItem,
   type DescriptionListProps,
 } from "./description-list/description-list";
+export {
+  ActivityFeed,
+  type ActivityFeedLabels,
+  type ActivityFeedProps,
+  type ActivityItem,
+} from "./activity/activity-feed";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./status/status-badge";
 export {
   Calendar,
