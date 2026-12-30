@@ -76,3 +76,18 @@ for (const scheme of ["dark", "light"] as const) {
     }
   });
 }
+
+// 관리자 데모 — 화면마다, 두 테마 모두
+for (const scheme of ["dark", "light"] as const) {
+  test.describe(`admin demo, ${scheme} system theme`, () => {
+    test.use({ colorScheme: scheme });
+    for (const view of ["overview", "orders", "calendar", "approvals"] as const) {
+      test(view, async ({ page }) => {
+        await page.goto(`${URLS.admin}/#${view}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await settle(page);
+        await audit(page);
+      });
+    }
+  });
+}

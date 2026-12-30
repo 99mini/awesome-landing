@@ -46,6 +46,8 @@ const APPS = [
   ["editorial", "landings/editorial", 115 * KB, "104KB"],
   ["index", "landings/index", 100 * KB, "88KB"],
   ["ochre", "landings/ochre", 100 * KB, "91KB"],
+  // 관리자 데모: admin-ui 전부(표·필터·차트·흐름도) + interactions 의 Popover·Select·CommandPalette
+  ["admin", "apps/admin-demo", 115 * KB, "2026-12 측정 104KB"],
 ];
 
 /** 갤러리에서 나중에 받는 것들 — 가장 큰 파일 기준 */

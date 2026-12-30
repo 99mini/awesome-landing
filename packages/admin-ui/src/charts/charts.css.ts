@@ -3,7 +3,7 @@ import { globalStyle, style } from "@vanilla-extract/css";
 /**
  * Charts keep to structure like the rest of the package, with one exception: series need hues.
  * The defaults are a categorical palette checked for color-vision deficiency, chosen per theme
- * (not flipped): override `--chart-1` … `--chart-8` on any ancestor to use your brand's.
+ * (not flipped): override `--chart-1` … `--chart-8` on `:root` or any ancestor to use your brand's.
  */
 // dataviz 검증기로 확인: CVD·정상 시각 분리 모두 통과. 라이트(흰 바탕)에서 3·4·5번(aqua·yellow·magenta)은
 // 바탕 대비 3:1 미만 — 범례·툴팁·숨긴 데이터 표가 값을 글자로 전하므로 색만으로 읽지 않는다
@@ -35,13 +35,22 @@ const focusRing = {
 } as const;
 
 // 범례와 판 사이를 띄운다 — 판의 포커스 링이 범례에 닿지 않게
-export const root = style({ position: "relative", display: "grid", gap: 8, minWidth: 0 });
+// 열을 minmax(0, 1fr) 로 — 기본(auto) 열은 그려진 svg 너비만큼 넓어져서, 화면이 좁아져도 재는 폭이 줄지 않는다
+export const root = style({
+  position: "relative",
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gap: 8,
+  minWidth: 0,
+});
 
-globalStyle(`:where(${root})`, { vars: palette(LIGHT) });
-globalStyle(`:root:not([data-theme="light"]) :where(${root})`, {
+// 팔레트는 문서 루트에 둔다 — 차트 요소에 직접 두면 바깥 요소가 바꾼 값을 가려 버린다.
+// :where 로 우선순위 0 이라 쓰는 쪽은 :root 를 포함해 어느 조상에서든 덮어쓸 수 있다
+globalStyle(":where(:root)", { vars: palette(LIGHT) });
+globalStyle(':where(:root:not([data-theme="light"]))', {
   "@media": { "(prefers-color-scheme: dark)": { vars: palette(DARK) } },
 });
-globalStyle(`:root[data-theme="dark"] :where(${root})`, { vars: palette(DARK) });
+globalStyle(':where(:root[data-theme="dark"])', { vars: palette(DARK) });
 
 // 키보드로 값을 읽는 판 — 포커스 링은 판 둘레에
 export const plot = style({ position: "relative", selectors: focusRing });
@@ -96,7 +105,13 @@ export const legendItem = style({ display: "inline-flex", alignItems: "center", 
 
 globalStyle(`:where(${legend})`, { fontSize: 13 });
 
-export const frame = style({ display: "grid", gap: 12, margin: 0, minWidth: 0 });
+export const frame = style({
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gap: 12,
+  margin: 0,
+  minWidth: 0,
+});
 
 export const caption = style({ display: "grid", gap: 2 });
 

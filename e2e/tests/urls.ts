@@ -6,4 +6,5 @@ export const URLS = {
   index: "http://localhost:4322",
   ochre: "http://localhost:4323",
   tailwind: "http://localhost:4330",
+  admin: "http://localhost:4340",
 } as const;

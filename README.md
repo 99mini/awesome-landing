@@ -1,6 +1,6 @@
 # awesome-landing
 
-**데모:** [갤러리](https://99mini.github.io/awesome-landing/) · [Storybook](https://99mini.github.io/awesome-landing/storybook/) · 랜딩 [Aurora](https://99mini.github.io/awesome-landing/landings/aurora/), [Editorial](https://99mini.github.io/awesome-landing/landings/editorial/), [Index](https://99mini.github.io/awesome-landing/landings/index/), [Ochre](https://99mini.github.io/awesome-landing/landings/ochre/)  
+**데모:** [갤러리](https://99mini.github.io/awesome-landing/) · [Storybook](https://99mini.github.io/awesome-landing/storybook/) · [관리자 데모](https://99mini.github.io/awesome-landing/admin/) · 랜딩 [Aurora](https://99mini.github.io/awesome-landing/landings/aurora/), [Editorial](https://99mini.github.io/awesome-landing/landings/editorial/), [Index](https://99mini.github.io/awesome-landing/landings/index/), [Ochre](https://99mini.github.io/awesome-landing/landings/ochre/)  
 **npm:** [`@99mini/interactions`](https://www.npmjs.com/package/@99mini/interactions), [`@99mini/admin-ui`](https://www.npmjs.com/package/@99mini/admin-ui)
 
 멋진 랜딩 페이지 예제와 재사용 가능한 UX 인터랙션 모음.
@@ -24,6 +24,7 @@ pnpm dev:all        # 갤러리 + 모든 랜딩 동시 실행
 │  └─ gallery/              # 허브: 랜딩 목록 + 인터랙션 데모 뷰어 (:5173)
 ├─ landings/                # 랜딩 예제 — 각각 독립된 Vite 앱
 │  └─ aurora/               #   landing.json(메타·포트) 으로 갤러리에 자동 노출 (:5200~)
+├─ apps/admin-demo/         # 관리자 데모 — @99mini/admin-ui 로 만든 대시보드 (Pages 의 /admin/, :5190)
 ├─ packages/
 │  ├─ theme/                # @awesome/theme — 디자인 토큰(--al-*) + 공통 reset
 │  ├─ admin-ui/             # @99mini/admin-ui — 관리자 대시보드 부품 (#60)

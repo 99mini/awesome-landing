@@ -1,0 +1,83 @@
+import { expect, test } from "./fixtures";
+import { URLS } from "./urls";
+
+/**
+ * 관리자 데모 (apps/admin-demo) — @99mini/admin-ui 부품을 한 화면에 엮은 앱이 실제 빌드로 동작하는지.
+ * 부품 하나하나의 동작은 Storybook(stories/admin)이 본다. 여기서는 부품 사이의 연결만.
+ */
+
+const heading = (page: import("@playwright/test").Page) => page.getByRole("heading", { level: 1 });
+
+test("overview shows numbers computed from the orders", async ({ page }) => {
+  await page.goto(URLS.admin);
+  await expect(heading(page)).toHaveText("Overview");
+  await expect(page.getByRole("region", { name: "Orders per day" })).toBeVisible();
+  // 도넛 가운데의 전체 수는 표에 든 행 수와 같다
+  const total = await page
+    .getByRole("region", { name: "Orders by status" })
+    .locator("strong")
+    .innerText();
+  await page.getByRole("link", { name: "All orders" }).click();
+  await expect(heading(page)).toHaveText("Orders");
+  await expect(page.getByText(new RegExp(`of ${total} orders$`))).toBeVisible();
+});
+
+test("bulk action updates the orders, the count and the nav badge", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  const count = page.locator("output").filter({ hasText: / of \d+ orders$/ });
+  // 처음에는 대기 중인 주문만 보인다
+  const before = Number((await count.innerText()).split(" ")[0]);
+  const badge = page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: /Orders/ });
+  await expect(badge).toContainText(String(before));
+
+  const table = page.getByRole("table", { name: "Orders" });
+  const boxes = table.getByRole("checkbox");
+  await boxes.nth(1).check();
+  await boxes.nth(2).check();
+  await page.getByRole("button", { name: "Mark as paid" }).click();
+
+  await expect(page.getByText("2 orders marked as paid.")).toBeVisible();
+  await expect(count).toHaveText(new RegExp(`^${before - 2} of`));
+  await expect(badge).toContainText(String(before - 2));
+});
+
+test("command menu moves between screens and the address keeps the screen", async ({ page }) => {
+  await page.goto(URLS.admin);
+  await page.getByRole("button", { name: /^Search/ }).click();
+  await page.keyboard.type("calendar");
+  await page.keyboard.press("Enter");
+  await expect(heading(page)).toHaveText("Calendar");
+  await expect(page).toHaveURL(/#calendar$/);
+  await page.reload();
+  await expect(heading(page)).toHaveText("Calendar");
+});
+
+test("choosing a day lists what happens on it", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#calendar`);
+  await page.getByRole("button", { name: /^Friday, December 25, 2026/ }).click();
+  const panel = page.getByRole("region", { name: "Friday, December 25" });
+  await expect(panel).toContainText("Payout");
+  await expect(panel).toContainText("Warehouse closed");
+});
+
+test("approval steps open with the keyboard", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#approvals`);
+  const step = (name: RegExp) => page.getByRole("button", { name });
+  await step(/^Finance review/).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(step(/^Legal review/)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 2, name: "Legal review" })).toBeVisible();
+  await expect(page.getByText("legal reviews the contract")).toBeVisible();
+});
+
+test("on a phone the menu opens the navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(URLS.admin);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("link", { name: "Approvals" }).click();
+  await expect(heading(page)).toHaveText("Approvals");
+  await expect(page.getByRole("link", { name: "Approvals" })).toBeHidden();
+});
