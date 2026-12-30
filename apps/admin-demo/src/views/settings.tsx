@@ -1,25 +1,7 @@
 import { FormField, PageHeader, SettingsSection } from "@99mini/admin-ui";
 import { useState, type FormEvent } from "react";
 import * as css from "../app.css";
-
-export interface StoreSettings {
-  name: string;
-  email: string;
-  currency: string;
-  lowStock: string;
-  orderEmails: string;
-  /** 달마다 매출 목표 (달러, 정수 문자열) — 개요의 Meter 가 쓴다 */
-  goal: string;
-}
-
-export const DEFAULT_SETTINGS: StoreSettings = {
-  name: "Larkspur Goods",
-  email: "hello@larkspur.example",
-  currency: "USD",
-  lowStock: "5",
-  orderEmails: "digest",
-  goal: "15000",
-};
+import type { StoreSettings } from "../settings-data";
 
 type Errors = Partial<Record<keyof StoreSettings, string>>;
 
