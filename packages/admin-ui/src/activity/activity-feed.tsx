@@ -49,6 +49,8 @@ export interface ActivityFeedProps {
   onLoadMore?: () => void;
   /** Turns the button into a busy "Loading…" */
   loading?: boolean;
+  /** Shown when there are no items, such as an `EmptyState`; defaults to `labels.empty` */
+  empty?: ReactNode;
   labels?: Partial<ActivityFeedLabels>;
   className?: string;
 }
@@ -79,6 +81,7 @@ export function ActivityFeed({
   hasMore = false,
   onLoadMore,
   loading = false,
+  empty,
   labels: labelOverrides,
   className,
 }: ActivityFeedProps) {
@@ -121,7 +124,7 @@ export function ActivityFeed({
 
   return (
     <div className={cx(css.root, className)}>
-      {groups.length === 0 && !loading && <p className={css.empty}>{labels.empty}</p>}
+      {groups.length === 0 && !loading && (empty ?? <p className={css.empty}>{labels.empty}</p>)}
       {groups.map((group) => (
         <div key={group.key} className={css.group}>
           {group.key !== "" &&

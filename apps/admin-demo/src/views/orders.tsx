@@ -5,6 +5,7 @@ import {
   FilterBar,
   DescriptionList,
   Drawer,
+  EmptyState,
   PageHeader,
   StatusBadge,
   Panel,
@@ -250,7 +251,25 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
           onPageChange={setPage}
           defaultPageSize={12}
           pageSizeOptions={[12, 24, 48]}
-          empty="No orders match these filters."
+          empty={
+            <EmptyState
+              headingLevel={4}
+              title="No orders match these filters"
+              description="Try a wider date range or another status, or clear the filters to see all orders."
+              actions={
+                <button
+                  type="button"
+                  className={css.button}
+                  onClick={() => {
+                    setValues({});
+                    setPage(1);
+                  }}
+                >
+                  Clear filters
+                </button>
+              }
+            />
+          }
           // oxlint-disable-next-line react/no-unstable-nested-components -- 컴포넌트가 아니라 DataTable 이 함수로 부르는 render prop
           bulkActions={(ids, clear) => (
             <BulkActions ids={ids} onDone={clear} onStatusChange={setStatus} />
