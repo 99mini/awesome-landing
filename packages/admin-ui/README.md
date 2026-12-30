@@ -57,7 +57,34 @@ const columns: DataTableColumn<Order>[] = [
 - Hiding columns: pass `hiddenColumns`, and share the same state with `DataTableColumnPicker` (a Popover checklist from `@99mini/interactions`). `hideable: false` keeps a column always shown; the last shown column cannot be hidden.
 - Pinned columns: `pin: "start" | "end"` keeps a column in view while the table scrolls sideways; pinned columns move to that edge, and the checkbox column pins with the start ones.
 - Sticky header: give `scrollerClassName` a `max-height`; the header row stays while the rows scroll.
+- Opening a row: `onRowOpen={(row) => ...}` turns the first shown column's cell (or `openColumn`) into a button, so a row opens with Tab and Enter; a press anywhere else on the row opens it too, except on its controls or while selecting text. `currentRow` marks the open row with `aria-current`. Pair it with `Drawer`.
 - Every built-in text is in `labels`.
+
+## Drawer and DescriptionList
+
+```tsx
+import { DataTable, DescriptionList, Drawer } from "@99mini/admin-ui";
+
+<DataTable {...table} onRowOpen={(order) => setOpen(order)} currentRow={open?.id} />
+<Drawer
+  open={open !== null}
+  onOpenChange={(next) => !next && setOpen(null)}
+  title={open?.id}
+  footer={<button type="button">Refund</button>}
+>
+  <DescriptionList
+    columns={2}
+    items={[
+      { term: "Customer", details: open?.customer },
+      { term: "Total", details: money(open?.total) },
+    ]}
+  />
+</Drawer>;
+```
+
+- `Drawer` is a side panel on the native modal `<dialog>`: focus stays inside, Esc and the close button close it, so does a press on the backdrop, the page behind is inert and stops scrolling, and focus returns to the control that opened it. `title` names the dialog; `description`, `footer` and `side` (`end` or `start`) are optional. It slides in with a CSS transition and appears at once with reduced motion.
+- Keep the last opened record in its own state while `open` goes false, so the panel keeps its content as it slides away.
+- `DescriptionList` shows fields as `dt` / `dd` pairs; `columns` sets how many side by side.
 
 ## FilterBar
 

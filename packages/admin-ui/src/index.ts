@@ -57,6 +57,12 @@ export {
   type CommandMenuProps,
 } from "./command-menu/command-menu";
 export { formatShortcut, useShortcuts, type Shortcut } from "./command-menu/shortcuts";
+export { Drawer, type DrawerLabels, type DrawerProps } from "./drawer/drawer";
+export {
+  DescriptionList,
+  type DescriptionItem,
+  type DescriptionListProps,
+} from "./description-list/description-list";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./status/status-badge";
 export {
   Calendar,

@@ -2,6 +2,8 @@ import {
   DataTable,
   DataTableColumnPicker,
   FilterBar,
+  DescriptionList,
+  Drawer,
   PageHeader,
   StatusBadge,
   Panel,
@@ -134,6 +136,10 @@ export function OrdersView({ orders, onOrdersChange }: OrdersViewProps) {
   const [selection, setSelection] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState("");
+  // 연 주문의 id — 상태를 바꾸면 Drawer 안의 내용도 바로 바뀌게 행은 orders 에서 다시 찾는다
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [shownId, setShownId] = useState<string | null>(null);
+  const shown = orders.find((o) => o.id === shownId);
   const rows = narrow(orders, values);
 
   const setStatus = (ids: string[], status: OrderStatus) => {
@@ -180,6 +186,11 @@ export function OrdersView({ orders, onOrdersChange }: OrdersViewProps) {
           getRowId={(o) => o.id}
           hiddenColumns={hidden}
           selectable
+          onRowOpen={(order) => {
+            setOpenId(order.id);
+            setShownId(order.id);
+          }}
+          currentRow={openId ?? undefined}
           selection={selection}
           onSelectionChange={setSelection}
           page={page}
@@ -192,6 +203,54 @@ export function OrdersView({ orders, onOrdersChange }: OrdersViewProps) {
           )}
         />
       </Panel>
+      <Drawer
+        className={css.drawer}
+        open={openId !== null}
+        onOpenChange={(next) => {
+          if (!next) setOpenId(null);
+        }}
+        title={shown?.id}
+        description={shown ? `Placed on ${shown.placed}` : undefined}
+        footer={
+          shown && (
+            <>
+              <button
+                type="button"
+                className={css.button}
+                disabled={shown.status === "Refunded"}
+                onClick={() => setStatus([shown.id], "Refunded")}
+              >
+                Refund
+              </button>
+              <button
+                type="button"
+                className={css.primary}
+                disabled={shown.status === "Paid"}
+                onClick={() => setStatus([shown.id], "Paid")}
+              >
+                Mark as paid
+              </button>
+            </>
+          )
+        }
+      >
+        {shown && (
+          <DescriptionList
+            columns={2}
+            items={[
+              { term: "Customer", details: shown.customer },
+              {
+                term: "Status",
+                details: <StatusBadge tone={STATUS_TONE[shown.status]}>{shown.status}</StatusBadge>,
+              },
+              { term: "Region", details: shown.region },
+              { term: "Items", details: shown.items },
+              { term: "Total", details: money.format(shown.total) },
+              { term: "Placed", details: shown.placed },
+            ]}
+          />
+        )}
+      </Drawer>
     </>
   );
 }

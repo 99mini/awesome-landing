@@ -120,6 +120,16 @@ export interface DataTableProps<Row> {
    */
   bulkActions?: (selection: string[], clear: () => void) => ReactNode;
 
+  /**
+   * Opens a row, e.g. in a `Drawer`. The `openColumn` cell becomes a button (Tab, Enter), and a press
+   * anywhere else on the row opens it too, except on its controls or while selecting text
+   */
+  onRowOpen?: (row: Row) => void;
+  /** Column whose cell opens the row; defaults to the first shown column */
+  openColumn?: string;
+  /** Id of the row that is open now; marked with `aria-current` */
+  currentRow?: string;
+
   /** Ids of the columns to hide; share the state with `DataTableColumnPicker` */
   hiddenColumns?: readonly string[];
 
@@ -182,6 +192,9 @@ export function DataTable<Row>({
   onSelectionChange,
   rowLabel,
   bulkActions,
+  onRowOpen,
+  openColumn,
+  currentRow,
   hiddenColumns = NONE,
   loading = false,
   error,
@@ -248,6 +261,8 @@ export function DataTable<Row>({
     ...shown.filter((c) => !c.pin),
     ...shown.filter((c) => c.pin === "end"),
   ];
+  // 행을 여는 버튼이 들어갈 칸 — 정한 열이 숨겨졌으면 보이는 첫 열
+  const opener = ordered.find((c) => c.id === openColumn)?.id ?? ordered[0]?.id;
   const lastStart = ordered.findLast((c) => c.pin === "start")?.id;
   const firstEnd = ordered.find((c) => c.pin === "end")?.id;
   // 앞에 고정한 열이 있으면 체크박스 열도 함께 붙인다
@@ -384,7 +399,22 @@ export function DataTable<Row>({
                 const id = getRowId(row);
                 const checked = selected.has(id);
                 return (
-                  <tr key={id} data-selected={checked || undefined}>
+                  <tr
+                    key={id}
+                    data-selected={checked || undefined}
+                    data-openable={onRowOpen ? "" : undefined}
+                    aria-current={currentRow === id || undefined}
+                    onClick={
+                      onRowOpen
+                        ? (event) => {
+                            // 칸 안의 컨트롤을 누른 것, 글자를 드래그해 고른 것은 행을 열지 않는다
+                            if ((event.target as Element).closest(INTERACTIVE)) return;
+                            if (window.getSelection()?.toString()) return;
+                            onRowOpen(row);
+                          }
+                        : undefined
+                    }
+                  >
                     {selectable && (
                       <td {...selectPin} className={css.checkCell}>
                         <Checkbox
@@ -401,7 +431,17 @@ export function DataTable<Row>({
                         {...pinned(column.id, column.pin)}
                         className={cx(css.cell, column.cellClassName)}
                       >
-                        {column.cell(row)}
+                        {onRowOpen && column.id === opener ? (
+                          <button
+                            type="button"
+                            className={css.openButton}
+                            onClick={() => onRowOpen(row)}
+                          >
+                            {column.cell(row)}
+                          </button>
+                        ) : (
+                          column.cell(row)
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -442,6 +482,10 @@ export function DataTable<Row>({
 
 /** Key of the checkbox column among the pinned offsets */
 const SELECT = "__select";
+
+/** 행 누르기를 열기로 보지 않는 것: 칸 안의 컨트롤 */
+const INTERACTIVE =
+  "a, button, input, label, select, textarea, summary, [role='button'], [contenteditable]";
 
 const headerWidth = (table: HTMLTableElement, id: string) =>
   table.querySelector<HTMLElement>(`thead th[data-column="${CSS.escape(id)}"]`)?.offsetWidth ?? 0;
