@@ -217,6 +217,28 @@ import { FormField, SettingsSection } from "@99mini/admin-ui";
   - Native inputs inside an invalid field get a danger border by default. If you style your inputs with a class, add your own `[aria-invalid="true"]` rule, because the default sits in `:where()`.
 - `SettingsSection` is a named `<section>`. Title and description sit beside the fields when the section is at least 640px wide (a container query, so it works inside any layout) and above them when narrower. `footer` holds the actions, at the end of the fields. Use `headingLevel` (2 by default) to fit it under the page heading.
 
+## EmptyState
+
+```tsx
+import { DataTable, EmptyState } from "@99mini/admin-ui";
+
+<DataTable
+  // ...
+  empty={
+    <EmptyState
+      title="No orders match these filters"
+      description="Clear the filters to see all orders."
+      actions={<button onClick={clearFilters}>Clear filters</button>}
+    />
+  }
+/>;
+```
+
+- `title`, `description`, `actions` (the next step), and a decorative `icon` (hidden from assistive technology).
+- `headingLevel` (3 by default): pick the one that fits under the surrounding heading.
+- Structure only: centered, inherits the text color; the description is the text color at 72%, readable on any background.
+- Goes into `DataTable`'s and `ActivityFeed`'s `empty`, or any panel.
+
 ## StatusBadge
 
 ```tsx

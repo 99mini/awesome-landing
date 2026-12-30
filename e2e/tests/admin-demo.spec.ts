@@ -177,7 +177,10 @@ test("export downloads the filtered orders with the shown columns", async ({ pag
   const file = await download;
   expect(file.suggestedFilename()).toBe("orders.csv");
   const text = (await import("node:fs")).readFileSync((await file.path()) ?? "", "utf8");
-  const lines = text.replace(/^﻿/, "").trimEnd().split("\r\n");
+  const lines = text
+    .replace(/^\uFEFF/, "")
+    .trimEnd()
+    .split("\r\n");
   // 처음에는 Items 열이 숨겨져 있고, 작업 열은 값이 없어 빠진다
   expect(lines[0]).toBe("Order,Customer,Region,Status,Total,Placed");
   // 거른 행 전부 — 지금 페이지만이 아니라
@@ -204,4 +207,15 @@ test("settings check the fields, save, and show up in the app", async ({ page })
   await expect(page.getByRole("banner").getByText("Corner Shop")).toBeVisible();
   await page.getByRole("link", { name: "Overview" }).click();
   await expect(page.getByText("updated 2 store settings")).toBeVisible();
+});
+
+test("an empty result explains itself and clears the filters", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  await page.getByRole("searchbox", { name: "Search orders" }).fill("no such customer");
+  const table = page.getByRole("table", { name: "Orders", exact: true });
+  await expect(table.getByRole("heading", { name: "No orders match these filters" })).toBeVisible();
+  await table.getByRole("button", { name: "Clear filters" }).click();
+  // 필터가 모두 풀려 전체 주문이 보인다
+  await expect(page.getByText(/^(\d+) of \1 orders$/)).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Search orders" })).toHaveValue("");
 });
