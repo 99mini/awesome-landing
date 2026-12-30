@@ -463,3 +463,33 @@ export const NoGapWithoutSelection: StoryObj = {
     );
   },
 };
+
+export const NarrowTableScrollsWithTheKeyboard: StoryObj = {
+  render: () => (
+    <div style={{ display: "grid", gap: 16 }}>
+      <div style={{ width: 280 }}>
+        <DataTable
+          label="Orders"
+          rows={ORDERS.slice(0, 3)}
+          columns={COLUMNS}
+          getRowId={(o) => o.id}
+        />
+      </div>
+      <DataTable
+        label="Customers"
+        rows={ORDERS.slice(0, 3)}
+        columns={COLUMNS.slice(1, 2)}
+        getRowId={(o) => o.id}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 넘치는 표는 Tab 으로 들어올 수 있는 영역이 된다 (안에 버튼이 하나도 없어도)
+    const region = canvas.getByRole("region", { name: "Orders" });
+    await userEvent.tab();
+    await expect(region).toHaveFocus();
+    // 넘치지 않는 표는 Tab 순서에 끼지 않는다
+    await expect(canvas.queryByRole("region", { name: "Customers" })).toBeNull();
+  },
+};

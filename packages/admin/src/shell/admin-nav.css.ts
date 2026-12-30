@@ -1,0 +1,43 @@
+import { globalStyle, style } from "@vanilla-extract/css";
+
+/** Structural styles only; defaults in :where() so your classes win */
+export const root = style({ display: "grid", gap: 16 });
+
+export const section = style({ display: "grid", gap: 4 });
+
+export const heading = style({ margin: 0 });
+
+globalStyle(`:where(${heading})`, { padding: "0 8px", fontSize: "0.875em", fontWeight: 600 });
+
+export const list = style({ display: "grid", gap: 2, margin: 0, padding: 0, listStyle: "none" });
+
+export const link = style({
+  display: "flex",
+  alignItems: "center",
+  gap: 8,
+  minWidth: 0,
+  selectors: { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: -2 } },
+});
+
+globalStyle(`:where(${link})`, {
+  padding: "6px 8px",
+  borderRadius: 6,
+  color: "inherit",
+  textDecoration: "none",
+});
+
+// 현재 페이지는 색만이 아니라 굵기로도 드러낸다
+globalStyle(`:where(${link}[aria-current="page"])`, {
+  fontWeight: 600,
+  background: "color-mix(in oklab, CanvasText 8%, transparent)",
+});
+
+globalStyle(`:where(${link}:hover)`, {
+  background: "color-mix(in oklab, CanvasText 6%, transparent)",
+});
+
+export const icon = style({ display: "inline-flex", flex: "none" });
+
+export const label = style({ flex: 1, minWidth: 0, overflowWrap: "break-word" });
+
+export const badge = style({ flex: "none", fontVariantNumeric: "tabular-nums" });

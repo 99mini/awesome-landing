@@ -14,7 +14,12 @@ const GAP = 12;
 export const root = style({ display: "flex", flexDirection: "column", gap: GAP, minWidth: 0 });
 
 // 좁은 화면에서는 표만 가로로 스크롤하고, 머리글은 세로 스크롤에 붙어 있다
-export const scroller = style({ overflow: "auto", minWidth: 0 });
+export const scroller = style({
+  overflow: "auto",
+  minWidth: 0,
+  // 넘칠 때 Tab 으로 들어온다 — 테두리 안쪽에 그려 잘리지 않게
+  selectors: { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: -2 } },
+});
 
 export const table = style({ width: "100%", borderCollapse: "separate", borderSpacing: 0 });
 

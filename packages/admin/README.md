@@ -56,3 +56,49 @@ const [values, setValues] = useState<FilterValues>({});
 - Active select and date filters show as chips with a remove button, and "Clear filters" turns every filter off. Filter buttons summarize their value too.
 - Wrapped in a `<search>` landmark named by `label`. Extra controls (such as `DataTableColumnPicker`) go in `children`.
 - Every built-in text is in `labels`.
+
+## Layout
+
+```tsx
+import {
+  AdminNav,
+  AdminShell,
+  Breadcrumbs,
+  DashboardGrid,
+  DashboardGridItem,
+  MetricCard,
+  PageHeader,
+  Panel,
+} from "@99mini/admin";
+
+<AdminShell
+  brand={<strong>Storefront</strong>}
+  header={<AccountMenu />}
+  sidebar={<AdminNav label="Main" sections={sections} current="overview" onNavigate={go} />}
+>
+  <PageHeader
+    title="Overview"
+    breadcrumbs={<Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Overview" }]} />}
+    actions={<button type="button">Export</button>}
+  />
+  <DashboardGrid>
+    <MetricCard
+      label="Revenue"
+      value="$2,280"
+      delta={{ value: "40%", trend: "up" }}
+      comparison="vs last week"
+    />
+    <DashboardGridItem span={4}>
+      <Panel title="Recent orders">{/* DataTable */}</Panel>
+    </DashboardGridItem>
+  </DashboardGrid>
+</AdminShell>;
+```
+
+- `AdminShell`: header, sidebar and `<main>`, with a skip link. From 960px wide the sidebar stays beside the page (`--admin-sidebar-width`, 240px) and sticks while it scrolls. Narrower, it folds behind a menu button (`menuOpen` / `onMenuOpenChange`) and closes on Esc or when a link in it is followed.
+- `AdminNav`: sections of links with `aria-current="page"` on `current`. Links work as plain links; call `event.preventDefault()` in `onNavigate` to use your router.
+- `Breadcrumbs`: the last item is the current page.
+- `PageHeader`: title (`h1` by default), description, breadcrumbs and actions.
+- `Panel`: a `<section>` named by its title, with actions. Give a table inside it a different `label` from the panel title, so the two regions have different names.
+- `MetricCard`: label, value and a delta. The delta has `data-trend` and `data-sentiment` for coloring (set `sentiment` where less is better), and says its direction in words for screen readers.
+- `DashboardGrid`: `columns` (4) on wide containers, 2 from 560px, 1 below. It follows its own width, not the viewport. `DashboardGridItem` takes `span` / `rowSpan`; a span never grows past the columns the grid has at that width.

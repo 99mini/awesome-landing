@@ -5,6 +5,7 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { cx } from "../lib/cx";
 import { useControllable } from "../lib/use-controllable";
@@ -253,6 +254,8 @@ export function DataTable<Row>({
   const pinSelect = selectable && lastStart !== undefined;
   const tableRef = useRef<HTMLTableElement>(null);
   const pinStyle = usePinOffsets(tableRef, ordered, pinSelect);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const scrollable = useOverflows(scrollerRef);
   const pinned = (id: string, pin: "start" | "end" | undefined) => ({
     "data-pin": pin,
     "data-pin-edge":
@@ -290,7 +293,14 @@ export function DataTable<Row>({
           )}
         </div>
       )}
-      <div className={cx(css.scroller, scrollerClassName)}>
+      {/* 넘칠 때만 Tab 으로 들어와 화살표로 스크롤할 수 있게 — 안에 포커스할 것이 없는 표도 있다 */}
+      <div
+        ref={scrollerRef}
+        tabIndex={scrollable ? 0 : undefined}
+        role={scrollable ? "region" : undefined}
+        aria-label={scrollable ? label : undefined}
+        className={cx(css.scroller, scrollerClassName)}
+      >
         <table
           ref={tableRef}
           className={css.table}
@@ -481,6 +491,23 @@ function usePinOffsets(
   // 잰 너비라 인라인으로 — Popover 의 left·top 과 같은 이유
   return (id: string, pin: "start" | "end"): CSSProperties =>
     pin === "start" ? { insetInlineStart: offsets[id] ?? 0 } : { insetInlineEnd: offsets[id] ?? 0 };
+}
+
+/** Whether the element's content overflows it (so it scrolls) — rechecked when it or its content resizes */
+function useOverflows(ref: RefObject<HTMLElement | null>) {
+  const [overflows, setOverflows] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () =>
+      setOverflows(el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [ref]);
+  return overflows;
 }
 
 function Checkbox({
