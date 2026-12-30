@@ -7,5 +7,11 @@ export {
   type DonutSlice,
 } from "./donut-chart";
 export type { ChartSeries } from "./cartesian";
+export {
+  Sparkline,
+  type SparklineLabels,
+  type SparklineProps,
+  type SparklineSummary,
+} from "./sparkline";
 export { ChartFrame, type ChartFrameLabels, type ChartFrameProps } from "./frame";
 export { ChartLegend, type ChartLegendItem, type ChartLegendProps } from "./legend";

@@ -8,12 +8,13 @@ import {
   Panel,
   type DataTableColumn,
 } from "@99mini/admin-ui";
-import { BarChart, DonutChart, LineChart } from "@99mini/admin-ui/charts";
+import { BarChart, DonutChart, LineChart, Sparkline } from "@99mini/admin-ui/charts";
 import * as css from "../app.css";
 import {
   STATUSES,
   change,
   count,
+  lastDays,
   money,
   perDay,
   perRegion,
@@ -64,21 +65,38 @@ export function OverviewView({ orders, onOpenOrders }: OverviewViewProps) {
           value={money.format(revenue(now))}
           delta={change(revenue(now), revenue(before))}
           comparison="vs last week"
-        />
+        >
+          <Sparkline
+            label="Revenue, last 14 days"
+            values={lastDays(orders, 14, revenue)}
+            formatValue={(v) => money.format(v)}
+          />
+        </MetricCard>
         <MetricCard
           className={css.metric}
           label="Orders"
           value={now.length}
           delta={change(now.length, before.length)}
           comparison="vs last week"
-        />
+        >
+          <Sparkline
+            label="Orders, last 14 days"
+            values={lastDays(orders, 14, (today) => today.length)}
+          />
+        </MetricCard>
         <MetricCard
           className={css.metric}
           label="Average paid order"
           value={money.format(average(now))}
           delta={change(average(now), average(before))}
           comparison="vs last week"
-        />
+        >
+          <Sparkline
+            label="Average paid order, last 14 days"
+            values={lastDays(orders, 14, (today) => (count(today, "Paid") ? average(today) : null))}
+            formatValue={(v) => money.format(v)}
+          />
+        </MetricCard>
         <MetricCard
           className={css.metric}
           label="Refunds"
@@ -94,7 +112,12 @@ export function OverviewView({ orders, onOpenOrders }: OverviewViewProps) {
                   : "neutral",
           }}
           comparison="vs last week"
-        />
+        >
+          <Sparkline
+            label="Refunds, last 14 days"
+            values={lastDays(orders, 14, (today) => count(today, "Refunded"))}
+          />
+        </MetricCard>
         <DashboardGridItem span={4}>
           <div className={css.charts}>
             <Panel className={css.surface} title="Orders per day" description="December 1 to 28">

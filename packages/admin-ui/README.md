@@ -226,6 +226,14 @@ import { ChartFrame, LineChart } from "@99mini/admin-ui/charts";
 - Reading values: hover, or focus the chart and use ←/→ (Home / End, Esc to leave). The tooltip is a live region, so screen readers hear what it shows. Every chart also renders its numbers as a hidden table named by `label`.
 - Legend: shown for two or more series (a single series is named by the title). `ChartLegend` is exported for custom layouts.
 - `ChartFrame`: a titled `<figure>` with `loading`, `empty` and `error` states that keep the chart's height.
+- `Sparkline`: a small trend line without axes, for a metric card (put it in `MetricCard`'s children) or a table cell. `values` in order (`null` leaves a gap), `height` (32), `area` to tint under the line. It is a picture: screen readers hear the `label` and a summary computed from the values ("From 3 to 12. Lowest 3, highest 12."), formatted with `formatValue`. Color with `--sparkline-color` (defaults to `--chart-1`).
+
+  ```tsx
+  <MetricCard label="Revenue" value="$12,000">
+    <Sparkline label="Revenue, last 14 days" values={daily} area />
+  </MetricCard>
+  ```
+
 - Colors: series take `--chart-1` … `--chart-8` in order, a categorical palette checked for color-vision deficiency, with separate steps for light and dark. Override the variables, or pass `color` per series. Series keep their slot by position, so give a series the same index (or `color`) when a filter hides others.
 
 ## Flow (`@99mini/admin-ui/flow`)

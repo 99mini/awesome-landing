@@ -4,6 +4,7 @@ import * as hidden from "../lib/visually-hidden.css";
 import * as css from "./charts.css";
 import { ChartLegend, seriesColor } from "./legend";
 import { linear, niceTicks, spreadIndexes } from "./scale";
+import { areaPath, linePath } from "./paths";
 import { useWidth } from "./use-width";
 
 // 차트 판은 포커스를 받아 ←/→ 로 값을 읽는 진입점이다 — 이름 붙은 group 이 맞고(fieldset 은 폼 묶음),
@@ -269,40 +270,6 @@ export function CartesianChart<Row>({
       />
     </div>
   );
-}
-
-type Point = readonly [number, number] | null;
-
-/** Line through the points, broken where a value is missing */
-function linePath(points: readonly Point[]) {
-  let d = "";
-  let pen = false;
-  for (const p of points) {
-    if (!p) {
-      pen = false;
-      continue;
-    }
-    d += `${pen ? "L" : "M"}${p[0]},${p[1]}`;
-    pen = true;
-  }
-  return d;
-}
-
-/** Area under each unbroken run of points, down to the baseline */
-function areaPath(points: readonly Point[], base: number) {
-  const runs: (readonly [number, number])[][] = [[]];
-  for (const p of points) {
-    if (p) runs.at(-1)?.push(p);
-    else if (runs.at(-1)?.length) runs.push([]);
-  }
-  return runs
-    .filter((run) => run.length > 0)
-    .map((run) => {
-      const first = run[0] as readonly [number, number];
-      const last = run.at(-1) as readonly [number, number];
-      return `M${first[0]},${base}${run.map((p) => `L${p[0]},${p[1]}`).join("")}L${last[0]},${base}Z`;
-    })
-    .join("");
 }
 
 /** A bar from the baseline with the far end rounded (4px), for positive and negative values */
