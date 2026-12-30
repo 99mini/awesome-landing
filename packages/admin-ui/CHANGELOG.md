@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.10.0
+
+### Minor Changes
+
+- b9b7a2a: Add `toCsv` and `downloadCsv` to export table rows as CSV from the same column definitions, and an optional `exportValue` on `DataTableColumn`. Cells are quoted per RFC 4180, and strings that would run as a spreadsheet formula get a leading `'`.
+
 ## 0.9.0
 
 ### Minor Changes
