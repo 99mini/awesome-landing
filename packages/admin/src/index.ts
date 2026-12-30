@@ -50,3 +50,10 @@ export {
   type DashboardGridItemProps,
   type DashboardGridProps,
 } from "./dashboard/dashboard-grid";
+export {
+  CommandMenu,
+  navigationCommands,
+  type AdminCommand,
+  type CommandMenuProps,
+} from "./command-menu/command-menu";
+export { formatShortcut, useShortcuts, type Shortcut } from "./command-menu/shortcuts";

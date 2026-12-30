@@ -102,3 +102,34 @@ import {
 - `Panel`: a `<section>` named by its title, with actions. Give a table inside it a different `label` from the panel title, so the two regions have different names.
 - `MetricCard`: label, value and a delta. The delta has `data-trend` and `data-sentiment` for coloring (set `sentiment` where less is better), and says its direction in words for screen readers.
 - `DashboardGrid`: `columns` (4) on wide containers, 2 from 560px, 1 below. It follows its own width, not the viewport. `DashboardGridItem` takes `span` / `rowSpan`; a span never grows past the columns the grid has at that width.
+
+## CommandMenu
+
+```tsx
+import { CommandMenu, navigationCommands, type AdminCommand } from "@99mini/admin";
+
+const commands: AdminCommand[] = [
+  {
+    id: "export",
+    label: "Export orders",
+    group: "Actions",
+    shortcut: "mod+shift+e",
+    perform: exportOrders,
+  },
+  { id: "orders", label: "Open orders", group: "Actions", shortcut: "g o", href: "/orders" },
+  ...navigationCommands(sections), // the AdminNav sections
+];
+
+<CommandMenu
+  commands={commands}
+  trigger="Search"
+  onNavigate={navigate}
+  storageKey="admin:recent"
+/>;
+```
+
+- Built on `CommandPalette` from `@99mini/interactions`: ⌘K / Ctrl+K opens it, typing filters, Enter runs.
+- A command runs `perform`, or goes to `href` through `onNavigate` (a full page load without it). `children` makes a submenu.
+- `shortcut` runs a command with the menu closed and is shown next to it: `mod+shift+e` (`mod` is ⌘ on Apple devices, Ctrl elsewhere), `g o` for a sequence, `?`. Shortcuts without `mod` or `alt` stay quiet while typing in a field; letter keys also match by position, so they work with other keyboard layouts. `useShortcuts` and `formatShortcut` are exported for shortcuts outside the menu.
+- Recently run commands come first while the query is empty: `recent` / `onRecentChange`, or `storageKey` to keep them in localStorage.
+- `navigationCommands(sections)` turns the `AdminNav` sections into commands, grouped by section.
