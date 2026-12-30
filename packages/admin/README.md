@@ -190,3 +190,31 @@ import { ChartFrame, LineChart } from "@99mini/admin/charts";
 - Legend: shown for two or more series (a single series is named by the title). `ChartLegend` is exported for custom layouts.
 - `ChartFrame`: a titled `<figure>` with `loading`, `empty` and `error` states that keep the chart's height.
 - Colors: series take `--chart-1` … `--chart-8` in order, a categorical palette checked for color-vision deficiency, with separate steps for light and dark. Override the variables, or pass `color` per series. Series keep their slot by position, so give a series the same index (or `color`) when a filter hides others.
+
+## Flow (`@99mini/admin/flow`)
+
+A read-only view of a process, such as an approval flow or a pipeline. A separate entry, plain SVG and HTML, no graph library.
+
+```tsx
+import { FlowView, type FlowEdge, type FlowNode } from "@99mini/admin/flow";
+
+const nodes: FlowNode[] = [
+  { id: "submit", label: "Request submitted", status: "done" },
+  { id: "review", label: "Finance review", description: "Over $10,000", status: "active" },
+  { id: "order", label: "Purchase order", status: "pending" },
+];
+const edges: FlowEdge[] = [
+  { from: "submit", to: "review" },
+  { from: "review", to: "order" },
+  { from: "review", to: "submit", label: "changes" },
+];
+
+<FlowView label="Purchase approval" nodes={nodes} edges={edges} />;
+```
+
+- Laid out for you in steps (each node one step after its furthest predecessor), `horizontal` or `vertical`. An edge that loops back is routed around the nodes instead of pushing them along.
+- Status: `done`, `active`, `pending`, `blocked`, `skipped` or your own string (named in `labels.status`). It is shown as text and as `data-status`; edges carry the status of the node they leave, and paths not yet taken are dashed, so nothing rests on color.
+- Every node also says, for screen readers, which nodes it leads to, and nodes are read in flow order.
+- `onNodeSelect` makes nodes buttons (`selected` marks one): Tab reaches one node, arrow keys follow the edges along the flow and move between the nodes of one step across it, Home / End jump to the ends.
+- A flow wider than its box scrolls, and can then be reached with Tab and scrolled with the keyboard.
+- No editing (dragging nodes, drawing edges). For an editor, wrap a graph library in your app.
