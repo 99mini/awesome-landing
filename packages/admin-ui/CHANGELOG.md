@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.23.0
+
+### Minor Changes
+
+- df16a10: Add `Person`, an avatar (photo, or initials when it is missing or fails) beside a name and an optional detail line, and `initials(name)`.
+
 ## 0.22.0
 
 ### Minor Changes
