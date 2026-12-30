@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.25.0
+
+### Minor Changes
+
+- fbb514f: Add `loading` to `MetricCard`: a same-height placeholder in place of the value, with the delta and children hidden and the card marked busy, so an empty value is never read as a real one.
+
 ## 0.24.0
 
 ### Minor Changes
