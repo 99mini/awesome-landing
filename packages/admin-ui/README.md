@@ -144,6 +144,20 @@ import { ConfirmDialog } from "@99mini/admin-ui";
 - `confirmationText="DELETE"` adds an input; the confirm button turns on only when that exact text is typed.
 - `tone="danger"` sets `data-tone` on the confirm button for your styling. Built-in text is in `labels` (`confirm`, `cancel`, `working`, `typeToConfirm`).
 
+## CopyButton
+
+```tsx
+import { CopyButton } from "@99mini/admin-ui";
+
+<CopyButton value={order.id} label="Copy order ID">
+  Copy
+</CopyButton>;
+```
+
+- Writes `value` with the Clipboard API. "Copied" (or "Couldn't copy") shows beside the button for `resetAfter` ms (2000) in an `<output>` (a status region), so it is seen and heard. The button keeps its name and width.
+- `label` is the button's name. With `children` (a short word or an icon) it becomes the `aria-label`, so keep the visible word inside it ("Copy" in "Copy order ID").
+- `onCopy(value)` runs after a successful copy. Built-in text is in `labels` (`copied`, `failed`).
+
 ## FilterBar
 
 ```tsx

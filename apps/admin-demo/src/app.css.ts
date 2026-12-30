@@ -275,3 +275,11 @@ export const shortcuts = style({
   borderColor: vars.color.border,
   borderRadius: vars.radius.lg,
 });
+
+// 값 옆의 복사 버튼
+export const copyRow = style({
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 8,
+  flexWrap: "wrap",
+});
