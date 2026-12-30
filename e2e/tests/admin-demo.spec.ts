@@ -144,3 +144,17 @@ test("changes show up first in the recent activity", async ({ page }) => {
   await panel.getByRole("button", { name: "Show more" }).click();
   await expect(panel.getByRole("listitem")).toHaveCount(before + 6);
 });
+
+test("the calendar switches to a week with timed events in order", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#calendar`);
+  await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Week" }).click();
+  // 처음 고른 날(12월 17일)이 든 주
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Dec 13 – 19, 2026");
+  const cell = page.locator('[data-date="2026-12-17"]').locator("xpath=ancestor::td");
+  await expect(cell.getByRole("listitem")).toHaveText([
+    "09:30Team standup",
+    "14:00Supplier review",
+  ]);
+  await page.getByRole("button", { name: "Next week" }).click();
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Dec 20 – 26, 2026");
+});

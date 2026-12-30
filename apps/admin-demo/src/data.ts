@@ -142,15 +142,16 @@ export function toCsv(rows: readonly Order[]) {
 
 // 팀 일정 — 날짜가 고정이라 매번 같다
 export const EVENTS: CalendarEvent[] = [
-  { id: "payout-1", title: "Payout", date: day(4), tone: "money" },
-  { id: "payout-2", title: "Payout", date: day(11), tone: "money" },
-  { id: "payout-3", title: "Payout", date: day(18), tone: "money" },
-  { id: "payout-4", title: "Payout", date: day(25), tone: "money" },
+  { id: "payout-1", title: "Payout", date: day(4), time: "10:00", tone: "money" },
+  { id: "payout-2", title: "Payout", date: day(11), time: "10:00", tone: "money" },
+  { id: "payout-3", title: "Payout", date: day(18), time: "10:00", tone: "money" },
+  { id: "payout-4", title: "Payout", date: day(25), time: "10:00", tone: "money" },
   { id: "count", title: "Inventory count", date: day(15), end: day(16) },
   { id: "promo", title: "Winter promotion", date: day(8), end: day(14), tone: "launch" },
   { id: "closure", title: "Warehouse closed", date: day(24), end: day(26), tone: "closed" },
-  { id: "review", title: "Supplier review", date: day(17) },
-  { id: "close", title: "Month-end close", date: day(31) },
+  { id: "review", title: "Supplier review", date: day(17), time: "14:00" },
+  { id: "standup", title: "Team standup", date: day(17), time: "09:30" },
+  { id: "close", title: "Month-end close", date: day(31), time: "17:00" },
 ];
 
 // 구매 승인 흐름 — 큰 주문은 재무 검토를 거친다

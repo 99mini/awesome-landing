@@ -263,7 +263,8 @@ const events: CalendarEvent[] = [
 
 - A month grid (always six weeks, so its height does not jump) with prev / next / today buttons. `month` / `onMonthChange` control the shown month.
 - Selecting: click, or Enter / Space. Arrow keys move by day and week, Page Up / Page Down by month (with Shift, by year), Home / End to the start and end of the week. Only one day is a Tab stop; the events of that day follow it.
-- Events: `date` and an optional inclusive `end`; an event over several days shows on each day, with `data-starts` / `data-ends`. `tone` becomes `data-tone` for coloring. Past `maxEventsPerDay` (3) a day says how many more. `onEventClick` makes events buttons; `renderEvent` replaces their content.
+- Events: `date` and an optional inclusive `end`; an event over several days shows on each day, with `data-starts` / `data-ends`. `tone` becomes `data-tone` for coloring. An optional `time` (`HH:MM`) shows before the title and orders a day's events, untimed (all-day) ones first. Past `maxEventsPerDay` (3) a day in the month view says how many more. `onEventClick` makes events buttons; `renderEvent` replaces their content.
+- Week view: `view="week"` (or `defaultView`, `onViewChange`) shows the selected date's week in one row with every event, titled with the week's range; prev / next move a week. List `views={["month", "week"]}` to show a switch above the grid. The keys stay the same; ↑/↓ change the week.
 - `weekStartsOn`, `locale` (month and weekday names), `isDateDisabled`.
 - Dates are `YYYY-MM-DD` strings throughout. Recurrence and time zones stay with you: pass each occurrence as an event, on the day it falls in your users' time zone.
 

@@ -23,6 +23,16 @@ export const title = style({ margin: 0, fontSize: "1.125em" });
 
 export const nav = style({ display: "flex", gap: 4 });
 
+// 보기 전환 — fieldset 의 기본 테두리 · 여백을 지운다
+export const viewSwitch = style({
+  display: "flex",
+  gap: 4,
+  margin: 0,
+  padding: 0,
+  border: "none",
+  minWidth: 0,
+});
+
 export const navButton = style({ cursor: "pointer", selectors: focusRing });
 
 globalStyle(`:where(${navButton})`, {
@@ -33,6 +43,12 @@ globalStyle(`:where(${navButton})`, {
   border: "1px solid color-mix(in oklab, CanvasText 24%, transparent)",
   borderRadius: 6,
   background: "Canvas",
+});
+
+// 보기 전환에서 고른 쪽
+globalStyle(`:where(${navButton}[aria-pressed="true"])`, {
+  background: "color-mix(in oklab, CanvasText 12%, Canvas)",
+  fontWeight: 600,
 });
 
 // 칸 너비를 고르게 — 일정 제목이 길어도 열이 밀리지 않는다
@@ -49,6 +65,9 @@ globalStyle(`:where(${weekday})`, { padding: "4px 6px", fontSize: "0.875em" });
 export const day = style({ verticalAlign: "top", minWidth: 0 });
 
 globalStyle(`:where(${day})`, { height: 96, padding: 4, border: line });
+
+// 주 보기: 한 줄이라 칸을 높게
+globalStyle(`:where(${grid}[data-view="week"] ${day})`, { height: 240 });
 
 // 이웃 달의 날도 대비를 지킨다 — 흐리게 하지 않고 배경으로 구분
 globalStyle(`:where(${day}[data-outside])`, {
@@ -101,6 +120,12 @@ globalStyle(`:where(${event})`, {
   background: "color-mix(in oklab, CanvasText 8%, Canvas)",
 });
 
+// 주 보기는 칸이 넉넉하다 — 제목을 자르지 않고 줄을 바꾼다
+globalStyle(`${grid}[data-view="week"] ${event}`, {
+  whiteSpace: "normal",
+  overflowWrap: "anywhere",
+});
+
 export const eventButton = style({
   display: "block",
   width: "100%",
@@ -122,3 +147,6 @@ globalStyle(`:where(${eventButton})`, {
 export const more = style({ margin: 0 });
 
 globalStyle(`:where(${more})`, { padding: "0 6px", fontSize: "0.8125em" });
+
+export const eventTime = style({ marginInlineEnd: 4, fontVariantNumeric: "tabular-nums" });
+globalStyle(`:where(${eventTime})`, { fontWeight: 600 });
