@@ -261,6 +261,25 @@ import { DataTable, EmptyState } from "@99mini/admin-ui";
 - Structure only: centered, inherits the text color; the description is the text color at 72%, readable on any background.
 - Goes into `DataTable`'s and `ActivityFeed`'s `empty`, or any panel.
 
+## Meter
+
+```tsx
+import { Meter } from "@99mini/admin-ui";
+
+<Meter
+  label="December revenue goal"
+  value={13_200}
+  max={15_000}
+  formatValue={(v) => money.format(v)}
+  description="88% of the goal, $1,800 to go."
+/>;
+```
+
+- A labelled bar with `role="meter"`, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` and `aria-valuetext` ("42 of 100" by default; change it with `formatValue` or `valueText`). The same text shows beside the label and is read once.
+- Values outside `min`–`max` fill the bar to its end, while the text keeps the real value (a goal passed at 132%).
+- The bar is `--meter-color` (the text color by default). `tone="success" | "warning" | "danger"` uses the status colors; say what it means in `description` too, so it is not told by color alone.
+- The fill grows from the start edge, from the right in right-to-left text.
+
 ## StatusBadge
 
 ```tsx

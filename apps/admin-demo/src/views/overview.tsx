@@ -3,6 +3,7 @@ import {
   DashboardGrid,
   DashboardGridItem,
   DataTable,
+  Meter,
   MetricCard,
   PageHeader,
   StatusBadge,
@@ -47,10 +48,21 @@ const average = (rows: readonly Order[]) => {
 interface OverviewViewProps {
   orders: readonly Order[];
   activity: readonly ActivityItem[];
+  /** 설정의 이달 매출 목표 (달러) */
+  goal: number;
   onOpenOrders: () => void;
+  onOpenSettings: () => void;
 }
 
-export function OverviewView({ orders, activity, onOpenOrders }: OverviewViewProps) {
+export function OverviewView({
+  orders,
+  activity,
+  goal,
+  onOpenOrders,
+  onOpenSettings,
+}: OverviewViewProps) {
+  const paid = revenue(orders);
+  const share = Math.round((paid / goal) * 100);
   const [shownActivity, setShownActivity] = useState(6);
   // 이번 주 = 12월 넷째 주(22~28일), 지난주와 비교
   const [now, before] = [week(orders, 4), week(orders, 3)];
@@ -200,6 +212,38 @@ export function OverviewView({ orders, activity, onOpenOrders }: OverviewViewPro
               rows={orders.slice(-6).toReversed()}
               columns={RECENT}
               getRowId={(o) => o.id}
+            />
+          </Panel>
+        </DashboardGridItem>
+        <DashboardGridItem span={2}>
+          <Panel
+            className={css.surface}
+            title="December goal"
+            description="Paid revenue, December 1 to 28"
+            actions={
+              <a
+                href="#settings"
+                className={css.link}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onOpenSettings();
+                }}
+              >
+                Change goal
+              </a>
+            }
+          >
+            <Meter
+              label="Paid revenue"
+              value={paid}
+              max={goal}
+              formatValue={(v) => money.format(v)}
+              tone={paid >= goal ? "success" : undefined}
+              description={
+                paid >= goal
+                  ? `Goal reached: ${share}% of ${money.format(goal)}.`
+                  : `${share}% of the goal, ${money.format(goal - paid)} to go.`
+              }
             />
           </Panel>
         </DashboardGridItem>

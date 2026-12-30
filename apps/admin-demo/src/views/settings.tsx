@@ -8,6 +8,8 @@ export interface StoreSettings {
   currency: string;
   lowStock: string;
   orderEmails: string;
+  /** 달마다 매출 목표 (달러, 정수 문자열) — 개요의 Meter 가 쓴다 */
+  goal: string;
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -16,6 +18,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   currency: "USD",
   lowStock: "5",
   orderEmails: "digest",
+  goal: "15000",
 };
 
 type Errors = Partial<Record<keyof StoreSettings, string>>;
@@ -28,6 +31,9 @@ function validate(values: StoreSettings): Errors {
   const lowStock = Number(values.lowStock);
   if (values.lowStock.trim() === "" || !Number.isInteger(lowStock) || lowStock < 0)
     errors.lowStock = "Enter a whole number, 0 or more.";
+  const goal = Number(values.goal);
+  if (values.goal.trim() === "" || !Number.isInteger(goal) || goal <= 0)
+    errors.goal = "Enter a whole number of dollars, more than 0.";
   return errors;
 }
 
@@ -127,6 +133,25 @@ export function SettingsView({ saved, onSave }: SettingsViewProps) {
                 value={values.email}
                 autoComplete="email"
                 onChange={(e) => set("email")(e.target.value)}
+              />
+            )}
+          </FormField>
+          <FormField
+            label="Monthly revenue goal"
+            required
+            hint="In dollars. The overview shows paid revenue against it."
+            error={errors.goal}
+          >
+            {(control) => (
+              <input
+                {...control}
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={100}
+                className={css.input}
+                value={values.goal}
+                onChange={(e) => set("goal")(e.target.value)}
               />
             )}
           </FormField>

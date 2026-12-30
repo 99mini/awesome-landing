@@ -143,7 +143,13 @@ export function App() {
 
   const screens: Record<View, ReactNode> = {
     overview: (
-      <OverviewView orders={orders} activity={activity} onOpenOrders={() => go("orders")} />
+      <OverviewView
+        orders={orders}
+        activity={activity}
+        goal={Number(settings.goal)}
+        onOpenOrders={() => go("orders")}
+        onOpenSettings={() => go("settings")}
+      />
     ),
     orders: <OrdersView orders={orders} onStatusChange={changeStatus} />,
     calendar: <CalendarView />,
