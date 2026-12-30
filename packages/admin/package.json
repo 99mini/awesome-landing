@@ -2,30 +2,98 @@
   "name": "@99mini/admin",
   "version": "0.0.0",
   "private": true,
-  "description": "Composable React primitives for admin and back-office dashboards",
+  "description": "Accessible React primitives for admin dashboards: data table, filters, shell, command menu, calendar, charts and flow diagrams. Unstyled, works with Tailwind v4 or plain CSS.",
+  "keywords": [
+    "admin",
+    "calendar",
+    "charts",
+    "dashboard",
+    "data-table",
+    "react",
+    "tailwindcss"
+  ],
+  "license": "MIT",
+  "author": "99mini",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/99mini/awesome-landing.git",
+    "directory": "packages/admin"
+  },
+  "files": [
+    "dist"
+  ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css.ts",
+    "**/*.css"
+  ],
   "exports": {
-    ".": "./src/index.ts",
-    "./charts": "./src/charts/index.ts",
-    "./flow": "./src/flow/index.ts"
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./charts": {
+      "source": "./src/charts/index.ts",
+      "types": "./dist/types/charts/index.d.ts",
+      "default": "./dist/charts.js"
+    },
+    "./flow": {
+      "source": "./src/flow/index.ts",
+      "types": "./dist/types/flow/index.d.ts",
+      "default": "./dist/flow.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/types/index.d.ts",
+        "react-server": "./dist/index.client.js",
+        "default": "./dist/index.js"
+      },
+      "./charts": {
+        "types": "./dist/types/charts/index.d.ts",
+        "react-server": "./dist/charts.client.js",
+        "default": "./dist/charts.js"
+      },
+      "./flow": {
+        "types": "./dist/types/flow/index.d.ts",
+        "react-server": "./dist/flow.client.js",
+        "default": "./dist/flow.js"
+      },
+      "./style.css": {
+        "types": "./dist/style.d.ts",
+        "default": "./dist/style.css"
+      },
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs",
+    "prepack": "pnpm build",
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@99mini/interactions": "workspace:*",
-    "@vanilla-extract/css": "catalog:",
+    "@99mini/interactions": "workspace:^",
     "@vanilla-extract/dynamic": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@vanilla-extract/css": "catalog:",
+    "@vanilla-extract/vite-plugin": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   },
   "peerDependencies": {
+    "motion": "^12.0.0 || ^13.0.0 || ^14.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }

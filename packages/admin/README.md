@@ -1,8 +1,27 @@
 # @99mini/admin
 
-Composable React primitives for admin and back-office dashboards ([#60](https://github.com/99mini/awesome-landing/issues/60)). Private for now: used from source inside this repository, not yet published.
+Composable React primitives for admin and back-office dashboards ([#60](https://github.com/99mini/awesome-landing/issues/60)). Not published to npm yet: the package builds the same way as `@99mini/interactions`, and this repository uses it from source.
 
 Like `@99mini/interactions`, each component ships behavior and structure only. Defaults sit in `:where()` with system colors, so your classes always win. Data fetching and routing stay yours.
+
+## Using the build
+
+The build is plain JavaScript plus one CSS file, so you don't need vanilla-extract. Components from `@99mini/interactions` (Popover, Select, CommandPalette, DateRangePicker) are a dependency, so import both style sheets:
+
+```ts
+import "@99mini/interactions/style.css";
+import "@99mini/admin/style.css";
+```
+
+Both style sheets sit in `@layer awesome`, so your own CSS overrides them. With Tailwind v4, put them before the utilities:
+
+```css
+@import "tailwindcss";
+@import "@99mini/interactions/style.css" layer(components);
+@import "@99mini/admin/style.css" layer(components);
+```
+
+Peer dependencies are `react` and `react-dom` 19 and `motion` (used by CommandPalette from interactions). Charts and flow diagrams have their own entry points, `@99mini/admin/charts` and `@99mini/admin/flow`, so importing from `@99mini/admin` doesn't pull in their code.
 
 ## DataTable
 

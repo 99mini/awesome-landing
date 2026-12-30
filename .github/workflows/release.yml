@@ -17,6 +17,8 @@ on:
       - "pnpm-workspace.yaml"
       - ".pnpmfile.mjs"
       - "scripts/check-package.mjs"
+      - "scripts/dts-extensions.mjs"
+      - "scripts/vite-lib-plugins.mjs"
       - "scripts/release-*.mjs"
       - ".github/workflows/release.yml"
   # 실패한 배포를 다시 돌릴 때 (main 에서만)

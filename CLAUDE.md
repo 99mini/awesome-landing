@@ -4,7 +4,7 @@
 
 - 툴 버전은 mise(`mise.toml`)로 관리. corepack 사용 안 함.
 - 상대 import 에 `.ts`/`.tsx` 확장자를 붙이지 않는다 (`allowImportingTsExtensions` 를 꺼 두어 tsc 가 막는다).
-  `@99mini/interactions` 의 `.d.ts` 는 build 가 `packages/interactions/scripts/dts-extensions.mjs` 로 상대 경로에 `.js` 를 붙인다 (node16/nodenext 사용자용, `check:package` 가 확인).
+  빌드되는 패키지(`@99mini/interactions`·`@99mini/admin`)의 `.d.ts` 는 build 가 `scripts/dts-extensions.mjs` 로 상대 경로에 `.js` 를 붙인다 (node16/nodenext 사용자용, `check:package` 가 확인).
 - 파일명은 kebab-case (`interaction-modal.tsx`, `use-selected-interaction.ts`). oxlint `unicorn/filename-case` 가 error 로 검사한다. 컴포넌트 이름(export)은 PascalCase 그대로.
 - 의존성 추가 시 `pnpm-workspace.yaml` catalog 에 버전을 넣고 패키지에선 `"catalog:"`.
 - 애니메이션은 `motion/react` import. 모든 인터랙션은 동작 줄이기 대응 — `lib/reduced-motion` 의 `useReduceMotion` 을 쓴다
@@ -33,7 +33,9 @@
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
   `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 — 컴포넌트 구조 스타일을
   바꾸면 Tailwind 클래스가 여전히 덮어쓰는지 거기서 본다.
-- `packages/admin`(`@99mini/admin`, #60)은 관리자 대시보드 부품. 아직 private 이라 빌드·배포·changeset 없이 소스(`src/index.ts`)로만 쓴다.
+- `packages/admin`(`@99mini/admin`, #60)은 관리자 대시보드 부품. interactions 와 같은 방식으로 빌드된다(진입점 셋, `@layer awesome`,
+  `@99mini/interactions` 는 묶지 않는 의존성 — `scripts/vite-lib-plugins.mjs` 를 함께 쓴다). 아직 `private` 이라 배포·changeset 은 없고
+  저장소 안에서는 `source` 조건으로 소스를 쓴다. `check:package` 가 tarball 을 미리 검사한다 (private·CHANGELOG 는 공개할 때).
   공개 규칙(`<Name>Props`·영어 문서 주석·`labels`)과 구조 스타일만 두는 방식(`:where()` 기본값, 시스템 색)은 interactions 와 같다.
   무거운 의존성(차트·플로우)은 base 진입점에 넣지 않고 하위 경로로 (차트는 `@99mini/admin/charts`, 흐름도는 `@99mini/admin/flow`, 둘 다 라이브러리 없는 SVG).
   차트만은 계열 색이 필요해 `--chart-1…8` 기본 팔레트를 둔다 — 바꿀 때는 dataviz 검증기로 라이트·다크 둘 다 확인. 검사는 Storybook `stories/admin/`.
