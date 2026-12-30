@@ -167,6 +167,28 @@ const [values, setValues] = useState<FilterValues>({});
 - Wrapped in a `<search>` landmark named by `label`. Extra controls (such as `DataTableColumnPicker`) go in `children`.
 - Every built-in text is in `labels`.
 
+### SavedViews
+
+```tsx
+import { SavedViews, sameFilters } from "@99mini/admin-ui";
+
+const current = views.find((v) => sameFilters(v.values, filters))?.id ?? null;
+
+<SavedViews
+  label="Order views"
+  views={views.map((v) => ({ id: v.id, label: v.label, count: countFor(v.values) }))}
+  current={current}
+  onSelect={(id) => setFilters(views.find((v) => v.id === id)!.values)}
+  onSave={saveCurrentFilters}
+/>;
+```
+
+- A named group of toggle buttons (`aria-pressed`) to put above a `FilterBar`. The view matching the current filters is pressed; pass `current={null}` when none matches.
+- `count` shows after the name and is part of the button's name ("Needs action 25"); `formatCount` formats it.
+- `onSave` adds a "Save view" button while the filters match no view. Asking for a name and storing the view is up to you.
+- `sameFilters(a, b)` compares two `FilterValues`: inactive filters are ignored, lists compare in any order, and text ignores surrounding spaces.
+- The buttons wrap onto more lines instead of scrolling sideways.
+
 ## Layout
 
 ```tsx

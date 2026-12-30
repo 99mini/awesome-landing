@@ -8,7 +8,9 @@ import {
   Drawer,
   EmptyState,
   PageHeader,
+  SavedViews,
   StatusBadge,
+  sameFilters,
   Panel,
   downloadCsv,
   toCsv,
@@ -175,6 +177,19 @@ function actionsColumn({ open, setStatus, refund }: OrderActions): DataTableColu
 // 처음에는 대기 중인 주문만 — 할 일이 있는 목록으로 연다
 const START: FilterValues = { status: ["Pending"] };
 
+interface OrderView {
+  id: string;
+  label: string;
+  values: FilterValues;
+}
+
+// 자주 보는 조건 — 개수는 화면에서 주문을 걸러 센다
+const VIEWS: OrderView[] = [
+  { id: "pending", label: "Needs action", values: START },
+  { id: "refunded", label: "Refunded", values: { status: ["Refunded"] } },
+  { id: "all", label: "All orders", values: {} },
+];
+
 interface OrdersViewProps {
   orders: readonly Order[];
   onStatusChange: (ids: string[], status: OrderStatus) => void;
@@ -182,6 +197,12 @@ interface OrdersViewProps {
 
 export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
   const [values, setValues] = useState<FilterValues>(START);
+  const [views, setViews] = useState<OrderView[]>(VIEWS);
+  const currentView = views.find((v) => sameFilters(v.values, values))?.id ?? null;
+  const applyFilters = (next: FilterValues) => {
+    setValues(next);
+    setPage(1);
+  };
   const [hidden, setHidden] = useState<readonly string[]>(["items"]);
   const [selection, setSelection] = useState<string[]>([]);
   const [page, setPage] = useState(1);
@@ -224,14 +245,32 @@ export function OrdersView({ orders, onStatusChange }: OrdersViewProps) {
         titleClassName={css.title}
         description="Every order placed from December 1 to 28. Filter, sort, and update several at once."
       />
+      <SavedViews
+        label="Order views"
+        views={views.map((v) => ({
+          id: v.id,
+          label: v.label,
+          count: narrow(orders, v.values).length,
+        }))}
+        current={currentView}
+        onSelect={(id) => applyFilters(views.find((v) => v.id === id)?.values ?? {})}
+        // 이름은 순서대로 붙인다 — 데모라 이름을 묻지 않는다
+        onSave={() =>
+          setViews((all) => [
+            ...all,
+            {
+              id: `saved-${all.length}`,
+              label: `Saved view ${all.length - VIEWS.length + 1}`,
+              values,
+            },
+          ])
+        }
+      />
       <FilterBar
         label="Order filters"
         filters={FILTERS}
         values={values}
-        onValuesChange={(next) => {
-          setValues(next);
-          setPage(1);
-        }}
+        onValuesChange={applyFilters}
       />
       <Panel
         className={css.surface}

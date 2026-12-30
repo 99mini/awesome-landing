@@ -107,6 +107,30 @@ export function isFilterActive(value: FilterValue | undefined): boolean {
   return Boolean(value.start || value.end);
 }
 
+/**
+ * Whether two sets of filter values narrow the same way: inactive filters are ignored, lists are
+ * compared in any order and text without surrounding spaces. Use it to find the saved view that
+ * matches the current filters.
+ */
+export function sameFilters(a: FilterValues, b: FilterValues): boolean {
+  const ids = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const id of ids) {
+    const x = a[id];
+    const y = b[id];
+    const on = isFilterActive(x);
+    if (on !== isFilterActive(y)) return false;
+    if (!on || x === undefined || y === undefined) continue;
+    if (typeof x === "string" || typeof y === "string") {
+      if (typeof x !== "string" || typeof y !== "string" || x.trim() !== y.trim()) return false;
+    } else if (isList(x) || isList(y)) {
+      if (!isList(x) || !isList(y)) return false;
+      const set = new Set(x);
+      if (set.size !== new Set(y).size || !y.every((v) => set.has(v))) return false;
+    } else if ((x.start ?? "") !== (y.start ?? "") || (x.end ?? "") !== (y.end ?? "")) return false;
+  }
+  return true;
+}
+
 function isList(value: FilterValue): value is readonly string[] {
   return Array.isArray(value);
 }
