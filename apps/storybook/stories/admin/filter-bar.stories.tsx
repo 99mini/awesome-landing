@@ -4,7 +4,7 @@ import {
   type DataTableColumn,
   type FilterDefinition,
   type FilterValues,
-} from "@99mini/admin";
+} from "@99mini/admin-ui";
 import type { DateRange } from "@99mini/interactions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";

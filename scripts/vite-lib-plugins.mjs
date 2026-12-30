@@ -1,5 +1,5 @@
 // vite.config 가 확장자를 붙여 가져올 수 있게 .mjs (Vite 의 native 설정 로더 대비)
-// 빌드되는 패키지(@99mini/interactions · @99mini/admin)의 vite.config 가 함께 쓰는 플러그인
+// 빌드되는 패키지(@99mini/interactions · @99mini/admin-ui)의 vite.config 가 함께 쓰는 플러그인
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 

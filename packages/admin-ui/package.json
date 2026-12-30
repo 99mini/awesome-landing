@@ -1,7 +1,6 @@
 {
-  "name": "@99mini/admin",
+  "name": "@99mini/admin-ui",
   "version": "0.0.0",
-  "private": true,
   "description": "Accessible React primitives for admin dashboards: data table, filters, shell, command menu, calendar, charts and flow diagrams. Unstyled, works with Tailwind v4 or plain CSS.",
   "keywords": [
     "admin",
@@ -17,10 +16,11 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/99mini/awesome-landing.git",
-    "directory": "packages/admin"
+    "directory": "packages/admin-ui"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "sideEffects": [

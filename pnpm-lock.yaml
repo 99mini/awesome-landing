@@ -337,9 +337,9 @@ importers:
 
   apps/storybook:
     dependencies:
-      '@99mini/admin':
+      '@99mini/admin-ui':
         specifier: workspace:*
-        version: link:../../packages/admin
+        version: link:../../packages/admin-ui
       '@99mini/interactions':
         specifier: workspace:*
         version: link:../../packages/interactions
@@ -629,7 +629,7 @@ importers:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  packages/admin:
+  packages/admin-ui:
     dependencies:
       '@99mini/interactions':
         specifier: workspace:^

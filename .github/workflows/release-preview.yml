@@ -34,9 +34,7 @@ jobs:
       - name: Comment the version this PR would release
         run: |
           git fetch --depth=1 origin "$BASE_REF"
-          CURRENT=$(git show "origin/$BASE_REF:packages/interactions/package.json" \
-            | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
-          node scripts/release-preview.mjs "$CURRENT" > "$RUNNER_TEMP/preview.md"
+          node scripts/release-preview.mjs "$BASE_REF" > "$RUNNER_TEMP/preview.md"
           cat "$RUNNER_TEMP/preview.md" >> "$GITHUB_STEP_SUMMARY"
 
           ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \

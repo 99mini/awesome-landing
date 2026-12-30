@@ -12,7 +12,7 @@ import {
   type AdminNavSection,
   type DataTableColumn,
   navigationCommands,
-} from "@99mini/admin";
+} from "@99mini/admin-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";

@@ -5,7 +5,7 @@ import {
   DonutChart,
   LineChart,
   type ChartSeries,
-} from "@99mini/admin/charts";
+} from "@99mini/admin-ui/charts";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 

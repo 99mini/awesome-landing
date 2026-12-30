@@ -1,6 +1,10 @@
-# @99mini/admin
+# @99mini/admin-ui
 
-Composable React primitives for admin and back-office dashboards ([#60](https://github.com/99mini/awesome-landing/issues/60)). Not published to npm yet: the package builds the same way as `@99mini/interactions`, and this repository uses it from source.
+Composable React primitives for admin and back-office dashboards ([#60](https://github.com/99mini/awesome-landing/issues/60)).
+
+```sh
+npm i @99mini/admin-ui @99mini/interactions motion
+```
 
 Like `@99mini/interactions`, each component ships behavior and structure only. Defaults sit in `:where()` with system colors, so your classes always win. Data fetching and routing stay yours.
 
@@ -10,7 +14,7 @@ The build is plain JavaScript plus one CSS file, so you don't need vanilla-extra
 
 ```ts
 import "@99mini/interactions/style.css";
-import "@99mini/admin/style.css";
+import "@99mini/admin-ui/style.css";
 ```
 
 Both style sheets sit in `@layer awesome`, so your own CSS overrides them. With Tailwind v4, put them before the utilities:
@@ -18,15 +22,15 @@ Both style sheets sit in `@layer awesome`, so your own CSS overrides them. With 
 ```css
 @import "tailwindcss";
 @import "@99mini/interactions/style.css" layer(components);
-@import "@99mini/admin/style.css" layer(components);
+@import "@99mini/admin-ui/style.css" layer(components);
 ```
 
-Peer dependencies are `react` and `react-dom` 19 and `motion` (used by CommandPalette from interactions). Charts and flow diagrams have their own entry points, `@99mini/admin/charts` and `@99mini/admin/flow`, so importing from `@99mini/admin` doesn't pull in their code.
+Peer dependencies are `react` and `react-dom` 19 and `motion` (used by CommandPalette from interactions). Charts and flow diagrams have their own entry points, `@99mini/admin-ui/charts` and `@99mini/admin-ui/flow`, so importing from `@99mini/admin-ui` doesn't pull in their code.
 
 ## DataTable
 
 ```tsx
-import { DataTable, type DataTableColumn } from "@99mini/admin";
+import { DataTable, type DataTableColumn } from "@99mini/admin-ui";
 
 const columns: DataTableColumn<Order>[] = [
   { id: "id", header: "Order", cell: (o) => o.id, sortValue: (o) => o.id },
@@ -56,7 +60,7 @@ const columns: DataTableColumn<Order>[] = [
 ## FilterBar
 
 ```tsx
-import { FilterBar, type FilterDefinition, type FilterValues } from "@99mini/admin";
+import { FilterBar, type FilterDefinition, type FilterValues } from "@99mini/admin-ui";
 
 const filters: FilterDefinition[] = [
   { type: "search", id: "q", label: "Search orders", placeholder: "Order or customer" },
@@ -88,7 +92,7 @@ import {
   MetricCard,
   PageHeader,
   Panel,
-} from "@99mini/admin";
+} from "@99mini/admin-ui";
 
 <AdminShell
   brand={<strong>Storefront</strong>}
@@ -125,7 +129,7 @@ import {
 ## CommandMenu
 
 ```tsx
-import { CommandMenu, navigationCommands, type AdminCommand } from "@99mini/admin";
+import { CommandMenu, navigationCommands, type AdminCommand } from "@99mini/admin-ui";
 
 const commands: AdminCommand[] = [
   {
@@ -156,7 +160,7 @@ const commands: AdminCommand[] = [
 ## Calendar
 
 ```tsx
-import { Calendar, type CalendarEvent } from "@99mini/admin";
+import { Calendar, type CalendarEvent } from "@99mini/admin-ui";
 
 const events: CalendarEvent[] = [
   { id: "release", title: "Release", date: "2026-11-04", tone: "launch" },
@@ -178,12 +182,12 @@ const events: CalendarEvent[] = [
 - `weekStartsOn`, `locale` (month and weekday names), `isDateDisabled`.
 - Dates are `YYYY-MM-DD` strings throughout. Recurrence and time zones stay with you: pass each occurrence as an event, on the day it falls in your users' time zone.
 
-## Charts (`@99mini/admin/charts`)
+## Charts (`@99mini/admin-ui/charts`)
 
-A separate entry, so the base `@99mini/admin` import never pulls chart code in. Plain SVG, no chart library.
+A separate entry, so the base `@99mini/admin-ui` import never pulls chart code in. Plain SVG, no chart library.
 
 ```tsx
-import { ChartFrame, LineChart } from "@99mini/admin/charts";
+import { ChartFrame, LineChart } from "@99mini/admin-ui/charts";
 
 <ChartFrame
   title="Orders and refunds"
@@ -210,12 +214,12 @@ import { ChartFrame, LineChart } from "@99mini/admin/charts";
 - `ChartFrame`: a titled `<figure>` with `loading`, `empty` and `error` states that keep the chart's height.
 - Colors: series take `--chart-1` … `--chart-8` in order, a categorical palette checked for color-vision deficiency, with separate steps for light and dark. Override the variables, or pass `color` per series. Series keep their slot by position, so give a series the same index (or `color`) when a filter hides others.
 
-## Flow (`@99mini/admin/flow`)
+## Flow (`@99mini/admin-ui/flow`)
 
 A read-only view of a process, such as an approval flow or a pipeline. A separate entry, plain SVG and HTML, no graph library.
 
 ```tsx
-import { FlowView, type FlowEdge, type FlowNode } from "@99mini/admin/flow";
+import { FlowView, type FlowEdge, type FlowNode } from "@99mini/admin-ui/flow";
 
 const nodes: FlowNode[] = [
   { id: "submit", label: "Request submitted", status: "done" },
