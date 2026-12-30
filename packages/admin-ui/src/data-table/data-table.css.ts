@@ -203,3 +203,46 @@ globalStyle(`${table} ${summaryRow} > [data-pin]`, { zIndex: 2 });
 globalStyle(`:where(${table}[data-density="compact"]) :where(td, tbody th, tfoot th)`, {
   paddingBlock: 4,
 });
+
+// 펼치기 버튼 — 칸 안의 작은 버튼, 펼치면 표시가 돌아간다
+export const expandButton = style({
+  display: "grid",
+  placeItems: "center",
+  width: 24,
+  height: 24,
+  padding: 0,
+  cursor: "pointer",
+  selectors: { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 } },
+});
+
+globalStyle(`:where(${expandButton})`, {
+  border: "none",
+  borderRadius: 4,
+  background: "none",
+  color: "inherit",
+});
+
+// ▶ 모양을 테두리로 그린다 — 펼치면 90° (동작 줄이기에서는 바로)
+export const expandMark = style({
+  width: 7,
+  height: 7,
+  borderInlineEnd: "2px solid currentColor",
+  borderBlockEnd: "2px solid currentColor",
+  transform: "rotate(-45deg)",
+  transition: "transform 150ms",
+  selectors: {
+    [`${expandButton}[aria-expanded="true"] &`]: { transform: "rotate(45deg)" },
+    "&:dir(rtl)": { transform: "rotate(135deg)" },
+  },
+  "@media": { "(prefers-reduced-motion: reduce)": { transition: "none" } },
+});
+
+export const detailsRow = style({});
+
+export const details = style({ minWidth: 0 });
+
+globalStyle(`:where(${details})`, {
+  padding: "12px 16px",
+  background: "color-mix(in oklab, CanvasText 4%, transparent)",
+  borderBottom: "1px solid color-mix(in oklab, CanvasText 14%, transparent)",
+});
