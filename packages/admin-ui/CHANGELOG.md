@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.13.0
+
+### Minor Changes
+
+- 7e71ec2: Add `ConfirmDialog`, an alert dialog that asks before an action that cannot be undone: focus starts on Cancel, it waits while `onConfirm`'s promise runs, and `confirmationText` can require typing a word first. The `Drawer` backdrop now darkens the page in dark mode instead of washing it out.
+
 ## 0.12.0
 
 ### Minor Changes
