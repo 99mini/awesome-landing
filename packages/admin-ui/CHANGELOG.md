@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.26.0
+
+### Minor Changes
+
+- e6342fb: Add `size` to `Drawer`: `"large"` makes it 720px wide (480px by default) for tables and wide forms.
+
 ## 0.25.0
 
 ### Minor Changes
