@@ -30,6 +30,8 @@ export {
   type SearchFilter,
   type SelectFilter,
 } from "./filter-bar/filter-bar";
+// FilterBar 의 날짜 값·프리셋 타입 — interactions 의 것을 그대로 다시 내보낸다
+export type { DateRange, DateRangePreset } from "@99mini/interactions";
 export { AdminShell, type AdminShellLabels, type AdminShellProps } from "./shell/admin-shell";
 export {
   AdminNav,
@@ -58,6 +60,8 @@ export {
   CommandMenu,
   navigationCommands,
   type AdminCommand,
+  type CommandMatcher,
+  type CommandMenuLabels,
   type CommandMenuProps,
 } from "./command-menu/command-menu";
 export { formatShortcut, useShortcuts, type Shortcut } from "./command-menu/shortcuts";
@@ -108,4 +112,5 @@ export {
   type CalendarEvent,
   type CalendarLabels,
   type CalendarProps,
+  type CalendarView,
 } from "./calendar/calendar";

@@ -25,6 +25,10 @@ export interface AdminCommand {
   children?: readonly AdminCommand[];
 }
 
+/** Text the menu writes itself; the same keys as `CommandPalette` in `@99mini/interactions` */
+export type CommandMenuLabels = CommandPaletteLabels;
+export type { CommandMatcher };
+
 export interface CommandMenuProps {
   commands: readonly AdminCommand[];
   /** Content of the button that opens the menu */
@@ -50,7 +54,9 @@ export interface CommandMenuProps {
   shortcuts?: boolean;
   /** ⌘K / Ctrl+K opens the menu: "global", "focus" (inside the button only) or false */
   hotkey?: "global" | "focus" | false;
-  labels?: Partial<CommandPaletteLabels>;
+  /** Text the palette writes itself (placeholder, empty result, group names). Pass them to translate */
+  labels?: Partial<CommandMenuLabels>;
+  /** How typed text matches a command; defaults to the palette's own matching */
   match?: CommandMatcher;
   className?: string;
   panelClassName?: string;

@@ -16,6 +16,7 @@ export interface PanelProps {
   collapsible?: boolean;
   /** Whether a collapsible panel's body shows (controlled) */
   open?: boolean;
+  /** Whether a collapsible panel's body shows at first (default true: open) */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;

@@ -7,7 +7,7 @@ export {
   type DonutChartProps,
   type DonutSlice,
 } from "./donut-chart";
-export type { ChartSeries } from "./cartesian";
+export type { CartesianChartProps, ChartSeries } from "./cartesian";
 export {
   Sparkline,
   type SparklineLabels,
