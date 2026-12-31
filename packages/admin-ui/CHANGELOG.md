@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.41.0
+
+### Minor Changes
+
+- 0cffa8f: More parts take a class: `Panel` takes `titleClassName` (like PageHeader), and `Drawer` and `SettingsSection` take `footerClassName`. Their `className` props now say which element they land on.
+
 ## 0.40.0
 
 ### Minor Changes
