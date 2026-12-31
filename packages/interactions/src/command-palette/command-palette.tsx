@@ -79,6 +79,12 @@ export interface CommandPaletteProps {
    * false: opens above the whole page (e.g. a search in the page header)
    */
   contained?: boolean;
+  /** Whether the palette is open (controlled) */
+  open?: boolean;
+  /** Starting state when `open` is not given (uncontrolled, default closed) */
+  defaultOpen?: boolean;
+  /** Called when the button, the hotkey, Esc, a run command or a press outside opens or closes it */
+  onOpenChange?: (open: boolean) => void;
   className?: string;
   panelClassName?: string;
 }
@@ -178,17 +184,43 @@ export function CommandPalette({
   markClassName,
   hotkey = "global",
   contained = true,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   className,
   panelClassName,
 }: CommandPaletteProps) {
   const text = { ...LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
-  const [open, setOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(defaultOpen);
+  const open = openProp ?? innerOpen;
+  // 실행으로 닫힌 직후 따라오는 blur 처럼 다시 렌더되기 전에 오는 두 번째 닫기는 알리지 않는다 —
+  // 그 순간의 open 은 아직 옛 값이라 마지막으로 보낸 값과 비교한다
+  const sent = useRef(open);
+  useEffect(() => {
+    sent.current = open;
+  }, [open]);
+  const setOpen = (next: boolean) => {
+    if (next === sent.current) return;
+    sent.current = next;
+    if (openProp === undefined) setInnerOpen(next);
+    onOpenChange?.(next);
+  };
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   /** Submenus entered, outermost first */
   const [path, setPath] = useState<readonly Command[]>([]);
+  // 바깥에서 열어도(open prop) 빈 검색어·맨 위 단계부터 — 렌더 중에 이전 값과 비교해 맞춘다
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setQuery("");
+      setActive(0);
+      setPath([]);
+    }
+  }
   const parent = path.at(-1);
   const list = parent?.children ?? commands;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -226,7 +258,7 @@ export function CommandPalette({
   const results = useMemo(() => sections.flatMap((s) => s.items), [sections]);
   const current = results[Math.min(active, results.length - 1)];
 
-  // setState 와 ref 만 쓰므로 렌더마다 새로 만들어도 동작이 같다 — effect 는 열고 닫을 때만 다시 건다
+  // 렌더마다 새로 만들어진다 — 리스너는 actions(최신 show·hide)로 부른다
   function show() {
     setQuery("");
     setActive(0);

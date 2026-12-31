@@ -58,6 +58,12 @@ export interface CommandMenuProps {
   labels?: Partial<CommandMenuLabels>;
   /** How typed text matches a command; defaults to the palette's own matching */
   match?: CommandMatcher;
+  /** Whether the menu is open (controlled) */
+  open?: boolean;
+  /** Starting state when `open` is not given (uncontrolled, default closed) */
+  defaultOpen?: boolean;
+  /** Called when the button, ⌘K, Esc, a run command or a press outside opens or closes the menu */
+  onOpenChange?: (open: boolean) => void;
   className?: string;
   panelClassName?: string;
   markClassName?: string;
@@ -115,6 +121,9 @@ export function CommandMenu({
   hotkey = "global",
   labels,
   match,
+  open,
+  defaultOpen,
+  onOpenChange,
   className,
   panelClassName,
   markClassName,
@@ -172,6 +181,9 @@ export function CommandMenu({
       labels={labels}
       match={match}
       hotkey={hotkey}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
       contained={false}
       className={className}
       panelClassName={panelClassName}

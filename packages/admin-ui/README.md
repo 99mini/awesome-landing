@@ -410,6 +410,7 @@ const commands: AdminCommand[] = [
 - Recently run commands come first while the query is empty: `recent` / `onRecentChange`, or `storageKey` to keep them in localStorage.
 - `navigationCommands(sections)` turns the `AdminNav` sections into commands, grouped by section.
 - `hotkey`: `"global"` (default, ⌘K / Ctrl+K anywhere), `"focus"` (only while the button has focus) or `false`. `shortcuts={false}` turns the commands' own shortcuts off. `onRun(command)` is called for every command run. `recentLimit` (5) caps the recent list, `defaultRecent` starts it uncontrolled, and command `keywords` match too. `match` replaces the matching, and `label` (default "Commands") names the palette.
+- `open` / `defaultOpen` / `onOpenChange` open it from code, such as a second search button; it opens with an empty query and the input focused.
 
 ### ShortcutHelp
 
