@@ -81,7 +81,27 @@ function download(rows: readonly Order[]) {
   URL.revokeObjectURL(url);
 }
 
+// 사이드바 접힘은 보는 사람마다 — 막힌 저장소(사생활 창 등)에서도 그냥 펼친 채로 동작한다
+const RAIL_KEY = "admin-demo-sidebar";
+function readRail() {
+  try {
+    return localStorage.getItem(RAIL_KEY) === "collapsed";
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
+  const [railed, setRailed] = useState(readRail);
+  const rail = (next: boolean) => {
+    setRailed(next);
+    try {
+      if (next) localStorage.setItem(RAIL_KEY, "collapsed");
+      else localStorage.removeItem(RAIL_KEY);
+    } catch {
+      // 저장하지 못해도 이번 방문 동안은 접혀 있다
+    }
+  };
   const [view, go, visit] = useView();
   // 주문 상태는 여기서 들고 있다 — 일괄 작업이 바꾸면 개요의 숫자도 따라 바뀐다
   const [orders, setOrders] = useState<Order[]>(ORDERS);
@@ -225,6 +245,8 @@ export function App() {
     <>
       <AdminShell
         collapsible
+        sidebarCollapsed={railed}
+        onSidebarCollapsedChange={rail}
         className={css.shell}
         headerClassName={css.header}
         sidebarClassName={css.sidebar}

@@ -15,3 +15,15 @@ test("the sidebar narrows to icons and the links keep their names", async ({ pag
   await page.getByRole("button", { name: "Expand sidebar" }).click();
   await expect(nav.getByText("Orders", { exact: true })).toBeVisible();
 });
+
+test("the collapsed sidebar is remembered after a reload", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${URLS.admin}/#overview`);
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page.reload();
+  // 다시 열어도 접힌 채 — 펼치면 기억도 지운다
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
+});
