@@ -16,6 +16,8 @@ export interface Order {
   items: number;
   /** YYYY-MM-DD */
   placed: string;
+  /** 팀 내부 메모 — 데모에서 고칠 수 있다 */
+  note?: string;
 }
 
 export const MONTH = "2026-12";

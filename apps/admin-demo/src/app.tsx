@@ -123,6 +123,12 @@ export function App() {
     );
   };
 
+  const changeNote = (id: string, note: string) => {
+    setOrders((all) => all.map((o) => (o.id === id ? { ...o, note } : o)));
+    record(note ? `added a note to ${id}` : `removed the note from ${id}`, "info");
+    notify(note ? "Note saved." : "Note removed.");
+  };
+
   const saveSettings = (next: StoreSettings, changed: (keyof StoreSettings)[]) => {
     setSettings(next);
     notify("Settings saved.");
@@ -195,7 +201,13 @@ export function App() {
       />
     ),
     orders: (
-      <OrdersView key={visit} orders={orders} activity={activity} onStatusChange={changeStatus} />
+      <OrdersView
+        key={visit}
+        orders={orders}
+        activity={activity}
+        onStatusChange={changeStatus}
+        onNoteChange={changeNote}
+      />
     ),
     calendar: <CalendarView />,
     approvals: <ApprovalsView />,
