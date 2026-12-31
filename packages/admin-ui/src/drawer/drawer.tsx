@@ -10,12 +10,15 @@ export interface DrawerLabels {
 const LABELS: DrawerLabels = { close: "Close" };
 
 export interface DrawerProps {
+  /** Whether the panel is shown; always controlled */
   open: boolean;
   /** Called with `false` on Esc, the close button or a press on the backdrop */
   onOpenChange: (open: boolean) => void;
   /** Heading of the panel; also the dialog's accessible name */
   title: ReactNode;
+  /** A line under the title; read with it */
   description?: ReactNode;
+  /** Body of the panel; it scrolls when long */
   children: ReactNode;
   /** Actions at the bottom, such as Save or Delete */
   footer?: ReactNode;

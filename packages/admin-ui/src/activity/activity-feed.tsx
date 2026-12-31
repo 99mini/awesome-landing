@@ -4,6 +4,7 @@ import type { StatusTone } from "../status/status-badge";
 import * as css from "./activity-feed.css";
 
 export interface ActivityItem {
+  /** Unique key of the item */
   id: string;
   /** When it happened, an ISO date-time such as `2026-12-28T14:05:00Z` */
   time: string;
@@ -18,10 +19,15 @@ export interface ActivityItem {
 }
 
 export interface ActivityFeedLabels {
+  /** Heading of today's items */
   today: string;
+  /** Heading of yesterday's items */
   yesterday: string;
+  /** The button at the end when `hasMore` is set */
   showMore: string;
+  /** The same button while `loading` */
   loading: string;
+  /** Shown when there are no items and no `empty` is given */
   empty: string;
 }
 
@@ -46,12 +52,15 @@ export interface ActivityFeedProps {
   headingLevel?: 2 | 3 | 4;
   /** Shows a "Show more" button at the end */
   hasMore?: boolean;
+  /** Called by the "Show more" button */
   onLoadMore?: () => void;
   /** Turns the button into a busy "Loading…" */
   loading?: boolean;
   /** Shown when there are no items, such as an `EmptyState`; defaults to `labels.empty` */
   empty?: ReactNode;
+  /** Text the feed writes itself. Pass them to translate */
   labels?: Partial<ActivityFeedLabels>;
+  /** Class of the root element */
   className?: string;
 }
 

@@ -6,7 +6,9 @@ import * as css from "./shortcut-help.css";
 
 /** One row of the list; an `AdminCommand` fits, and its `children` are listed too */
 export interface ShortcutHelpItem {
+  /** What the shortcut does */
   label: string;
+  /** Keys, written like `mod+k` or `g o`; items without one are skipped */
   shortcut?: Shortcut;
   /** Items with the same group are listed under one heading */
   group?: string;
@@ -15,7 +17,9 @@ export interface ShortcutHelpItem {
 }
 
 export interface ShortcutHelpLabels {
+  /** Heading of the dialog */
   title: string;
+  /** Name of the close button */
   close: string;
   /** Heading of items without a group */
   ungrouped: string;
@@ -32,10 +36,15 @@ export interface ShortcutHelpProps {
   shortcuts: readonly ShortcutHelpItem[];
   /** Opens the list from anywhere on the page, except while typing (default `?`; false turns it off) */
   hotkey?: Shortcut | false;
+  /** Whether the list is shown (controlled) */
   open?: boolean;
+  /** Starting state when `open` is not given (uncontrolled, default closed) */
   defaultOpen?: boolean;
+  /** Called when the hotkey opens it, or Esc, the close button or a press on the backdrop closes it */
   onOpenChange?: (open: boolean) => void;
+  /** Text the dialog writes itself. Pass them to translate */
   labels?: Partial<ShortcutHelpLabels>;
+  /** Class of the `<dialog>` element */
   className?: string;
 }
 
