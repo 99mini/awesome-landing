@@ -1,6 +1,6 @@
 import { PageHeader, Panel } from "@99mini/admin-ui";
 import { FlowView } from "@99mini/admin-ui/flow";
-import { useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import * as css from "../app.css";
 import { APPROVAL_DETAILS, APPROVAL_EDGES, APPROVAL_NODES } from "../data";
 
@@ -10,7 +10,17 @@ const STATUS: Record<string, string> = {
   pending: "Not started",
 };
 
+// 좁은 화면에서는 흐름도를 세로로 — 가로면 한 단계 반만 보이고 나머지는 옆으로 밀어야 한다
+const NARROW = "(max-width: 640px)";
+const subscribe = (change: () => void) => {
+  const query = window.matchMedia(NARROW);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+};
+const isNarrow = () => window.matchMedia(NARROW).matches;
+
 export function ApprovalsView() {
+  const narrow = useSyncExternalStore(subscribe, isNarrow, () => false);
   const [selected, setSelected] = useState("finance");
   const node = APPROVAL_NODES.find((n) => n.id === selected) ?? APPROVAL_NODES[0];
 
@@ -30,6 +40,7 @@ export function ApprovalsView() {
           label="Purchase approval steps"
           nodes={APPROVAL_NODES}
           edges={APPROVAL_EDGES}
+          direction={narrow ? "vertical" : "horizontal"}
           selected={selected}
           onNodeSelect={(next) => setSelected(next.id)}
         />
