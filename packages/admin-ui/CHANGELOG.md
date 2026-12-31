@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.43.0
+
+### Minor Changes
+
+- 8b31636: AdminShell can narrow its sidebar to a rail of icons on wide screens: `collapsible` adds the button, and `sidebarCollapsed` / `defaultSidebarCollapsed` / `onSidebarCollapsedChange` hold the state (`labels.collapseSidebar` / `labels.expandSidebar`, width `--admin-sidebar-collapsed-width`). AdminNav keeps link names, section titles and badges for screen readers, and items without an `icon` show their first letter.
+
 ## 0.42.0
 
 ### Minor Changes
