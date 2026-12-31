@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.33.2
+
+### Patch Changes
+
+- 44b412d: Doc comments for the chart props, labels and items in `@99mini/admin-ui/charts` that had none, such as `ChartSeries`, `DonutSlice`, `BarListItem`, `ChartFrameLabels` and `SparklineSummary`.
+
 ## 0.33.1
 
 ### Patch Changes
