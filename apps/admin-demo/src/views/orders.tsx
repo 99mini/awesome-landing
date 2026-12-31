@@ -266,6 +266,7 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
     setPage(1);
   };
   const [hidden, setHidden] = useState<readonly string[]>(["items"]);
+  const [columnOrder, setColumnOrder] = useState<string[]>([]);
   const [compact, setCompact] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
   const [page, setPage] = useState(initial.page);
@@ -375,6 +376,8 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
               columns={COLUMNS}
               hiddenColumns={hidden}
               onHiddenColumnsChange={setHidden}
+              columnOrder={columnOrder}
+              onColumnOrderChange={setColumnOrder}
             />
           </div>
         }
@@ -390,6 +393,7 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
           columns={columns}
           getRowId={(o) => o.id}
           hiddenColumns={hidden}
+          columnOrder={columnOrder}
           density={compact ? "compact" : "comfortable"}
           resizableColumns
           selectable
