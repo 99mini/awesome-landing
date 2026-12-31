@@ -101,6 +101,7 @@ import { ActionMenu } from "@99mini/admin-ui";
 - `label` names the button and the menu; `trigger` changes the button content (default "⋯"). Items take `disabled` (focusable, does nothing) and `tone: "danger"` (set as `data-tone`). Give items a `group` to put a separator (`<hr>`) where the group changes, for example to set dangerous actions apart; the arrow keys skip it.
 - In a `DataTable` with `onRowOpen`, pressing the menu button does not open the row.
 - `panelClassName` styles the menu that opens (the old `menuClassName` still works until 1.0); `className` lands on the button.
+- `open` / `defaultOpen` / `onOpenChange` open it from code, such as another button or a shortcut; focus still moves to the first item.
 
 ## Drawer and DescriptionList
 
