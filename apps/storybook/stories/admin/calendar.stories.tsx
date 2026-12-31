@@ -17,13 +17,13 @@ const EVENTS: CalendarEvent[] = [
 
 interface Args {
   onValueChange: (date: string) => void;
-  onEventClick: (event: CalendarEvent) => void;
+  onEventOpen: (event: CalendarEvent) => void;
 }
 
 const meta = {
   title: "Admin/Calendar",
   parameters: { layout: "padded" },
-  args: { onValueChange: fn(), onEventClick: fn() },
+  args: { onValueChange: fn(), onEventOpen: fn() },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -38,7 +38,7 @@ const render: Story["render"] = (args) => (
     defaultValue="2026-11-18"
     events={EVENTS}
     onValueChange={args.onValueChange}
-    onEventClick={args.onEventClick}
+    onEventOpen={args.onEventOpen}
   />
 );
 
@@ -125,7 +125,7 @@ export const EventsAreReachableFromTheirDay: Story = {
       defaultMonth="2026-11"
       defaultValue="2026-11-04"
       events={EVENTS}
-      onEventClick={args.onEventClick}
+      onEventOpen={args.onEventOpen}
     />
   ),
   play: async ({ args, canvasElement }) => {
@@ -135,7 +135,7 @@ export const EventsAreReachableFromTheirDay: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Release 0.9" })).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(args.onEventClick).toHaveBeenCalledWith(EVENTS[0]);
+    await expect(args.onEventOpen).toHaveBeenCalledWith(EVENTS[0]);
     // 다른 날의 일정은 Tab 순서에 없다
     await expect(canvas.getByRole("button", { name: "Design review" })).toHaveAttribute(
       "tabindex",
@@ -260,7 +260,7 @@ export const AgendaListsDaysWithEvents: Story = {
         views={["month", "agenda"]}
         defaultView="agenda"
         events={EVENTS}
-        onEventClick={args.onEventClick}
+        onEventOpen={args.onEventOpen}
       />
     </div>
   ),
@@ -289,7 +289,7 @@ export const AgendaListsDaysWithEvents: Story = {
     ).toBeVisible();
     await expect(within(list).getByText("Quarter plan")).toBeVisible();
     await userEvent.click(within(list).getByRole("button", { name: "Design review" }));
-    await expect(args.onEventClick).toHaveBeenCalledWith(expect.objectContaining({ id: "review" }));
+    await expect(args.onEventOpen).toHaveBeenCalledWith(expect.objectContaining({ id: "review" }));
 
     // 다음 달로 — 12월 1~2일의 Code freeze 만
     await userEvent.click(canvas.getByRole("button", { name: "Next month" }));
@@ -322,5 +322,28 @@ export const TodayCanBeSet: Story = {
     await expect(canvas.getByRole("heading", { level: 2 })).toHaveTextContent("December 2026");
     await userEvent.click(canvas.getByRole("button", { name: "Today" }));
     await expect(canvas.getByRole("heading", { level: 2 })).toHaveTextContent("November 2026");
+  },
+};
+
+export const DeprecatedNamesStillWork: Story = {
+  render: (args) => (
+    // 옛 이름(onEventClick·labels.noEvents) — 1.0 전까지 그대로 동작해야 한다
+    <Calendar
+      label="Team calendar"
+      locale="en-US"
+      defaultMonth="2026-11"
+      views={["month", "agenda"]}
+      defaultView="agenda"
+      events={EVENTS.slice(0, 1)}
+      onEventClick={args.onEventOpen}
+      labels={{ noEvents: "Nothing planned." }}
+    />
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /Release 0\.9/ }));
+    await expect(args.onEventOpen).toHaveBeenCalledWith(EVENTS[0]);
+    await userEvent.click(canvas.getByRole("button", { name: /next month/i }));
+    await expect(canvas.getByText("Nothing planned.")).toBeInTheDocument();
   },
 };
