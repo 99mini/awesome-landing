@@ -7,6 +7,7 @@ import {
 } from "@99mini/admin-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
 
 const SECTIONS: AdminNavSection[] = [
   {
@@ -154,5 +155,37 @@ export const KeepsRecentInStorage: Story = {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Search commands" }));
     await userEvent.click(await page.findByRole("option", { name: /Export orders/ }));
     await waitFor(() => expect(JSON.parse(localStorage.getItem(KEY) ?? "[]")).toEqual(["export"]));
+  },
+};
+
+function OpenFromAButton({ args }: { args: Args }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Find anything
+      </button>
+      <CommandMenu
+        commands={commands(args)}
+        trigger="Search commands"
+        hotkey={false}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </>
+  );
+}
+
+export const OpensFromCode: Story = {
+  render: (args) => <OpenFromAButton args={args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    // 헤더의 다른 버튼에서도 연다
+    await userEvent.click(canvas.getByRole("button", { name: "Find anything" }));
+    const input = await body(canvasElement).findByRole("combobox");
+    await waitFor(() => expect(input).toHaveFocus());
+    await userEvent.type(input, "Export{Enter}");
+    await expect(args.exportOrders).toHaveBeenCalled();
+    await waitFor(() => expect(body(canvasElement).queryByRole("combobox")).toBeNull());
   },
 };

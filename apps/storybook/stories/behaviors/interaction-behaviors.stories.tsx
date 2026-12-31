@@ -322,6 +322,49 @@ const PALETTE = [
   { id: "share", label: "Share" },
 ];
 const ranCommand = fn();
+const paletteOpenChange = fn();
+
+function ControlledPalette() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Search from elsewhere
+      </button>
+      <CommandPalette
+        commands={PALETTE}
+        onRun={() => {}}
+        hotkey={false}
+        trigger="Commands"
+        open={open}
+        onOpenChange={(next) => {
+          paletteOpenChange(next);
+          setOpen(next);
+        }}
+      />
+    </>
+  );
+}
+
+export const CommandPaletteOpensFromCode: StoryObj = {
+  render: () => <ControlledPalette />,
+  play: async ({ canvasElement }) => {
+    paletteOpenChange.mockClear();
+    const canvas = within(canvasElement);
+    // 다른 버튼에서 열어도 입력에 포커스, 빈 검색어부터
+    await userEvent.click(canvas.getByRole("button", { name: "Search from elsewhere" }));
+    const input = await canvas.findByRole("combobox");
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(input).toHaveValue("");
+    // 명령을 실행해 닫으면 onOpenChange(false) 는 한 번만 (뒤따르는 blur 는 알리지 않는다)
+    await userEvent.type(input, "Save{Enter}");
+    await waitFor(() => expect(canvas.queryByRole("combobox")).toBeNull());
+    await expect(paletteOpenChange.mock.calls.filter(([v]) => v === false)).toHaveLength(1);
+    // 다시 열면 검색어가 비어 있다
+    await userEvent.click(canvas.getByRole("button", { name: "Search from elsewhere" }));
+    await expect(await canvas.findByRole("combobox")).toHaveValue("");
+  },
+};
 
 export const CommandPaletteSubmenusAndRecent: StoryObj = {
   render: () => (
