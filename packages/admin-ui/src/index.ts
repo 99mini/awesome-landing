@@ -69,7 +69,12 @@ export {
   type CommandMenuLabels,
   type CommandMenuProps,
 } from "./command-menu/command-menu";
-export { formatShortcut, useShortcuts, type Shortcut } from "./command-menu/shortcuts";
+export {
+  formatShortcut,
+  useShortcuts,
+  type Shortcut,
+  type ShortcutKeyNames,
+} from "./command-menu/shortcuts";
 export {
   ShortcutHelp,
   type ShortcutHelpItem,

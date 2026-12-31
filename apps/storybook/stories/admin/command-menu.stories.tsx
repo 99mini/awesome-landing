@@ -1,6 +1,7 @@
 import {
   CommandMenu,
   formatShortcut,
+  ShortcutHelp,
   navigationCommands,
   type AdminCommand,
   type AdminNavSection,
@@ -187,5 +188,33 @@ export const OpensFromCode: Story = {
     await userEvent.type(input, "Export{Enter}");
     await expect(args.exportOrders).toHaveBeenCalled();
     await waitFor(() => expect(body(canvasElement).queryByRole("combobox")).toBeNull());
+  },
+};
+
+// Apple 기기가 아닌 자판 — 이 스토리 동안만 platform 을 Windows 로
+const onWindows = () => {
+  Object.defineProperty(navigator, "platform", { value: "Win32", configurable: true });
+  return () => {
+    // 인스턴스에 둔 값을 지우면 원래(Navigator.prototype) 값이 다시 보인다
+    Reflect.deleteProperty(navigator, "platform");
+  };
+};
+
+export const KeyNamesFollowTheKeyboard: Story = {
+  beforeEach: onWindows,
+  render: () => (
+    <ShortcutHelp
+      shortcuts={[{ label: "Export orders", shortcut: "mod+shift+e" }]}
+      hotkey={false}
+      defaultOpen
+      keyNames={{ ctrl: "Strg", shift: "Umschalt" }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    // 독일어 자판처럼 Strg·Umschalt 로, 기본값을 쓰는 함수 호출은 Ctrl·Shift 그대로
+    const dialog = await body(canvasElement).findByRole("dialog", { name: "Keyboard shortcuts" });
+    await expect(within(dialog).getByText("Strg+Umschalt+E")).toBeInTheDocument();
+    await expect(formatShortcut("mod+shift+e")).toBe("Ctrl+Shift+E");
+    await expect(formatShortcut("mod+alt+k", { alt: "Alt Gr" })).toBe("Ctrl+Alt Gr+K");
   },
 };

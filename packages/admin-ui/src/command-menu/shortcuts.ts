@@ -52,9 +52,25 @@ const editable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
-/** Shortcut as shown to people: `⌘⇧E` on Apple devices, `Ctrl+Shift+E` elsewhere, `G O` for sequences */
-export function formatShortcut(shortcut: Shortcut): string {
+/** Names of the modifier keys outside Apple devices, as printed on the keyboard */
+export interface ShortcutKeyNames {
+  /** Default "Ctrl"; "Strg" on German keyboards */
+  ctrl: string;
+  /** Default "Alt" */
+  alt: string;
+  /** Default "Shift"; "Umschalt" on German keyboards */
+  shift: string;
+}
+
+const KEY_NAMES: ShortcutKeyNames = { ctrl: "Ctrl", alt: "Alt", shift: "Shift" };
+
+/**
+ * Shortcut as shown to people: `⌘⇧E` on Apple devices, `Ctrl+Shift+E` elsewhere, `G O` for sequences.
+ * Pass `keyNames` to write the modifier keys as your users' keyboards do; Apple symbols stay as they are
+ */
+export function formatShortcut(shortcut: Shortcut, keyNames?: Partial<ShortcutKeyNames>): string {
   const apple = isApple();
+  const names = { ...KEY_NAMES, ...keyNames };
   return parse(shortcut)
     .map((step) => {
       const key =
@@ -62,9 +78,9 @@ export function formatShortcut(shortcut: Shortcut): string {
           ? step.key.toUpperCase()
           : step.key[0]?.toUpperCase() + step.key.slice(1);
       const mods = [
-        step.mod && (apple ? "⌘" : "Ctrl"),
-        step.alt && (apple ? "⌥" : "Alt"),
-        step.shift && (apple ? "⇧" : "Shift"),
+        step.mod && (apple ? "⌘" : names.ctrl),
+        step.alt && (apple ? "⌥" : names.alt),
+        step.shift && (apple ? "⇧" : names.shift),
       ].filter(Boolean);
       return apple ? `${mods.join("")}${key}` : [...mods, key].join("+");
     })
