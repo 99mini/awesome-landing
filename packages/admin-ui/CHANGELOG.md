@@ -1,5 +1,12 @@
 # @99mini/admin-ui
 
+## 0.36.0
+
+### Minor Changes
+
+- 44bab30: ActionMenu takes `open` / `defaultOpen` / `onOpenChange`, like Panel and ShortcutHelp, so another button or a shortcut can open it. Every way it opens or closes reports through `onOpenChange`.
+- ede7501: Calendar takes `headingLevel` (2 by default) for its month heading, like the other components with headings; the agenda's date headings sit one level below.
+
 ## 0.35.0
 
 ### Minor Changes
