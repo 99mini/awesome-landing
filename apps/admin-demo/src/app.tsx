@@ -8,6 +8,7 @@ import {
   type AdminCommand,
   type AdminNavSection,
 } from "@99mini/admin-ui";
+import { ToastStack, type Toast } from "@99mini/interactions";
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { hashPath } from "./url-state";
 import * as css from "./app.css";
@@ -98,6 +99,15 @@ export function App() {
     setActivity((all) => [{ id: `change-${seq}`, time, actor: "You", action, tone }, ...all]);
   };
 
+  // 끝난 작업의 결과 — 화면 구석 알림. 그 자리에서 고칠 안내(입력 검증)는 폼 옆에 둔다
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastSeq = useRef(0);
+  const notify = (title: string) => {
+    toastSeq.current += 1;
+    const id = `toast-${toastSeq.current}`;
+    setToasts((all) => [...all, { id, title }]);
+  };
+
   // 상태를 바꾸면 주문과 활동 기록을 함께 고친다
   const changeStatus = (ids: string[], status: OrderStatus) => {
     const chosen = new Set(ids);
@@ -108,10 +118,14 @@ export function App() {
         : `marked ${ids.length} orders as ${status.toLowerCase()}`,
       status === "Paid" ? "success" : status === "Refunded" ? "danger" : "warning",
     );
+    notify(
+      `${ids.length} ${ids.length === 1 ? "order" : "orders"} marked as ${status.toLowerCase()}.`,
+    );
   };
 
   const saveSettings = (next: StoreSettings, changed: (keyof StoreSettings)[]) => {
     setSettings(next);
+    notify("Settings saved.");
     record(
       changed.length === 1 ? "updated a store setting" : `updated ${changed.length} store settings`,
       "info",
@@ -189,58 +203,66 @@ export function App() {
   };
 
   return (
-    <AdminShell
-      className={css.shell}
-      headerClassName={css.header}
-      sidebarClassName={css.sidebar}
-      mainClassName={css.main}
-      brand={
-        <span className={css.brand}>
-          <span className={css.mark} aria-hidden="true" />
-          <span className={css.brandName}>{settings.name}</span>
-        </span>
-      }
-      header={
-        <div className={css.headerTools}>
-          <span className={css.sample}>Sample data</span>
-          <CommandMenu
-            commands={commands}
-            trigger="Search"
-            storageKey="admin-demo-recent"
-            onNavigate={navigate}
-            className={css.palette}
+    <>
+      <AdminShell
+        className={css.shell}
+        headerClassName={css.header}
+        sidebarClassName={css.sidebar}
+        mainClassName={css.main}
+        brand={
+          <span className={css.brand}>
+            <span className={css.mark} aria-hidden="true" />
+            <span className={css.brandName}>{settings.name}</span>
+          </span>
+        }
+        header={
+          <div className={css.headerTools}>
+            <span className={css.sample}>Sample data</span>
+            <CommandMenu
+              commands={commands}
+              trigger="Search"
+              storageKey="admin-demo-recent"
+              onNavigate={navigate}
+              className={css.palette}
+            />
+            <ThemeToggle />
+            {/* ? 는 위 명령의 단축키가 연다 — 여기서 다시 묶지 않는다 */}
+            <ShortcutHelp
+              className={css.shortcuts}
+              shortcuts={[
+                ...commands,
+                { label: "Open the command menu", shortcut: "mod+k", group: "Help" },
+              ]}
+              hotkey={false}
+              open={shortcutsOpen}
+              onOpenChange={setShortcutsOpen}
+            />
+          </div>
+        }
+        sidebar={
+          <AdminNav
+            label="Main"
+            sections={sections}
+            current={view}
+            linkClassName={css.navLink}
+            onNavigate={(item, event) => {
+              event.preventDefault();
+              navigate(item.href);
+            }}
           />
-          <ThemeToggle />
-          {/* ? 는 위 명령의 단축키가 연다 — 여기서 다시 묶지 않는다 */}
-          <ShortcutHelp
-            className={css.shortcuts}
-            shortcuts={[
-              ...commands,
-              { label: "Open the command menu", shortcut: "mod+k", group: "Help" },
-            ]}
-            hotkey={false}
-            open={shortcutsOpen}
-            onOpenChange={setShortcutsOpen}
-          />
+        }
+      >
+        <div className={css.page}>
+          {/* 조각을 받는 동안에는 빈 자리 — 받은 뒤에 제목부터 한 번에 그린다 */}
+          <Suspense fallback={null}>{screens[view]}</Suspense>
         </div>
-      }
-      sidebar={
-        <AdminNav
-          label="Main"
-          sections={sections}
-          current={view}
-          linkClassName={css.navLink}
-          onNavigate={(item, event) => {
-            event.preventDefault();
-            navigate(item.href);
-          }}
-        />
-      }
-    >
-      <div className={css.page}>
-        {/* 조각을 받는 동안에는 빈 자리 — 받은 뒤에 제목부터 한 번에 그린다 */}
-        <Suspense fallback={null}>{screens[view]}</Suspense>
-      </div>
-    </AdminShell>
+      </AdminShell>
+      <ToastStack
+        className={css.toasts}
+        toastClassName={css.toast}
+        toasts={toasts}
+        onDismiss={(id) => setToasts((all) => all.filter((t) => t.id !== id))}
+      />
+    </>
   );
 }

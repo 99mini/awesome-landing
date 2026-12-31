@@ -293,3 +293,20 @@ export const check = style({
   fontSize: 14,
   cursor: "pointer",
 });
+
+// 작업 결과 알림 — 화면 아래 끝 구석, 좁은 화면에서는 양옆 16px 을 남긴다
+export const toasts = style({
+  position: "fixed",
+  insetBlockEnd: 16,
+  insetInlineEnd: 16,
+  zIndex: 20,
+  width: "min(360px, calc(100% - 32px))",
+});
+
+export const toast = style({
+  background: vars.color.surfaceRaised,
+  color: vars.color.text,
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: vars.radius.md,
+  fontSize: 14,
+});
