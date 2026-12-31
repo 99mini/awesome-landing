@@ -480,7 +480,7 @@ export const SidebarCollapsesToARail: StoryObj = {
   },
 };
 
-export const CollapsedLinksShowTheirName: StoryObj = {
+export const CollapsedLinksShowTheirNameOnFocus: StoryObj = {
   render: () => (
     <div style={{ width: 1100 }}>
       <AdminShell
@@ -496,10 +496,20 @@ export const CollapsedLinksShowTheirName: StoryObj = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const nav = canvas.getByRole("navigation", { name: "Main" });
-    // 접혀 있으면 마우스를 올렸을 때 이름이 보이게 title, 펼치면 이름이 화면에 있어 없다
-    await expect(within(nav).getByRole("link", { name: "Team" })).toHaveAttribute("title", "Team");
+    // 접혀 있으면 이름은 화면에서 감춰져 있다가, 키보드로 포커스하면 아이콘 옆 풍선으로 보인다
+    const team = within(nav).getByRole("link", { name: "Team" });
+    const label = within(team).getByText("Team");
+    await expect(label.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+    // 코드로 준 포커스는 :focus-visible 이 아닐 수 있어, 한 칸 뒤로 갔다가 Tab 으로 돌아온다
+    team.focus();
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Tab}");
+    await waitFor(() => expect(team).toHaveFocus());
+    await waitFor(() => expect(label.getBoundingClientRect().width).toBeGreaterThan(20));
+    // 풍선은 사이드바(아이콘 줄) 밖, 본문 쪽에 놓인다
+    await expect(label.getBoundingClientRect().left).toBeGreaterThan(
+      nav.getBoundingClientRect().right,
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Expand sidebar" }));
-    await expect(within(nav).getByRole("link", { name: "Team" })).not.toHaveAttribute("title");
   },
 };
 

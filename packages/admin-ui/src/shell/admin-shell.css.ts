@@ -165,3 +165,8 @@ globalStyle(`${root}[data-sidebar-collapsed] ${collapseText}`, {
     },
   },
 });
+
+// 접힌 사이드바는 스크롤 상자가 아니다 — 링크 이름 풍선(AdminNav)이 본문 위로 나오게 (아이콘 줄은 짧다)
+globalStyle(`${root}[data-sidebar-collapsed] ${sidebar}`, {
+  "@media": { [wide]: { overflowY: "visible", zIndex: 2 } },
+});
