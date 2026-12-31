@@ -310,3 +310,49 @@ export const toast = style({
   borderRadius: vars.radius.md,
   fontSize: 14,
 });
+
+// 주문 Drawer 의 메모 — 표 아래, 저장 버튼은 오른쪽 끝
+export const noteForm = style({
+  display: "grid",
+  gap: 12,
+  justifyItems: "end",
+  marginBlockStart: 24,
+  paddingBlockStart: 20,
+  borderBlockStart: `1px solid ${vars.color.border}`,
+});
+globalStyle(`${noteForm} > :first-child`, { justifySelf: "stretch" });
+
+export const textarea = style({
+  inlineSize: "100%",
+  padding: 10,
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: vars.radius.md,
+  background: vars.color.surfaceRaised,
+  color: vars.color.text,
+  font: "inherit",
+  fontSize: 14,
+  resize: "vertical",
+});
+
+// 메모가 있는 주문 표시 — 주문 번호 옆 작은 글자
+// inline-block 이라 링크 밑줄이 이어지지 않는다
+export const noteMark = style({
+  display: "inline-block",
+  marginInlineStart: 8,
+  paddingInline: 6,
+  border: `1px solid ${vars.color.border}`,
+  borderRadius: vars.radius.sm,
+  color: vars.color.muted,
+  fontSize: 12,
+  fontWeight: 500,
+});
+
+// 화면에는 없고 스크린 리더만 읽는 글자
+export const hidden = style({
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+});

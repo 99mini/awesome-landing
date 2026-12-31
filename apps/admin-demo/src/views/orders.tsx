@@ -3,6 +3,7 @@ import {
   ActivityFeed,
   ConfirmDialog,
   CopyButton,
+  FormField,
   DataTable,
   DataTableColumnPicker,
   FilterBar,
@@ -43,7 +44,19 @@ const COLUMNS: DataTableColumn<Order>[] = [
   {
     id: "id",
     header: "Order",
-    cell: (o) => o.id,
+    // 메모가 있는 주문 — 보이는 표시는 밑줄 밖 작은 상자, 스크린 리더는 행 버튼 이름으로 듣는다
+    cell: (o) =>
+      o.note ? (
+        <>
+          {o.id}
+          <span className={css.hidden}> with a note</span>
+          <span aria-hidden="true" className={css.noteMark}>
+            Note
+          </span>
+        </>
+      ) : (
+        o.id
+      ),
     sortValue: (o) => o.id,
     hideable: false,
     pin: "start",
@@ -230,9 +243,11 @@ interface OrdersViewProps {
   /** 활동 기록 — 펼친 행에 그 주문의 일만 보인다 */
   activity: readonly ActivityItem[];
   onStatusChange: (ids: string[], status: OrderStatus) => void;
+  /** 빈 문자열이면 메모를 지운다 */
+  onNoteChange: (id: string, note: string) => void;
 }
 
-export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps) {
+export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: OrdersViewProps) {
   // 처음 상태는 주소에서 — 새로고침·공유한 링크가 같은 화면을 연다
   const [initial] = useState(() => parseListState(hashQuery(window.location.hash), FILTERS, START));
   const [values, setValues] = useState<FilterValues>(initial.values);
@@ -254,6 +269,9 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
   const linked = orders.some((o) => o.id === initial.open) ? initial.open : null;
   const [openId, setOpenId] = useState<string | null>(linked);
   const [shownId, setShownId] = useState<string | null>(linked);
+  // 고치는 중인 메모 — 저장한 값과 다르면 닫기 전에 묻는다
+  const [draft, setDraft] = useState(() => orders.find((o) => o.id === linked)?.note ?? "");
+  const [discarding, setDiscarding] = useState(false);
 
   // 바뀔 때마다 주소에 — 기록을 쌓지 않게 replaceState (뒤로 가기는 이전 화면으로)
   useEffect(() => {
@@ -266,6 +284,7 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
     if (window.location.hash !== next) window.history.replaceState(window.history.state, "", next);
   }, [values, sort, page, openId]);
   const shown = orders.find((o) => o.id === shownId);
+  const unsaved = openId !== null && shown !== undefined && draft.trim() !== (shown.note ?? "");
   // 같은 배열을 넘겨야 DataTable 이 선택·펼치기 때마다 다시 정렬하지 않는다
   const rows = useMemo(() => narrow(orders, values), [orders, values]);
 
@@ -287,6 +306,7 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
   const openOrder = (order: Order) => {
     setOpenId(order.id);
     setShownId(order.id);
+    setDraft(order.note ?? "");
   };
 
   const columns = [...COLUMNS, actionsColumn({ open: openOrder, setStatus, refund: askRefund })];
@@ -418,7 +438,9 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
         className={css.drawer}
         open={openId !== null}
         onOpenChange={(next) => {
-          if (!next) setOpenId(null);
+          if (next) return;
+          if (unsaved) setDiscarding(true);
+          else setOpenId(null);
         }}
         title={shown?.id}
         description={shown ? `Placed on ${shown.placed}` : undefined}
@@ -475,6 +497,32 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
             ]}
           />
         )}
+        {shown && (
+          <form
+            className={css.noteForm}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const note = draft.trim();
+              setDraft(note);
+              onNoteChange(shown.id, note);
+            }}
+          >
+            <FormField label="Internal note" hint="Only your team sees this.">
+              {(control) => (
+                <textarea
+                  {...control}
+                  className={css.textarea}
+                  rows={3}
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                />
+              )}
+            </FormField>
+            <button type="submit" className={css.button} disabled={!unsaved}>
+              Save note
+            </button>
+          </form>
+        )}
       </Drawer>
       {/* Drawer 위에서도 열린다 — 나중에 연 모달이 맨 위 층 */}
       <ConfirmDialog
@@ -500,6 +548,20 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
           {lastRefund.length === 1 ? "The customer gets" : "Customers get"}{" "}
           {money.format(refundTotal)} back. This cannot be undone.
         </p>
+      </ConfirmDialog>
+      <ConfirmDialog
+        className={css.confirm}
+        open={discarding}
+        onOpenChange={setDiscarding}
+        title="Discard your note?"
+        tone="danger"
+        labels={{ confirm: "Discard", cancel: "Keep editing" }}
+        onConfirm={() => {
+          setDraft(shown?.note ?? "");
+          setOpenId(null);
+        }}
+      >
+        <p>The note for {shown?.id} has changes that are not saved.</p>
       </ConfirmDialog>
     </>
   );
