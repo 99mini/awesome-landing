@@ -63,6 +63,8 @@ const columns: DataTableColumn<Order>[] = [
 - Density: `density="compact"` tightens the rows (4px instead of 10px above and below each cell) for scanning many at once; the header row keeps its size.
 - Resizing columns: `resizableColumns` adds a handle at the end of each header. Drag it, or focus it and press ←/→ (16px, 64px with Shift); double-click or Enter returns the column to its own width. The handle is a focusable separator whose value is the column's current width. `columnWidths` / `defaultColumnWidths` / `onColumnWidthsChange` hold the widths in pixels by column id, so you can save them. A column with `resizable: false` keeps its own width; `minWidth` (48) is the narrowest a column goes. A resized column cuts off text that does not fit with an ellipsis. Style the handle with `[role="separator"]` inside the header.
 - Every built-in text is in `labels`.
+- Sort and selection by name: `sort` / `defaultSort` / `onSortChange` (null when sorting is turned off), `page` / `defaultPage` / `onPageChange` (from 1), `selection` / `defaultSelection` / `onSelectionChange`. `rowLabel(row)` names each row's checkbox ("Select …") and expand toggle; it defaults to the row id. The resize handles are named by `labels.resizeColumn`.
+- `DataTableColumnPicker`: `trigger` replaces the button content, `labels.trigger` ("Columns") and `labels.panel` ("Show columns") are its text, and `className` lands on the button.
 
 ### CSV export
 
@@ -98,6 +100,7 @@ import { ActionMenu } from "@99mini/admin-ui";
 - The menu sits in the top layer (native `popover`), so a table's scroll box never clips it. It lines up with the button's end edge (the left edge in right-to-left text) below it and moves above when there is no room, following scroll and resize.
 - `label` names the button and the menu; `trigger` changes the button content (default "⋯"). Items take `disabled` (focusable, does nothing) and `tone: "danger"` (set as `data-tone`). Give items a `group` to put a separator (`<hr>`) where the group changes, for example to set dangerous actions apart; the arrow keys skip it.
 - In a `DataTable` with `onRowOpen`, pressing the menu button does not open the row.
+- `panelClassName` styles the menu that opens (the old `menuClassName` still works until 1.0); `className` lands on the button.
 
 ## Drawer and DescriptionList
 
@@ -124,6 +127,7 @@ import { DataTable, DescriptionList, Drawer } from "@99mini/admin-ui";
 - `Drawer` is a side panel on the native modal `<dialog>`: focus stays inside, Esc and the close button close it, so does a press on the backdrop, the page behind is inert and stops scrolling, and focus returns to the control that opened it. `title` names the dialog; `description`, `footer` and `side` (`end` or `start`) are optional. `size="large"` makes it 720px wide instead of 480px, for tables or two-column forms; either way it stays 32px narrower than the screen. It slides in with a CSS transition and appears at once with reduced motion.
 - Keep the last opened record in its own state while `open` goes false, so the panel keeps its content as it slides away.
 - `DescriptionList` shows fields as `dt` / `dd` pairs; `columns` sets how many side by side.
+- `labels.close` names the close button. `DescriptionList` takes `columns` (1 by default) and items of `{ term, details }`.
 
 ## ConfirmDialog
 
@@ -184,6 +188,7 @@ const [values, setValues] = useState<FilterValues>({});
 - Active select, date and number filters show as chips with a remove button, and "Clear filters" turns every filter off. Filter buttons summarize their value too.
 - Wrapped in a `<search>` landmark named by `label`. Extra controls (such as `DataTableColumnPicker`) go in `children`.
 - Every built-in text is in `labels`.
+- `defaultValues` starts the bar uncontrolled when you don't pass `values`. Date ranges take `min` / `max` as `YYYY-MM-DD`. The number range's text is `labels.minimum` / `labels.maximum` (the inputs) and `labels.atLeast` / `labels.atMost` (the one-sided summaries).
 
 ### SavedViews
 
@@ -252,6 +257,7 @@ import {
 - `Panel`: a `<section>` named by its title, with actions. Give a table inside it a different `label` from the panel title, so the two regions have different names. `collapsible` turns the title into a disclosure button (`aria-expanded`) that shows and hides the body; the description and actions stay. `open` / `defaultOpen` (true) / `onOpenChange` control it.
 - `MetricCard`: label, value and a delta. The delta has `data-trend` and `data-sentiment` for coloring (set `sentiment` where less is better), and says its direction in words for screen readers. While the number is on its way, `loading` shows a placeholder of the same height in place of the value, hides the delta and `children`, marks the card `aria-busy` and reads "Loading" (`labels.loading`). The placeholder pulses slowly and stops with reduced motion.
 - `DashboardGrid`: `columns` (4) on wide containers, 2 from 560px, 1 below. It follows its own width, not the viewport. `DashboardGridItem` takes `span` / `rowSpan`; a span never grows past the columns the grid has at that width.
+- `AdminShell`: `defaultMenuOpen` starts the narrow-screen menu uncontrolled; `labels.skipToContent` and `labels.menu` are its text. `AdminNav` items take an `icon` (decorative, hidden from screen readers) and a `badge` such as a count (read with the link). `Breadcrumbs` takes `onNavigate(item, event)` like `AdminNav`, and `label` (default "Breadcrumb"). `Panel` takes `headingLevel` (2).
 
 ## FormField and SettingsSection
 
@@ -369,6 +375,7 @@ import { ActivityFeed } from "@99mini/admin-ui";
 - `items`: `time` (ISO date-time), `action`, and optionally `actor` (bold, before the action), `tone` (dot color from the status colors) and `details` (a second line).
 - `now`, `locale` and `timeZone` decide "today" and the formats; pass them for stable output (tests, server rendering). A time that cannot be read is shown as written, in a group without a heading.
 - `hasMore` with `onLoadMore` adds a "Show more" button; `loading` turns it into a busy "Loading…". `headingLevel` (3) and every built-in text (`labels`) can change.
+- `empty` (or `labels.empty`) is shown when there are no items, such as an `EmptyState`.
 
 ## CommandMenu
 
@@ -400,6 +407,7 @@ const commands: AdminCommand[] = [
 - `shortcut` runs a command with the menu closed and is shown next to it: `mod+shift+e` (`mod` is ⌘ on Apple devices, Ctrl elsewhere), `g o` for a sequence, `?`. Shortcuts without `mod` or `alt` stay quiet while typing in a field; letter keys also match by position, so they work with other keyboard layouts. `useShortcuts` and `formatShortcut` are exported for shortcuts outside the menu.
 - Recently run commands come first while the query is empty: `recent` / `onRecentChange`, or `storageKey` to keep them in localStorage.
 - `navigationCommands(sections)` turns the `AdminNav` sections into commands, grouped by section.
+- `hotkey`: `"global"` (default, ⌘K / Ctrl+K anywhere), `"focus"` (only while the button has focus) or `false`. `shortcuts={false}` turns the commands' own shortcuts off. `onRun(command)` is called for every command run. `recentLimit` (5) caps the recent list, `defaultRecent` starts it uncontrolled, and command `keywords` match too. `match` replaces the matching, and `label` (default "Commands") names the palette.
 
 ### ShortcutHelp
 
@@ -441,6 +449,7 @@ const events: CalendarEvent[] = [
 - Today: `today="2026-12-28"` sets the day marked as today, where the Today button goes and the first month shown. It defaults to the browser's date; pass it for sample data, server rendering or another time zone.
 - `weekStartsOn`, `locale` (month and weekday names), `isDateDisabled`.
 - Dates are `YYYY-MM-DD` strings throughout. Recurrence and time zones stay with you: pass each occurrence as an event, on the day it falls in your users' time zone.
+- `defaultMonth` and `defaultValue` start the calendar uncontrolled. `weekStartsOn` is 0 (Sunday) by default; pass 1 for Monday.
 
 ## Charts (`@99mini/admin-ui/charts`)
 
@@ -482,6 +491,8 @@ import { ChartFrame, LineChart } from "@99mini/admin-ui/charts";
   ```
 
 - Colors: series take `--chart-1` … `--chart-8` in order, a categorical palette checked for color-vision deficiency, with separate steps for light and dark. Override the variables, or pass `color` per series. Series keep their slot by position, so give a series the same index (or `color`) when a filter hides others.
+- Line, area and bar charts take `height` (240), `legend` to force the legend on or off, and `xLabel` (default "Category") for the first column of the data table. `ChartFrame` keeps `height` (240) while it shows a `state` message (`"loading"`, `"empty"` or `"error"`), and `actions` sit next to its title.
+- `DonutChart` takes its slices as `data` (`{ id, label, value }`), `size` (180) and `thickness` (28) in px, `formatValue`, and `labels.name` / `labels.value` / `labels.share` for its data table. `ChartLegend` takes items of `{ id, label, color }`.
 
 ### BarList
 
@@ -529,3 +540,4 @@ const edges: FlowEdge[] = [
 - `onNodeSelect` makes nodes buttons (`selected` marks one): Tab reaches one node, arrow keys follow the edges along the flow and move between the nodes of one step across it, Home / End jump to the ends.
 - A flow wider than its box scrolls, and can then be reached with Tab and scrolled with the keyboard.
 - No editing (dragging nodes, drawing edges). For an editor, wrap a graph library in your app.
+- `renderNode(node, status)` replaces a node's content; `nodeWidth` (176) and `nodeHeight` (64) size the boxes, and `direction` is `"horizontal"` by default. Edges take an optional `label`. Screen readers hear `labels.leadsTo` ("Leads to …") and `labels.end` ("End of flow").
