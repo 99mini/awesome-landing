@@ -9,6 +9,7 @@ import {
   type AdminNavSection,
 } from "@99mini/admin-ui";
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { hashPath } from "./url-state";
 import * as css from "./app.css";
 import {
   DEMO_NOW,
@@ -42,22 +43,31 @@ const isView = (value: string): value is View => (VIEWS as readonly string[]).in
 
 /** 화면은 # 주소로 — 어느 하위 경로(GitHub Pages)에 놓여도 새로고침하면 같은 화면 */
 function read(): View {
-  const hash = window.location.hash.slice(1);
-  return isView(hash) ? hash : "overview";
+  const path = hashPath(window.location.hash);
+  return isView(path) ? path : "overview";
 }
 
-function useView(): [View, (view: View) => void] {
+/**
+ * 지금 화면과, 주소가 바깥에서 바뀐 횟수(뒤로 가기·직접 입력) — 화면은 그 값을 key 로 받아 주소를 다시 읽는다.
+ * 화면이 스스로 고치는 쿼리는 replaceState 라 hashchange 가 나지 않는다.
+ */
+function useView(): [View, (view: View) => void, number] {
   const [view, setView] = useState<View>(read);
+  const [visit, setVisit] = useState(0);
   useEffect(() => {
-    const sync = () => setView(read());
+    const sync = () => {
+      setView(read());
+      setVisit((n) => n + 1);
+    };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
+  // 다른 화면으로 가면 쿼리는 버린다
   const go = (next: View) => {
     if (window.location.hash !== `#${next}`) window.location.hash = next;
     setView(next);
   };
-  return [view, go];
+  return [view, go, visit];
 }
 
 function download(rows: readonly Order[]) {
@@ -70,7 +80,7 @@ function download(rows: readonly Order[]) {
 }
 
 export function App() {
-  const [view, go] = useView();
+  const [view, go, visit] = useView();
   // 주문 상태는 여기서 들고 있다 — 일괄 작업이 바꾸면 개요의 숫자도 따라 바뀐다
   const [orders, setOrders] = useState<Order[]>(ORDERS);
   const [activity, setActivity] = useState<ActivityItem[]>(() => initialActivity(ORDERS));
@@ -170,7 +180,9 @@ export function App() {
         onOpenSettings={() => go("settings")}
       />
     ),
-    orders: <OrdersView orders={orders} activity={activity} onStatusChange={changeStatus} />,
+    orders: (
+      <OrdersView key={visit} orders={orders} activity={activity} onStatusChange={changeStatus} />
+    ),
     calendar: <CalendarView />,
     approvals: <ApprovalsView />,
     settings: <SettingsView saved={settings} onSave={saveSettings} />,

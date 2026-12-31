@@ -19,12 +19,14 @@ import {
   toCsv,
   type ActivityItem,
   type DataTableColumn,
+  type DataTableSort,
   type FilterDefinition,
   type FilterValues,
   type NumberRange,
 } from "@99mini/admin-ui";
 import type { DateRange } from "@99mini/interactions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { formatListState, hashQuery, parseListState } from "../url-state";
 import * as css from "../app.css";
 import {
   DEMO_NOW,
@@ -231,7 +233,13 @@ interface OrdersViewProps {
 }
 
 export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps) {
-  const [values, setValues] = useState<FilterValues>(START);
+  // 처음 상태는 주소에서 — 새로고침·공유한 링크가 같은 화면을 연다
+  const [initial] = useState(() => parseListState(hashQuery(window.location.hash), FILTERS, START));
+  const [values, setValues] = useState<FilterValues>(initial.values);
+  // 정렬할 수 없는 열 이름이 적힌 주소는 정렬 없이
+  const [sort, setSort] = useState<DataTableSort | null>(
+    COLUMNS.some((c) => c.id === initial.sort?.column && c.sortValue) ? initial.sort : null,
+  );
   const [views, setViews] = useState<OrderView[]>(VIEWS);
   const currentView = views.find((v) => sameFilters(v.values, values))?.id ?? null;
   const applyFilters = (next: FilterValues) => {
@@ -241,11 +249,23 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
   const [hidden, setHidden] = useState<readonly string[]>(["items"]);
   const [compact, setCompact] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initial.page);
   const [notice, setNotice] = useState("");
   // 연 주문의 id — 상태를 바꾸면 Drawer 안의 내용도 바로 바뀌게 행은 orders 에서 다시 찾는다
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [shownId, setShownId] = useState<string | null>(null);
+  const linked = orders.some((o) => o.id === initial.open) ? initial.open : null;
+  const [openId, setOpenId] = useState<string | null>(linked);
+  const [shownId, setShownId] = useState<string | null>(linked);
+
+  // 바뀔 때마다 주소에 — 기록을 쌓지 않게 replaceState (뒤로 가기는 이전 화면으로)
+  useEffect(() => {
+    const query = formatListState(
+      { values, sort, page, open: openId },
+      FILTERS,
+      sameFilters(values, START),
+    );
+    const next = `#orders${query ? `?${query}` : ""}`;
+    if (window.location.hash !== next) window.history.replaceState(window.history.state, "", next);
+  }, [values, sort, page, openId]);
   const shown = orders.find((o) => o.id === shownId);
   const rows = narrow(orders, values);
 
@@ -367,6 +387,8 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
           currentRow={openId ?? undefined}
           selection={selection}
           onSelectionChange={setSelection}
+          sort={sort}
+          onSortChange={setSort}
           page={page}
           onPageChange={setPage}
           defaultPageSize={12}
