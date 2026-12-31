@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.46.0
+
+### Minor Changes
+
+- 60ee7d5: The dialogs' inner parts take a class: `Drawer`, `ConfirmDialog` and `ShortcutHelp` take `panelClassName` for the panel inside the `<dialog>`, and `ShortcutHelp` takes `bodyClassName` like Drawer.
+
 ## 0.45.0
 
 ### Minor Changes
