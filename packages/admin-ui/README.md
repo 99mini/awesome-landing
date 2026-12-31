@@ -450,7 +450,7 @@ const events: CalendarEvent[] = [
 - Today: `today="2026-12-28"` sets the day marked as today, where the Today button goes and the first month shown. It defaults to the browser's date; pass it for sample data, server rendering or another time zone.
 - `weekStartsOn`, `locale` (month and weekday names), `isDateDisabled`.
 - Dates are `YYYY-MM-DD` strings throughout. Recurrence and time zones stay with you: pass each occurrence as an event, on the day it falls in your users' time zone.
-- `defaultMonth` and `defaultValue` start the calendar uncontrolled. `weekStartsOn` is 0 (Sunday) by default; pass 1 for Monday.
+- `defaultMonth` and `defaultValue` start the calendar uncontrolled. `weekStartsOn` is 0 (Sunday) by default; pass 1 for Monday. `headingLevel` (2) sets the month heading; the agenda's date headings sit one level below.
 
 ## Charts (`@99mini/admin-ui/charts`)
 

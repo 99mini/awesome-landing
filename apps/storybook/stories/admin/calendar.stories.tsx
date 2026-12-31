@@ -347,3 +347,24 @@ export const DeprecatedNamesStillWork: Story = {
     await expect(canvas.getByText("Nothing planned.")).toBeInTheDocument();
   },
 };
+
+export const HeadingLevelFollowsThePage: Story = {
+  render: () => (
+    <Calendar
+      label="Team calendar"
+      locale="en-US"
+      defaultMonth="2026-11"
+      views={["month", "agenda"]}
+      defaultView="agenda"
+      events={EVENTS.slice(0, 2)}
+      headingLevel={3}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 달 제목은 3단계, 목록의 날짜 제목은 한 단계 아래
+    await expect(canvas.getByRole("heading", { level: 3 })).toHaveTextContent("November 2026");
+    await expect(canvas.getAllByRole("heading", { level: 4 }).length).toBeGreaterThan(0);
+    await expect(canvas.queryByRole("heading", { level: 2 })).toBeNull();
+  },
+};
