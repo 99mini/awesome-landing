@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.35.0
+
+### Minor Changes
+
+- ab84de4: Item types are named after their component like the rest (`ActionMenuItem`, `BarListItem`): `ActivityFeedItem`, `BreadcrumbsItem` and `DescriptionListItem`. The old `ActivityItem`, `BreadcrumbItem` and `DescriptionItem` still work as deprecated aliases; they will be removed in 1.0.
+
 ## 0.34.0
 
 ### Minor Changes
