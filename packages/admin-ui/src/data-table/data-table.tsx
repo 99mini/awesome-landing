@@ -43,7 +43,11 @@ export interface DataTableColumn<Row> {
   cellClassName?: string;
   /** Name in the column picker; defaults to `header` when it is text, else `id` */
   title?: string;
-  /** Keeps the column in view while the table scrolls sideways. Pinned columns move to that edge */
+  /**
+   * Keeps the column in view while the table scrolls sideways. Pinned columns move to that edge.
+   * They scroll with the rest while together they would take more than half of the visible width
+   * (a phone, say), so the other columns never squeeze into a sliver
+   */
   pin?: "start" | "end";
   /** `false` keeps it out of the column picker, always shown */
   hideable?: boolean;
@@ -392,10 +396,12 @@ export function DataTable<Row>({
   const pinSelect = selectable && lastStart !== undefined;
   const pinExpand = renderExpanded !== undefined && lastStart !== undefined;
   const tableRef = useRef<HTMLTableElement>(null);
-  const pinStyle = usePinOffsets(tableRef, ordered, pinSelect, pinExpand);
+  const { pinStyle, stick } = usePinOffsets(tableRef, ordered, pinSelect, pinExpand);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const scrollable = useOverflows(scrollerRef);
-  const pinned = (id: string, pin: "start" | "end" | undefined) => {
+  const pinned = (id: string, columnPin: "start" | "end" | undefined) => {
+    // 좁은 상자에서는 고정을 푼다 — 고정 열이 폭을 거의 다 차지하면 나머지가 틈으로만 보인다
+    const pin = stick ? columnPin : undefined;
     // 정한 너비는 머리·몸통 칸 모두에 — max-width 까지 걸어야 내용(줄바꿈 없음)보다 좁게 줄어든다
     const width = resizableColumns ? widths[id] : undefined;
     const sized: CSSProperties | undefined =
@@ -410,16 +416,16 @@ export function DataTable<Row>({
       style: pin || sized ? { ...(pin ? pinStyle(id, pin) : undefined), ...sized } : undefined,
     };
   };
-  const selectPin = pinSelect
-    ? {
-        "data-pin": "start" as const,
-        style: pinStyle(SELECT, "start"),
-      }
-    : {};
+  const selectPin =
+    pinSelect && stick
+      ? {
+          "data-pin": "start" as const,
+          style: pinStyle(SELECT, "start"),
+        }
+      : {};
   // 펼치기 열은 체크박스 열 다음 — 앞에 고정한 열이 있으면 함께 붙는다
-  const expandPin = pinExpand
-    ? { "data-pin": "start" as const, style: pinStyle(EXPAND, "start") }
-    : {};
+  const expandPin =
+    pinExpand && stick ? { "data-pin": "start" as const, style: pinStyle(EXPAND, "start") } : {};
 
   const span = ordered.length + (selectable ? 1 : 0) + (expandable ? 1 : 0);
   const message = error ?? (loading && rows.length === 0 ? labels.loading : null);
@@ -745,7 +751,8 @@ const headerWidth = (table: HTMLTableElement, id: string) =>
 
 /**
  * Where each pinned column sticks: the widths of the pinned columns before it (after it, for `end`).
- * Measured from the header cells, again whenever the table resizes.
+ * Measured from the header cells, again whenever the table or its scroll box resizes. `stick` is
+ * false while the pinned columns would take more than half of the scroll box.
  */
 function usePinOffsets(
   ref: React.RefObject<HTMLTableElement | null>,
@@ -754,6 +761,7 @@ function usePinOffsets(
   pinExpand = false,
 ) {
   const [offsets, setOffsets] = useState<Record<string, number>>({});
+  const [stick, setStick] = useState(true);
   const starts = [
     ...(pinSelect ? [SELECT] : []),
     ...(pinExpand ? [EXPAND] : []),
@@ -774,16 +782,22 @@ function usePinOffsets(
         next[id] = at;
         at += headerWidth(table, id);
       }
-      at = 0;
+      let end = 0;
       for (const id of endIds.toReversed()) {
-        next[id] = at;
-        at += headerWidth(table, id);
+        next[id] = end;
+        end += headerWidth(table, id);
       }
       setOffsets((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+      // 가로로 넘칠 때, 고정 열이 보이는 폭의 절반을 넘으면 붙이지 않는다 (폰 너비에서 스크롤할 틈이 거의 사라진다).
+      // 넘치지 않으면 고정은 보이는 차이가 없다 — 100% 너비로 늘어난 열 너비로 판단하지 않는다
+      const box = table.parentElement?.clientWidth ?? 0;
+      setStick(box === 0 || table.offsetWidth <= box || at + end <= box / 2);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(table);
+    // 표가 상자보다 넓으면 상자가 줄어도 표 크기는 그대로다 — 상자도 지켜본다
+    if (table.parentElement) observer.observe(table.parentElement);
     // 표 너비는 그대로인데 고정 열만 넓어지는 때(열 너비 조절)도 있다 — 고정 열 머리 칸도 지켜본다
     for (const id of [...startIds, ...endIds]) {
       const cell = table.querySelector(`thead th[data-column="${CSS.escape(id)}"]`);
@@ -793,8 +807,9 @@ function usePinOffsets(
   }, [ref, layout]);
 
   // 잰 너비라 인라인으로 — Popover 의 left·top 과 같은 이유
-  return (id: string, pin: "start" | "end"): CSSProperties =>
+  const pinStyle = (id: string, pin: "start" | "end"): CSSProperties =>
     pin === "start" ? { insetInlineStart: offsets[id] ?? 0 } : { insetInlineEnd: offsets[id] ?? 0 };
+  return { pinStyle, stick };
 }
 
 const KEY_STEP = 16;
