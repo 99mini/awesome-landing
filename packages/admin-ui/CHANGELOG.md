@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.33.1
+
+### Patch Changes
+
+- cb619d6: Doc comments for the AdminNav, AdminShell, ShortcutHelp, ActivityFeed, ConfirmDialog and Drawer props, labels and items that had none, including which element each `className` lands on and that `Drawer` and `ConfirmDialog` are always controlled.
+
 ## 0.33.0
 
 ### Minor Changes
