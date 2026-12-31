@@ -250,7 +250,6 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
   const [compact, setCompact] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
   const [page, setPage] = useState(initial.page);
-  const [notice, setNotice] = useState("");
   // 연 주문의 id — 상태를 바꾸면 Drawer 안의 내용도 바로 바뀌게 행은 orders 에서 다시 찾는다
   const linked = orders.some((o) => o.id === initial.open) ? initial.open : null;
   const [openId, setOpenId] = useState<string | null>(linked);
@@ -271,9 +270,6 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
 
   const setStatus = (ids: string[], status: OrderStatus) => {
     onStatusChange(ids, status);
-    setNotice(
-      `${ids.length} ${ids.length === 1 ? "order" : "orders"} marked as ${status.toLowerCase()}.`,
-    );
   };
 
   // 환불 확인을 기다리는 주문들 — 확인하면 done(일괄 선택 비우기)도 부른다
@@ -358,7 +354,6 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
           <output className={css.count}>
             {rows.length} of {orders.length} orders
           </output>
-          <output className={css.count}>{notice}</output>
         </div>
         <DataTable
           label="Orders"

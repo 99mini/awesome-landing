@@ -57,7 +57,8 @@ export function SettingsView({ saved, onSave }: SettingsViewProps) {
     }
     onSave(values, changed);
     setSubmitted(false);
-    setNotice("Settings saved.");
+    // 저장됐다는 알림은 앱이 화면 구석에 띄운다
+    setNotice("");
   };
 
   const footer = (
