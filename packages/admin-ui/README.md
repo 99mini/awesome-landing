@@ -29,6 +29,20 @@ Both style sheets sit in `@layer awesome`, so your own CSS overrides them. With 
 
 Peer dependencies are `react` and `react-dom` 19 and `motion` (used by CommandPalette from interactions). Charts and flow diagrams have their own entry points, `@99mini/admin-ui/charts` and `@99mini/admin-ui/flow`, so importing from `@99mini/admin-ui` doesn't pull in their code.
 
+## Deprecated names (removed in 1.0)
+
+These still work in 0.x and show as deprecated in your editor. Switch to the new name before 1.0, which removes the old one.
+
+| Component               | Old                                                 | New                                                                   |
+| ----------------------- | --------------------------------------------------- | --------------------------------------------------------------------- |
+| `DataTableColumnPicker` | `hidden`, `onHiddenChange`                          | `hiddenColumns`, `onHiddenColumnsChange` (the names `DataTable` uses) |
+| `ActionMenu`            | `menuClassName`                                     | `panelClassName`                                                      |
+| `Calendar`              | `onEventClick`                                      | `onEventOpen` (like `onRowOpen`)                                      |
+| `Calendar`              | `labels.noEvents`                                   | `labels.empty`                                                        |
+| Types                   | `ActivityItem`, `BreadcrumbItem`, `DescriptionItem` | `ActivityFeedItem`, `BreadcrumbsItem`, `DescriptionListItem`          |
+
+If you pass both, the new one is used. Two exceptions while both exist: `DataTableColumnPicker` calls both `onHiddenColumnsChange` and `onHiddenChange`, and `ActionMenu` adds both classes.
+
 ## DataTable
 
 ```tsx
