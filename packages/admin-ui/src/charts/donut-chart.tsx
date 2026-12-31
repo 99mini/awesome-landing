@@ -10,17 +10,22 @@ import { ChartLegend, seriesColor } from "./legend";
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role */
 
 export interface DonutSlice {
+  /** Unique key of the slice */
   id: string;
+  /** Name in the legend and data table */
   label: string;
+  /** Size of the slice; shares are computed from the total */
   value: number;
   /** CSS color; defaults to the palette slot for its position */
   color?: string;
 }
 
 export interface DonutChartLabels {
-  /** Column headers of the data table */
+  /** Header of the names column in the data table */
   name: string;
+  /** Header of the values column */
   value: string;
+  /** Header of the percentage column */
   share: string;
 }
 
@@ -37,8 +42,11 @@ export interface DonutChartProps {
   thickness?: number;
   /** Inside the ring, such as the total */
   center?: ReactNode;
+  /** Formats the values in the tooltip and data table (default: with grouping) */
   formatValue?: (value: number) => string;
+  /** Text the chart writes itself. Pass them to translate */
   labels?: Partial<DonutChartLabels>;
+  /** Class of the root element */
   className?: string;
 }
 

@@ -2,14 +2,18 @@ import { cx } from "../lib/cx";
 import * as css from "./charts.css";
 
 export interface ChartLegendItem {
+  /** Unique key of the item */
   id: string;
+  /** Name beside the swatch */
   label: string;
   /** CSS color of its swatch */
   color: string;
 }
 
 export interface ChartLegendProps {
+  /** Entries in the order shown; match the chart's series order */
   items: readonly ChartLegendItem[];
+  /** Class of the list */
   className?: string;
 }
 

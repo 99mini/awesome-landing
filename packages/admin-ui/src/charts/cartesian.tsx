@@ -12,7 +12,9 @@ import { useWidth } from "./use-width";
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/prefer-tag-over-role */
 
 export interface ChartSeries<Row> {
+  /** Unique key of the series */
   id: string;
+  /** Name in the legend, tooltip and data table */
   label: string;
   /** The value for a row; null leaves a gap */
   value: (row: Row) => number | null;
@@ -23,6 +25,7 @@ export interface ChartSeries<Row> {
 export interface CartesianChartProps<Row> {
   /** Accessible name of the chart; also the caption of its data table */
   label: string;
+  /** One point per row, in the order shown along the x axis */
   rows: readonly Row[];
   /** Category or time label of a row, shown on the x axis */
   x: (row: Row) => string;
@@ -43,6 +46,7 @@ export interface CartesianChartProps<Row> {
    * back to the legend. Best for up to four series; the legend stays
    */
   directLabels?: boolean;
+  /** Class of the root element */
   className?: string;
 }
 
