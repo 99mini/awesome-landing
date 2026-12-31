@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.46.1
+
+### Patch Changes
+
+- eceb9cd: In AdminShell's collapsed sidebar, a link's name now shows in a bubble beside the rail when you point at it or reach it with the keyboard, replacing the `title` tooltip that only the pointer could see.
+
 ## 0.46.0
 
 ### Minor Changes
