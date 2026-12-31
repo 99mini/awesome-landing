@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -29,7 +30,10 @@ export interface DataTableColumn<Row> {
   /** Header content; also the name of its sort button */
   header: ReactNode;
   cell: (row: Row) => ReactNode;
-  /** Makes the column sortable. Empty values (null, undefined) always go last */
+  /**
+   * Makes the column sortable. Empty values (null, undefined) always go last. It is called once per
+   * row, and only again when `rows` or the sort changes, so it must depend on the row alone
+   */
   sortValue?: (row: Row) => SortValue;
   /** `end` for numbers and amounts */
   align?: "start" | "end";
@@ -119,6 +123,7 @@ const LABELS: DataTableLabels = {
 export interface DataTableProps<Row> {
   /** Accessible name of the table */
   label: string;
+  /** Pass a new array when the data changes; the sorted order is kept for the same array */
   rows: readonly Row[];
   columns: readonly DataTableColumn<Row>[];
   /** Stable id of a row; keeps selection across sorting and pages */
@@ -226,6 +231,22 @@ function compare(a: SortValue, b: SortValue, sign: number) {
   return (Number(a) - Number(b)) * sign;
 }
 
+/**
+ * 값을 한 번씩만 꺼내 정렬한다 — 비교마다 sortValue 를 부르면 n log n 번 불린다.
+ * 같은 값끼리는 원래 순서를 지킨다 (안정 정렬).
+ */
+function sortRows<Row>(
+  rows: readonly Row[],
+  value: ((row: Row) => SortValue) | undefined,
+  direction: SortDirection | undefined,
+): readonly Row[] {
+  if (!value) return rows;
+  const sign = direction === "desc" ? -1 : 1;
+  const keyed = rows.map((row) => ({ row, key: value(row) }));
+  keyed.sort((a, b) => compare(a.key, b.key, sign));
+  return keyed.map((entry) => entry.row);
+}
+
 const NEXT_DIRECTION: Record<"none" | SortDirection, SortDirection | null> = {
   none: "asc",
   asc: "desc",
@@ -321,17 +342,16 @@ export function DataTable<Row>({
   // 행이 줄어 지금 쪽이 사라졌으면 마지막 쪽을 보인다
   const current = Math.min(Math.max(1, page), pageCount);
 
-  let visible = rows;
-  if (!manual) {
-    const column = sort && columns.find((c) => c.id === sort.column);
-    if (sort && column?.sortValue) {
-      const value = column.sortValue;
-      const sign = sort.direction === "asc" ? 1 : -1;
-      // 같은 값끼리는 원래 순서를 지킨다 (안정 정렬)
-      visible = rows.toSorted((a, b) => compare(value(a), value(b), sign));
-    }
-    visible = visible.slice((current - 1) * pageSize, current * pageSize);
-  }
+  // 정렬은 행이나 정렬 기준이 바뀔 때만 — 선택·펼치기처럼 자주 바뀌는 상태마다 수천 행을 다시 정렬하지 않게.
+  // columns 는 렌더마다 새로 만들어지는 일이 흔해 의존성에서 뺀다 (sortValue 는 행만 보고 값을 내는 함수)
+  const sortKey = manual || !sort ? "" : `${sort.direction}:${sort.column}`;
+  const sortValue = sort ? columns.find((c) => c.id === sort.column)?.sortValue : undefined;
+  const sorted = useMemo(
+    () => sortRows(rows, sortKey ? sortValue : undefined, sort?.direction),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- sortKey 가 sort 를, rows 가 데이터를 대신한다
+    [rows, sortKey],
+  );
+  const visible = manual ? rows : sorted.slice((current - 1) * pageSize, current * pageSize);
 
   const toggleSort = (column: string) => {
     const now = sort?.column === column ? sort.direction : "none";

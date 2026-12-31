@@ -793,3 +793,38 @@ export const ResizingAPinnedColumnMovesTheNext: StoryObj = {
     await waitFor(() => expect(offset()).toBe(`${Number.parseFloat(before) + 64}px`));
   },
 };
+
+function GrowingOrders() {
+  const [rows, setRows] = useState(ORDERS.slice(0, 3));
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setRows((all) => [...all, { ...ORDERS[0]!, id: "ORD-0001", total: 1 }])}
+      >
+        Add order
+      </button>
+      <DataTable
+        label="Orders"
+        rows={rows}
+        columns={COLUMNS}
+        getRowId={(o) => o.id}
+        selectable
+        defaultSort={{ column: "total", direction: "asc" }}
+      />
+    </>
+  );
+}
+
+export const SortFollowsNewRows: StoryObj = {
+  render: () => <GrowingOrders />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 정렬은 행이 바뀔 때 다시 — 선택처럼 다른 상태가 바뀌어도 순서는 그대로
+    await userEvent.click(canvas.getAllByRole("checkbox")[1]!);
+    const before = columnCells(canvasElement, 1);
+    await userEvent.click(canvas.getByRole("button", { name: "Add order" }));
+    await expect(columnCells(canvasElement, 1)[0]).toBe("ORD-0001");
+    await expect(columnCells(canvasElement, 1).slice(1)).toEqual(before);
+  },
+};
