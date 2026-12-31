@@ -4,10 +4,10 @@ import {
   useId,
   useLayoutEffect,
   useRef,
-  useState,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { useControllable } from "../lib/use-controllable";
 import { cx } from "../lib/cx";
 import * as css from "./action-menu.css";
 
@@ -29,6 +29,12 @@ export interface ActionMenuProps {
   items: readonly ActionMenuItem[];
   /** Button content (default "⋯"); the button keeps `label` as its name */
   trigger?: ReactNode;
+  /** Whether the menu is open (controlled) */
+  open?: boolean;
+  /** Starting state when `open` is not given (uncontrolled, default closed) */
+  defaultOpen?: boolean;
+  /** Called when the button, a key, an item or a press outside opens or closes the menu */
+  onOpenChange?: (open: boolean) => void;
   /** Class of the button */
   className?: string;
   /** Class of the menu that opens, like `panelClassName` elsewhere */
@@ -49,12 +55,15 @@ export function ActionMenu({
   label,
   items,
   trigger = "⋯",
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   className,
   panelClassName,
   menuClassName,
 }: ActionMenuProps) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   // 열 때 어느 항목으로 갈지 (↑ 로 열면 마지막)
@@ -68,6 +77,11 @@ export function ActionMenu({
     setOpen(false);
     if (returnFocus) buttonRef.current?.focus();
   };
+  // 바깥 누르기 리스너는 열릴 때 한 번 단다 — 그동안 바뀐 onOpenChange 도 부르게 최신 close 를 읽는다
+  const latestClose = useRef(close);
+  useEffect(() => {
+    latestClose.current = close;
+  });
 
   // 버튼 옆에 둔다: 글 방향의 끝(왼→오 문서는 오른쪽, 오→왼 문서는 왼쪽)을 맞추고, 아래에 자리가 없으면 위로, 화면 밖으로 나가지 않게
   const place = () => {
@@ -106,7 +120,8 @@ export function ActionMenu({
     const follow = () => place();
     const onDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!menuRef.current?.contains(target) && !buttonRef.current?.contains(target)) close(false);
+      if (!menuRef.current?.contains(target) && !buttonRef.current?.contains(target))
+        latestClose.current(false);
     };
     addEventListener("scroll", follow, { capture: true, passive: true });
     addEventListener("resize", follow);
@@ -116,7 +131,7 @@ export function ActionMenu({
       removeEventListener("resize", follow);
       removeEventListener("pointerdown", onDown);
     };
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- place · close 는 ref 와 setState 만 쓴다
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- place 는 ref 만, 닫기는 latestClose 로
   }, [open]);
 
   const openAt = (where: "first" | "last") => {

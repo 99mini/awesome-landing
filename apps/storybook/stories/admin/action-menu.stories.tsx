@@ -1,6 +1,7 @@
 import { ActionMenu, DataTable, type DataTableColumn } from "@99mini/admin-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
 
 interface Args {
   view: (id: string) => void;
@@ -183,5 +184,38 @@ export const GroupsAreSeparated: Story = {
     await userEvent.keyboard("{ArrowDown}{ArrowDown}");
     await expect(within(menu).getByRole("menuitem", { name: "Refund" })).toHaveFocus();
     await userEvent.keyboard("{Escape}");
+  },
+};
+
+function ControlledMenu() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open from outside
+      </button>
+      <output>{open ? "open" : "closed"}</output>
+      <ActionMenu
+        label="Actions for ORD-1"
+        open={open}
+        onOpenChange={setOpen}
+        items={[{ id: "view", label: "View", onSelect: () => {} }]}
+      />
+    </>
+  );
+}
+
+export const OpensFromCode: Story = {
+  render: () => <ControlledMenu />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    // 다른 버튼에서 열 수 있다 — 첫 항목에 포커스
+    await userEvent.click(canvas.getByRole("button", { name: "Open from outside" }));
+    await waitFor(() => expect(page.getByRole("menuitem", { name: "View" })).toHaveFocus());
+    // 바깥을 누르면 onOpenChange(false) 로 닫힌다
+    await userEvent.click(canvas.getByRole("status"));
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("closed"));
+    await expect(page.queryByRole("menuitem", { name: "View" })).toBeNull();
   },
 };
