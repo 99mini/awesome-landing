@@ -42,6 +42,8 @@ export interface ConfirmDialogProps {
   labels?: Partial<ConfirmDialogLabels>;
   /** Class of the `<dialog>` element */
   className?: string;
+  /** Class of the panel (`<form>`) inside the dialog, around the question and buttons */
+  panelClassName?: string;
 }
 
 /**
@@ -58,6 +60,7 @@ export function ConfirmDialog({
   confirmationText,
   labels: labelOverrides,
   className,
+  panelClassName,
 }: ConfirmDialogProps) {
   const labels = { ...LABELS, ...labelOverrides };
   const ref = useRef<HTMLDialogElement>(null);
@@ -130,7 +133,7 @@ export function ConfirmDialog({
       }}
     >
       <form
-        className={css.panel}
+        className={cx(css.panel, panelClassName)}
         onSubmit={(event) => {
           event.preventDefault();
           void confirm();

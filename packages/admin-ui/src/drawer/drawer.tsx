@@ -29,6 +29,8 @@ export interface DrawerProps {
   labels?: Partial<DrawerLabels>;
   /** Class of the `<dialog>` element */
   className?: string;
+  /** Class of the panel inside the dialog, around the heading, body and footer */
+  panelClassName?: string;
   /** Class of the scrolling body around `children` */
   bodyClassName?: string;
   /** Class of the bar around `footer` */
@@ -51,6 +53,7 @@ export function Drawer({
   size = "medium",
   labels: labelOverrides,
   className,
+  panelClassName,
   bodyClassName,
   footerClassName,
 }: DrawerProps) {
@@ -99,7 +102,7 @@ export function Drawer({
         pressedBackdrop.current = false;
       }}
     >
-      <div className={css.panel}>
+      <div className={cx(css.panel, panelClassName)}>
         <div className={css.head}>
           <div className={css.heading}>
             <h2 id={titleId} className={css.title}>
