@@ -939,3 +939,56 @@ export const LocaleSetsTheTextOrder: StoryObj = {
     await expect(words("Swedish")).toEqual(["Alpha", "Zeta", "Äpple"]);
   },
 };
+
+function ReorderableTable() {
+  const [order, setOrder] = useState<string[]>([]);
+  return (
+    <>
+      <DataTableColumnPicker
+        columns={RESIZE_COLUMNS}
+        columnOrder={order}
+        onColumnOrderChange={setOrder}
+      />
+      <DataTable
+        label="Orders"
+        rows={ORDERS.slice(0, 3)}
+        columns={RESIZE_COLUMNS}
+        getRowId={(o) => o.id}
+        columnOrder={order}
+      />
+    </>
+  );
+}
+
+const headers = (root: HTMLElement) =>
+  within(root)
+    .getAllByRole("columnheader")
+    // 정렬 표시(↑↓)는 빼고 이름만
+    .map((th) => th.textContent?.replaceAll(/[↑↓]/g, "").trim());
+
+export const ColumnsMoveWithButtons: StoryObj = {
+  render: () => <ReorderableTable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(headers(canvasElement)).toEqual(["Order", "Customer", "Status", "Total", "Note"]);
+    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
+    // 맨 위에서는 위로, 맨 아래에서는 아래로가 꺼진다
+    await expect(await page.findByRole("button", { name: "Move Order up" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Move Note down" })).toBeDisabled();
+
+    const down = page.getByRole("button", { name: "Move Customer down" });
+    await userEvent.click(down);
+    await expect(headers(canvasElement)).toEqual(["Order", "Status", "Customer", "Total", "Note"]);
+    // 옮긴 뒤에도 같은 열의 같은 버튼에 포커스 — 계속 누르면 계속 옮겨 간다
+    await waitFor(() =>
+      expect(page.getByRole("button", { name: "Move Customer down" })).toHaveFocus(),
+    );
+    await userEvent.keyboard("{Enter}{Enter}");
+    await expect(headers(canvasElement)).toEqual(["Order", "Status", "Total", "Note", "Customer"]);
+    // 끝에 닿아 아래로가 꺼지면 위로 버튼으로
+    await waitFor(() =>
+      expect(page.getByRole("button", { name: "Move Customer up" })).toHaveFocus(),
+    );
+  },
+};

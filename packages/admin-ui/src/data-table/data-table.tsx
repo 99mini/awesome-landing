@@ -67,6 +67,20 @@ export interface DataTableColumn<Row> {
   minWidth?: number;
 }
 
+/**
+ * Columns in the given order: ids in `order` first, in that order, then the rest as they were.
+ * Unknown ids are skipped
+ */
+export function orderColumns<Column extends { id: string }>(
+  columns: readonly Column[],
+  order: readonly string[] | undefined,
+): Column[] {
+  if (!order || order.length === 0) return [...columns];
+  const rank = new Map(order.map((id, index) => [id, index]));
+  // 목록에 없는 열은 원래 순서 그대로 뒤에 (안정 정렬)
+  return columns.toSorted((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
+}
+
 /** Name of a column outside its header (column picker) */
 export function columnTitle(column: { id: string; header: ReactNode; title?: string }) {
   return column.title ?? (typeof column.header === "string" ? column.header : column.id);
@@ -236,6 +250,12 @@ export interface DataTableProps<Row> {
    * A resized column cuts off what does not fit with an ellipsis.
    */
   resizableColumns?: boolean;
+  /**
+   * Order of the columns by `id`; columns not listed follow in their own order. Share the state
+   * with `DataTableColumnPicker`, which moves columns, like `hiddenColumns`. Pinned columns still
+   * go to their edge
+   */
+  columnOrder?: readonly string[];
   /** Widths in pixels by column `id`; columns not listed size to their content */
   columnWidths?: Readonly<Record<string, number>>;
   /** Starting widths when `columnWidths` is not given (uncontrolled) */
@@ -340,6 +360,7 @@ export function DataTable<Row>({
   columnWidths: controlledWidths,
   defaultColumnWidths = NO_WIDTHS,
   onColumnWidthsChange,
+  columnOrder,
 }: DataTableProps<Row>) {
   const labels = { ...LABELS, ...labelOverrides };
   const [sort, setSort] = useControllable(controlledSort, defaultSort, onSortChange);
@@ -419,7 +440,10 @@ export function DataTable<Row>({
     setSelection(selected.has(id) ? selection.filter((s) => s !== id) : [...selection, id]);
 
   // 고정 열은 그 가장자리로 옮긴다 — sticky 는 앞(뒤)에 고정되지 않은 열이 끼면 겹친다
-  const shown = columns.filter((c) => c.hideable === false || !hiddenColumns.includes(c.id));
+  // 순서는 열 고르기가 바꾸고 표는 따르기만 한다 (hiddenColumns 와 같다)
+  const shown = orderColumns(columns, columnOrder).filter(
+    (c) => c.hideable === false || !hiddenColumns.includes(c.id),
+  );
   const ordered = [
     ...shown.filter((c) => c.pin === "start"),
     ...shown.filter((c) => !c.pin),
