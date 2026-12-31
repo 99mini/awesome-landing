@@ -88,3 +88,17 @@ export const LongLabelWraps: StoryObj = {
     await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
   },
 };
+
+export const DefaultTextGroupsDigits: StoryObj = {
+  render: () => <Meter label="Requests" value={12500} max={50000} />,
+  play: async ({ canvasElement }) => {
+    // 기본 글은 자리 구분 — 차트의 기본 형식과 같다 (브라우저 언어를 따른다)
+    const expected = `${(12500).toLocaleString()} of ${(50000).toLocaleString()}`;
+    await expect(within(canvasElement).getByRole("meter")).toHaveAttribute(
+      "aria-valuetext",
+      expected,
+    );
+    // 예전 기본값(String)의 결과와는 다르다
+    await expect(expected).not.toBe("12500 of 50000");
+  },
+};

@@ -3,13 +3,15 @@ import { cx } from "../lib/cx";
 import type { StatusTone } from "../status/status-badge";
 import * as css from "./meter.css";
 
+const formatNumber = (value: number) => value.toLocaleString();
+
 export interface MeterProps {
   /** What is measured, e.g. "Storage" */
   label: ReactNode;
   value: number;
   min?: number;
   max: number;
-  /** Formats `value` and `max` in the default text */
+  /** Formats `value` and `max` in the default text (default: with grouping, like the charts) */
   formatValue?: (value: number) => string;
   /** Text beside the label and read with the value (default "42 of 100") */
   valueText?: (value: number, max: number) => string;
@@ -29,7 +31,7 @@ export function Meter({
   value,
   min = 0,
   max,
-  formatValue = String,
+  formatValue = formatNumber,
   valueText,
   description,
   tone,
