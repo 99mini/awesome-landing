@@ -276,7 +276,11 @@ function PickerHarness() {
   const columns = COLUMNS.map((c) => (c.id === "id" ? { ...c, hideable: false } : c));
   return (
     <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
-      <DataTableColumnPicker columns={columns} hidden={hidden} onHiddenChange={setHidden} />
+      <DataTableColumnPicker
+        columns={columns}
+        hiddenColumns={hidden}
+        onHiddenColumnsChange={setHidden}
+      />
       <DataTable
         label="Orders"
         rows={ORDERS.slice(0, 5)}
@@ -868,5 +872,29 @@ export const NarrowBoxUnpins: StoryObj = {
     await waitFor(() => expect(order).toHaveAttribute("data-pin", "start"));
     await expect(actions).toHaveAttribute("data-pin", "end");
     await expect(select).toHaveAttribute("data-pin", "start");
+  },
+};
+
+function LegacyPicker() {
+  const [hidden, setHidden] = useState<string[]>(["note"]);
+  return (
+    <>
+      {/* 옛 이름 — 1.0 전까지 그대로 동작해야 한다 */}
+      <DataTableColumnPicker columns={COLUMNS} hidden={hidden} onHiddenChange={setHidden} />
+      <output>{hidden.join(",")}</output>
+    </>
+  );
+}
+
+export const DeprecatedPickerNamesStillWork: StoryObj = {
+  render: () => <LegacyPicker />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
+    const note = await canvas.findByRole("checkbox", { name: "Note" });
+    await expect(note).not.toBeChecked();
+    await userEvent.click(note);
+    // 보이게 하면 숨긴 열이 없다
+    await waitFor(() => expect(canvas.getByRole("status").textContent).toBe(""));
   },
 };

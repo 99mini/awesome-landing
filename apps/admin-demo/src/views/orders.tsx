@@ -367,7 +367,11 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
             >
               Export CSV
             </button>
-            <DataTableColumnPicker columns={COLUMNS} hidden={hidden} onHiddenChange={setHidden} />
+            <DataTableColumnPicker
+              columns={COLUMNS}
+              hiddenColumns={hidden}
+              onHiddenColumnsChange={setHidden}
+            />
           </div>
         }
       >
