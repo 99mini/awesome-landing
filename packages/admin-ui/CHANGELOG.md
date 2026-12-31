@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.43.1
+
+### Patch Changes
+
+- f9f1615: In AdminShell's collapsed sidebar, AdminNav links get a `title` with their name, so pointing at an icon shows what it is. Expanded, the name is on screen and there is no title.
+
 ## 0.43.0
 
 ### Minor Changes
