@@ -465,8 +465,16 @@ export const SidebarCollapsesToARail: StoryObj = {
     await expect(within(nav).getByRole("link", { name: "Billing" })).toBeInTheDocument();
     // 아이콘이 없는 항목은 첫 글자로 보인다
     await expect(within(nav).getByRole("link", { name: "Billing" })).toHaveTextContent(/^B/);
+    // 배지가 있는 항목에는 귀퉁이 점이 보인다 (숫자는 이름으로 읽힌다)
+    const orders = within(nav).getByRole("link", { name: /^Orders/ });
+    await expect(getComputedStyle(orders, "::after").content).toBe('""');
+    await expect(
+      getComputedStyle(within(nav).getByRole("link", { name: "Billing" }), "::after").content,
+    ).not.toBe('""');
     await userEvent.click(canvas.getByRole("button", { name: "Expand sidebar" }));
     await waitFor(() => expect(sidebar.getBoundingClientRect().width).toBe(full));
+    // 펼치면 점은 없다
+    await expect(getComputedStyle(orders, "::after").content).not.toBe('""');
   },
 };
 

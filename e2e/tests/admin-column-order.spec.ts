@@ -12,7 +12,10 @@ test("columns move with the picker's buttons", async ({ page }) => {
     (await table.getByRole("columnheader").allTextContents()).map((t) =>
       t.replaceAll(/[↑↓]/g, "").trim(),
     );
+  // 표가 다 그려진 뒤에 처음 순서를 읽는다 — 그 전에는 머리 칸이 비어 있어 기대값이 -1 이 된다
+  await expect(table.locator("tbody tr").first()).toBeVisible();
   const before = await names();
+  expect(before).toContain("Customer");
 
   await page.getByRole("button", { name: "Columns" }).click();
   await page.getByRole("button", { name: "Move Region up" }).click();
