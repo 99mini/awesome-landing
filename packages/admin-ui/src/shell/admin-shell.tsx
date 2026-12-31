@@ -2,6 +2,7 @@ import { useId, useRef, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { useControllable } from "../lib/use-controllable";
 import * as css from "./admin-shell.css";
+import { SidebarCollapsedContext } from "./sidebar-context";
 
 export interface AdminShellLabels {
   /** Link that jumps over the header and the sidebar */
@@ -143,7 +144,9 @@ export function AdminShell({
           if (open && folded() && (event.target as Element).closest("a[href]")) setOpen(false);
         }}
       >
-        {sidebar}
+        <SidebarCollapsedContext.Provider value={collapsed}>
+          {sidebar}
+        </SidebarCollapsedContext.Provider>
         {collapsible && (
           // 넓은 화면에서만 보인다 — 좁으면 메뉴 버튼이 사이드바를 연다
           <button
