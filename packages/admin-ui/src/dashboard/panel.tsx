@@ -19,7 +19,11 @@ export interface PanelProps {
   /** Whether a collapsible panel's body shows at first (default true: open) */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Class of the root `<section>` */
   className?: string;
+  /** Class of the heading, like `titleClassName` on PageHeader */
+  titleClassName?: string;
+  /** Class of the body around `children` */
   bodyClassName?: string;
 }
 
@@ -35,6 +39,7 @@ export function Panel({
   defaultOpen = true,
   onOpenChange,
   className,
+  titleClassName,
   bodyClassName,
 }: PanelProps) {
   const id = useId();
@@ -51,7 +56,7 @@ export function Panel({
         <div className={css.text}>
           {createElement(
             `h${headingLevel}`,
-            { id, className: css.title },
+            { id, className: cx(css.title, titleClassName) },
             collapsible ? (
               <button
                 type="button"

@@ -27,8 +27,12 @@ export interface DrawerProps {
   /** `medium` 480px (default) or `large` 720px for tables and wide forms; never wider than the screen less 32px */
   size?: "medium" | "large";
   labels?: Partial<DrawerLabels>;
+  /** Class of the `<dialog>` element */
   className?: string;
+  /** Class of the scrolling body around `children` */
   bodyClassName?: string;
+  /** Class of the bar around `footer` */
+  footerClassName?: string;
 }
 
 /**
@@ -48,6 +52,7 @@ export function Drawer({
   labels: labelOverrides,
   className,
   bodyClassName,
+  footerClassName,
 }: DrawerProps) {
   const labels = { ...LABELS, ...labelOverrides };
   const ref = useRef<HTMLDialogElement>(null);
@@ -111,7 +116,7 @@ export function Drawer({
           </button>
         </div>
         <div className={cx(css.body, bodyClassName)}>{children}</div>
-        {footer && <div className={css.footer}>{footer}</div>}
+        {footer && <div className={cx(css.footer, footerClassName)}>{footer}</div>}
       </div>
     </dialog>
   );

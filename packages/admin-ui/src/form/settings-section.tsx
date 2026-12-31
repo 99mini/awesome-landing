@@ -12,7 +12,10 @@ export interface SettingsSectionProps {
   footer?: ReactNode;
   /** Level of the title heading (default 2) */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** Class of the `<section>` */
   className?: string;
+  /** Class of the row around `footer` */
+  footerClassName?: string;
 }
 
 /**
@@ -26,6 +29,7 @@ export function SettingsSection({
   footer,
   headingLevel = 2,
   className,
+  footerClassName,
 }: SettingsSectionProps) {
   const titleId = useId();
   return (
@@ -37,7 +41,7 @@ export function SettingsSection({
         </div>
         <div className={css.fields}>
           {children}
-          {footer && <div className={css.footer}>{footer}</div>}
+          {footer && <div className={cx(css.footer, footerClassName)}>{footer}</div>}
         </div>
       </div>
     </section>

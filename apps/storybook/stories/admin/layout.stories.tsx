@@ -7,8 +7,10 @@ import {
   DashboardGridItem,
   DataTable,
   MetricCard,
+  Drawer,
   PageHeader,
   Panel,
+  SettingsSection,
   type AdminNavSection,
   type DataTableColumn,
   navigationCommands,
@@ -394,5 +396,43 @@ export const DeepHeadingLevels: StoryObj = {
     await expect(
       within(canvasElement).getByRole("heading", { level: 5, name: "Nested panel" }),
     ).toBeInTheDocument();
+  },
+};
+
+export const PartClassNamesLand: StoryObj = {
+  render: () => (
+    <>
+      <Panel title="Revenue" titleClassName="custom-title">
+        <p>Body</p>
+      </Panel>
+      <SettingsSection
+        title="Store"
+        footer={<button type="button">Save</button>}
+        footerClassName="custom-footer"
+      >
+        <input aria-label="Name" />
+      </SettingsSection>
+      <Drawer
+        open
+        onOpenChange={() => {}}
+        title="ORD-1"
+        footer={<button type="button">Refund</button>}
+        footerClassName="custom-drawer-footer"
+      >
+        <p>Details</p>
+      </Drawer>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    // 부품 안쪽 조각에도 클래스를 줄 수 있다 — 기본 구조 클래스와 함께 붙는다
+    await expect(canvas.getByRole("heading", { name: "Revenue" })).toHaveClass("custom-title");
+    await expect(canvas.getByRole("button", { name: "Save" }).parentElement).toHaveClass(
+      "custom-footer",
+    );
+    await expect(page.getByRole("button", { name: "Refund" }).parentElement).toHaveClass(
+      "custom-drawer-footer",
+    );
   },
 };
