@@ -898,3 +898,44 @@ export const DeprecatedPickerNamesStillWork: StoryObj = {
     await waitFor(() => expect(canvas.getByRole("status").textContent).toBe(""));
   },
 };
+
+interface Word {
+  id: string;
+}
+const WORDS: Word[] = [{ id: "Zeta" }, { id: "Äpple" }, { id: "Alpha" }];
+const WORD_COLUMNS: DataTableColumn<Word>[] = [
+  { id: "word", header: "Word", cell: (w) => w.id, sortValue: (w) => w.id },
+];
+
+export const LocaleSetsTheTextOrder: StoryObj = {
+  render: () => (
+    <>
+      <DataTable
+        label="English"
+        locale="en"
+        rows={WORDS}
+        columns={WORD_COLUMNS}
+        getRowId={(w) => w.id}
+        defaultSort={{ column: "word", direction: "asc" }}
+      />
+      <DataTable
+        label="Swedish"
+        locale="sv"
+        rows={WORDS}
+        columns={WORD_COLUMNS}
+        getRowId={(w) => w.id}
+        defaultSort={{ column: "word", direction: "asc" }}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const words = (name: string) =>
+      Array.from(
+        within(canvasElement).getByRole("table", { name }).querySelectorAll("tbody td"),
+        (cell) => cell.textContent,
+      );
+    // 스웨덴어에서 Ä 는 Z 뒤의 글자, 영어에서는 A 와 함께
+    await expect(words("English")).toEqual(["Alpha", "Äpple", "Zeta"]);
+    await expect(words("Swedish")).toEqual(["Alpha", "Zeta", "Äpple"]);
+  },
+};

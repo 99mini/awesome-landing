@@ -227,6 +227,8 @@ export interface DataTableProps<Row> {
   scrollerClassName?: string;
   /** `compact` tightens the rows for scanning many at once (default `comfortable`) */
   density?: "comfortable" | "compact";
+  /** Language of the text sort order, such as "sv" or "ko" (default: the browser's) */
+  locale?: string;
 
   /**
    * Adds a handle to the end of each header to resize its column: drag it, or focus it and use the
@@ -246,12 +248,22 @@ const NONE: readonly string[] = [];
 const NO_WIDTHS: Readonly<Record<string, number>> = {};
 const MIN_WIDTH = 48;
 
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+// 같은 언어로 정렬하는 표가 많다 — 언어마다 한 번만 만든다
+const collators = new Map<string, Intl.Collator>();
+function collatorFor(locale: string | undefined) {
+  const key = locale ?? "";
+  let collator = collators.get(key);
+  if (!collator) {
+    collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
+    collators.set(key, collator);
+  }
+  return collator;
+}
 
 const isEmpty = (value: SortValue) => value === null || value === undefined || value === "";
 
 /** Empty values go last whichever the direction */
-function compare(a: SortValue, b: SortValue, sign: number) {
+function compare(a: SortValue, b: SortValue, sign: number, collator: Intl.Collator) {
   if (isEmpty(a) || isEmpty(b)) return Number(isEmpty(a)) - Number(isEmpty(b));
   if (typeof a === "string" && typeof b === "string") return collator.compare(a, b) * sign;
   return (Number(a) - Number(b)) * sign;
@@ -265,11 +277,13 @@ function sortRows<Row>(
   rows: readonly Row[],
   value: ((row: Row) => SortValue) | undefined,
   direction: SortDirection | undefined,
+  locale?: string,
 ): readonly Row[] {
   if (!value) return rows;
   const sign = direction === "desc" ? -1 : 1;
+  const collator = collatorFor(locale);
   const keyed = rows.map((row) => ({ row, key: value(row) }));
-  keyed.sort((a, b) => compare(a.key, b.key, sign));
+  keyed.sort((a, b) => compare(a.key, b.key, sign, collator));
   return keyed.map((entry) => entry.row);
 }
 
@@ -321,6 +335,7 @@ export function DataTable<Row>({
   className,
   scrollerClassName,
   density = "comfortable",
+  locale,
   resizableColumns = false,
   columnWidths: controlledWidths,
   defaultColumnWidths = NO_WIDTHS,
@@ -370,10 +385,10 @@ export function DataTable<Row>({
 
   // 정렬은 행이나 정렬 기준이 바뀔 때만 — 선택·펼치기처럼 자주 바뀌는 상태마다 수천 행을 다시 정렬하지 않게.
   // columns 는 렌더마다 새로 만들어지는 일이 흔해 의존성에서 뺀다 (sortValue 는 행만 보고 값을 내는 함수)
-  const sortKey = manual || !sort ? "" : `${sort.direction}:${sort.column}`;
+  const sortKey = manual || !sort ? "" : `${sort.direction}:${sort.column}:${locale ?? ""}`;
   const sortValue = sort ? columns.find((c) => c.id === sort.column)?.sortValue : undefined;
   const sorted = useMemo(
-    () => sortRows(rows, sortKey ? sortValue : undefined, sort?.direction),
+    () => sortRows(rows, sortKey ? sortValue : undefined, sort?.direction, locale),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- sortKey 가 sort 를, rows 가 데이터를 대신한다
     [rows, sortKey],
   );
