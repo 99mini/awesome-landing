@@ -11,7 +11,9 @@ import { useControllable } from "../lib/use-controllable";
 import * as css from "./filter-bar.css";
 
 export interface FilterOption {
+  /** Value stored in `values` when chosen */
   value: string;
+  /** Text shown for the option */
   label: string;
 }
 
@@ -23,29 +25,40 @@ interface FilterBase {
 }
 
 export interface SearchFilter extends FilterBase {
+  /** A text field; the value is what was typed */
   type: "search";
+  /** Hint in the empty field */
   placeholder?: string;
 }
 
 export interface SelectFilter extends FilterBase {
+  /** A list of options in a popover */
   type: "select";
+  /** Choices in the order shown */
   options: readonly FilterOption[];
   /** Lets several options be chosen; the value is then a `string[]` */
   multiple?: boolean;
 }
 
 export interface DateRangeFilter extends FilterBase {
+  /** A start and end date in a popover; the value is a `DateRange` */
   type: "dateRange";
+  /** Quick ranges listed under the date fields, such as "Last 7 days" */
   presets?: readonly DateRangePreset[];
+  /** Earliest date that can be chosen, `YYYY-MM-DD` */
   min?: string;
+  /** Latest date that can be chosen, `YYYY-MM-DD` */
   max?: string;
 }
 
 export interface NumberRangeFilter extends FilterBase {
+  /** Lowest and highest values in a popover; the value is a `NumberRange` */
   type: "numberRange";
-  /** Lowest and highest values the inputs accept */
+  /** Lowest value the inputs accept */
   min?: number;
+  /** Highest value the inputs accept */
   max?: number;
+  /** Step of the inputs' arrows (default 1) */
   step?: number;
   /** Formats the numbers in the button and chip, such as currency */
   formatValue?: (value: number) => string;
@@ -55,7 +68,9 @@ export type FilterDefinition = SearchFilter | SelectFilter | DateRangeFilter | N
 
 /** A range of numbers; a missing end is open */
 export interface NumberRange {
+  /** Lowest value kept; missing means no lower limit */
   min?: number;
+  /** Highest value kept; missing means no upper limit */
   max?: number;
 }
 
@@ -78,7 +93,9 @@ export interface FilterBarLabels {
   removeFilter: (label: string) => string;
   /** Summary of a multiple select with more than one choice */
   selectedCount: (count: number) => string;
+  /** Label of a date range's start field */
   startDate: string;
+  /** Label of a date range's end field */
   endDate: string;
   /** Goes between the two dates of a range */
   rangeSeparator: string;
@@ -86,6 +103,7 @@ export interface FilterBarLabels {
   openDate: string;
   /** Labels of a number range's inputs */
   minimum: string;
+  /** Label of a number range's highest value input */
   maximum: string;
   /** Summary of a number range with only a lowest value, e.g. "≥ $50" */
   atLeast: (value: string) => string;
@@ -112,14 +130,19 @@ const LABELS: FilterBarLabels = {
 export interface FilterBarProps {
   /** Accessible name of the bar */
   label: string;
+  /** The filters, in the order their buttons show */
   filters: readonly FilterDefinition[];
   /** Values by filter id (controlled); a missing or empty value means the filter is off */
   values?: FilterValues;
+  /** Starting values when `values` is not given (uncontrolled) */
   defaultValues?: FilterValues;
+  /** Called with every filter's value when any of them changes */
   onValuesChange?: (values: FilterValues) => void;
   /** Extra controls at the end of the bar, such as a column picker */
   children?: ReactNode;
+  /** Text the bar writes itself. Pass them to translate */
   labels?: Partial<FilterBarLabels>;
+  /** Class of the bar's root element */
   className?: string;
   /** Class for every popover panel */
   panelClassName?: string;
