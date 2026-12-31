@@ -17,7 +17,7 @@ import {
 } from "@99mini/admin-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 interface Order {
   id: string;
@@ -434,5 +434,38 @@ export const PartClassNamesLand: StoryObj = {
     await expect(page.getByRole("button", { name: "Refund" }).parentElement).toHaveClass(
       "custom-drawer-footer",
     );
+  },
+};
+
+export const SidebarCollapsesToARail: StoryObj = {
+  // 넓은 화면(960px 이상)에서만 접힌다 — 테스트 기본 창이 그보다 넓다. 좁으면 메뉴 버튼이 사이드바를 연다
+  render: () => (
+    <div style={{ width: 1100 }}>
+      <AdminShell
+        collapsible
+        brand={<strong>Storefront</strong>}
+        sidebar={<AdminNav label="Main" sections={NAV} current="orders" />}
+      >
+        <p>Page</p>
+      </AdminShell>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    const sidebar = nav.parentElement!;
+    const full = sidebar.getBoundingClientRect().width;
+    await userEvent.click(canvas.getByRole("button", { name: "Collapse sidebar" }));
+    // 아이콘 줄만큼 좁아지고, 링크 이름·현재 페이지·배지는 그대로 읽힌다
+    await waitFor(() => expect(sidebar.getBoundingClientRect().width).toBeLessThan(80));
+    await expect(within(nav).getByRole("link", { name: /^Orders/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(within(nav).getByRole("link", { name: "Billing" })).toBeInTheDocument();
+    // 아이콘이 없는 항목은 첫 글자로 보인다
+    await expect(within(nav).getByRole("link", { name: "Billing" })).toHaveTextContent(/^B/);
+    await userEvent.click(canvas.getByRole("button", { name: "Expand sidebar" }));
+    await waitFor(() => expect(sidebar.getBoundingClientRect().width).toBe(full));
   },
 };

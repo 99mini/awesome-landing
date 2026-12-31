@@ -8,9 +8,18 @@ export interface AdminShellLabels {
   skipToContent: string;
   /** Button that shows the sidebar on narrow screens */
   menu: string;
+  /** Button that narrows the sidebar to icons on wide screens (with `collapsible`) */
+  collapseSidebar: string;
+  /** The same button while the sidebar is narrowed */
+  expandSidebar: string;
 }
 
-const LABELS: AdminShellLabels = { skipToContent: "Skip to content", menu: "Menu" };
+const LABELS: AdminShellLabels = {
+  skipToContent: "Skip to content",
+  menu: "Menu",
+  collapseSidebar: "Collapse sidebar",
+  expandSidebar: "Expand sidebar",
+};
 
 export interface AdminShellProps {
   /** Start of the header, such as a logo or the product name */
@@ -27,6 +36,18 @@ export interface AdminShellProps {
   defaultMenuOpen?: boolean;
   /** Called when the menu button or Esc opens or closes the sidebar */
   onMenuOpenChange?: (open: boolean) => void;
+  /**
+   * Adds a button at the end of the sidebar that narrows it to a rail of icons on wide screens.
+   * Give every `AdminNav` item an `icon`; items without one show their first letter. Link names
+   * stay whole for screen readers
+   */
+  collapsible?: boolean;
+  /** Whether the sidebar is narrowed to icons on wide screens (controlled, with `collapsible`) */
+  sidebarCollapsed?: boolean;
+  /** Starting state when `sidebarCollapsed` is not given (uncontrolled, default wide) */
+  defaultSidebarCollapsed?: boolean;
+  /** Called when the button narrows or widens the sidebar; save it to keep the choice */
+  onSidebarCollapsedChange?: (collapsed: boolean) => void;
   /** Text the shell writes itself. Pass them to translate */
   labels?: Partial<AdminShellLabels>;
   /** Class of the root element */
@@ -53,6 +74,10 @@ export function AdminShell({
   menuOpen,
   defaultMenuOpen = false,
   onMenuOpenChange,
+  collapsible = false,
+  sidebarCollapsed,
+  defaultSidebarCollapsed = false,
+  onSidebarCollapsedChange,
   labels: labelOverrides,
   className,
   headerClassName,
@@ -62,6 +87,12 @@ export function AdminShell({
 }: AdminShellProps) {
   const labels = { ...LABELS, ...labelOverrides };
   const [open, setOpen] = useControllable(menuOpen, defaultMenuOpen, onMenuOpenChange);
+  const [collapsedState, setCollapsed] = useControllable(
+    sidebarCollapsed,
+    defaultSidebarCollapsed,
+    onSidebarCollapsedChange,
+  );
+  const collapsed = collapsible && collapsedState;
   const id = useId();
   const sidebarId = `${id}-sidebar`;
   const mainId = `${id}-main`;
@@ -70,7 +101,7 @@ export function AdminShell({
   const folded = () => buttonRef.current?.checkVisibility() ?? false;
 
   return (
-    <div className={cx(css.root, className)}>
+    <div className={cx(css.root, className)} data-sidebar-collapsed={collapsed || undefined}>
       {/* 해시로 이동하면 앱 라우터가 주소를 받거나 포커스가 옮겨지지 않는다 — 직접 옮긴다 */}
       <a
         href={`#${mainId}`}
@@ -113,6 +144,19 @@ export function AdminShell({
         }}
       >
         {sidebar}
+        {collapsible && (
+          // 넓은 화면에서만 보인다 — 좁으면 메뉴 버튼이 사이드바를 연다
+          <button
+            type="button"
+            className={css.collapseButton}
+            onClick={() => setCollapsed(!collapsedState)}
+          >
+            <span aria-hidden="true" className={css.collapseMark} />
+            <span className={css.collapseText}>
+              {collapsed ? labels.expandSidebar : labels.collapseSidebar}
+            </span>
+          </button>
+        )}
       </div>
       <main id={mainId} tabIndex={-1} className={cx(css.main, mainClassName)}>
         {children}

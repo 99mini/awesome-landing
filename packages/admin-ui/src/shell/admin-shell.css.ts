@@ -103,3 +103,65 @@ export const main = style({
 });
 
 globalStyle(`:where(${main})`, { padding: 24 });
+
+// 접힌 사이드바(넓은 화면) — 아이콘 줄만 남긴다. 너비는 --admin-sidebar-collapsed-width 로 바꾼다
+globalStyle(`${root}[data-sidebar-collapsed]`, {
+  "@media": {
+    [wide]: {
+      gridTemplateColumns: "var(--admin-sidebar-collapsed-width, 64px) minmax(0, 1fr)",
+    },
+  },
+});
+
+export const collapseButton = style({
+  display: "none",
+  alignItems: "center",
+  gap: 8,
+  width: "100%",
+  cursor: "pointer",
+  selectors: focusRing,
+  "@media": { [wide]: { display: "flex" } },
+});
+
+globalStyle(`:where(${collapseButton})`, {
+  marginBlockStart: 16,
+  padding: "6px 8px",
+  border: 0,
+  borderRadius: 6,
+  background: "transparent",
+  color: "inherit",
+  font: "inherit",
+  fontSize: "0.875em",
+});
+
+// 접기 방향 표시 — 글 방향의 시작 쪽을 가리키는 꺾쇠, 접히면 뒤집는다
+export const collapseMark = style({
+  flex: "none",
+  width: 7,
+  height: 7,
+  marginInline: 4,
+  borderInlineStart: "2px solid currentColor",
+  borderBlockEnd: "2px solid currentColor",
+  transform: "rotate(45deg)",
+  selectors: {
+    [`${root}[data-sidebar-collapsed] &`]: { transform: "rotate(-135deg)" },
+    ":dir(rtl) &": { transform: "rotate(-135deg)" },
+    [`:dir(rtl) ${root}[data-sidebar-collapsed] &`]: { transform: "rotate(45deg)" },
+  },
+});
+
+export const collapseText = style({ minWidth: 0 });
+
+// 접혔을 때 버튼 글은 화면에서만 감춘다 — 이름은 그대로 읽힌다
+globalStyle(`${root}[data-sidebar-collapsed] ${collapseText}`, {
+  "@media": {
+    [wide]: {
+      position: "absolute",
+      width: 1,
+      height: 1,
+      overflow: "hidden",
+      clipPath: "inset(50%)",
+      whiteSpace: "nowrap",
+    },
+  },
+});

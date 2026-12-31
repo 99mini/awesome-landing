@@ -72,9 +72,14 @@ export function AdminNav({
                     className={cx(css.link, linkClassName)}
                     onClick={(event) => onNavigate?.(item, event)}
                   >
-                    {item.icon && (
+                    {item.icon ? (
                       <span aria-hidden="true" className={css.icon}>
                         {item.icon}
+                      </span>
+                    ) : (
+                      // 아이콘이 없으면 접힌 사이드바(AdminShell collapsible)에서 첫 글자로 대신한다
+                      <span aria-hidden="true" className={css.initial}>
+                        {item.label.slice(0, 1)}
                       </span>
                     )}
                     <span className={css.label}>{item.label}</span>
