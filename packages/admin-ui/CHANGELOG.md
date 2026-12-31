@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.39.0
+
+### Minor Changes
+
+- 32eb09b: Shortcut hints can use your users' key names outside Apple devices: `CommandMenu` and `ShortcutHelp` take `keyNames`, and `formatShortcut(shortcut, keyNames)` takes it as a second argument, such as `{ ctrl: "Strg", shift: "Umschalt" }`. The defaults stay "Ctrl", "Alt" and "Shift", and `ShortcutKeyNames` is exported.
+
 ## 0.38.1
 
 ### Patch Changes
