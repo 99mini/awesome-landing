@@ -20,15 +20,18 @@ export type SortDirection = "asc" | "desc";
 export interface DataTableSort {
   /** `id` of the sorted column */
   column: string;
+  /** `asc` from smallest (A, 1, oldest), `desc` from largest */
   direction: SortDirection;
 }
 
 export type SortValue = string | number | Date | null | undefined;
 
 export interface DataTableColumn<Row> {
+  /** Unique key of the column, used by `sort`, `hiddenColumns` and `columnWidths` */
   id: string;
   /** Header content; also the name of its sort button */
   header: ReactNode;
+  /** Content of the column's cell for a row */
   cell: (row: Row) => ReactNode;
   /**
    * Makes the column sortable. Empty values (null, undefined) always go last. It is called once per
@@ -82,7 +85,9 @@ export interface DataTableLabels {
   selectRow: (row: string) => string;
   /** Name of the pagination landmark */
   pagination: string;
+  /** Button to the page before */
   previousPage: string;
+  /** Button to the page after */
   nextPage: string;
   /** Current page out of all pages */
   pageStatus: (page: number, pageCount: number) => string;
@@ -94,8 +99,11 @@ export interface DataTableLabels {
   selectedCount: (count: number) => string;
   /** Name of the group holding `bulkActions` */
   bulkActions: string;
+  /** Button that unselects every row */
   clearSelection: string;
+  /** Shown while `loading` with no rows yet */
   loading: string;
+  /** Shown when there are no rows and no `empty` is given */
   empty: string;
   /** Header of the summary row, in the first column when that column has no `summary` */
   summary: string;
@@ -129,25 +137,31 @@ export interface DataTableProps<Row> {
   label: string;
   /** Pass a new array when the data changes; the sorted order is kept for the same array */
   rows: readonly Row[];
+  /** The columns in the order shown; pinned columns move to their edge */
   columns: readonly DataTableColumn<Row>[];
   /** Stable id of a row; keeps selection across sorting and pages */
   getRowId: (row: Row) => string;
 
   /** Sorted column (controlled); `null` for none */
   sort?: DataTableSort | null;
+  /** Starting sort when `sort` is not given (uncontrolled) */
   defaultSort?: DataTableSort | null;
+  /** Called with the new sort, or null when sorting is turned off */
   onSortChange?: (sort: DataTableSort | null) => void;
 
   /** Rows per page (controlled). The page buttons hide when everything fits on one page */
   pageSize?: number;
   /** Rows per page at first (20) */
   defaultPageSize?: number;
+  /** Called when a size is chosen from `pageSizeOptions` */
   onPageSizeChange?: (pageSize: number) => void;
   /** Offers these page sizes in a "Rows per page" choice below the table; changing it goes back to page 1 */
   pageSizeOptions?: readonly number[];
   /** Current page, from 1 (controlled) */
   page?: number;
+  /** Starting page when `page` is not given, from 1 (uncontrolled) */
   defaultPage?: number;
+  /** Called with the new page, from 1 */
   onPageChange?: (page: number) => void;
   /**
    * Total number of rows on the server. When set, `rows` is taken as the current page, already sorted:
@@ -159,7 +173,9 @@ export interface DataTableProps<Row> {
   selectable?: boolean;
   /** Ids of the selected rows (controlled) */
   selection?: readonly string[];
+  /** Starting selected row ids when `selection` is not given (uncontrolled) */
   defaultSelection?: readonly string[];
+  /** Called with every selected row id when the selection changes */
   onSelectionChange?: (selection: string[]) => void;
   /** What a row is called in its checkbox name; defaults to its id */
   rowLabel?: (row: Row) => string;
@@ -181,7 +197,9 @@ export interface DataTableProps<Row> {
   renderExpanded?: (row: Row) => ReactNode;
   /** Ids of expanded rows (controlled) */
   expanded?: readonly string[];
+  /** Starting expanded row ids when `expanded` is not given (uncontrolled) */
   defaultExpanded?: readonly string[];
+  /** Called with every expanded row id when a row opens or closes */
   onExpandedChange?: (expanded: string[]) => void;
   /** Column whose cell opens the row; defaults to the first shown column */
   openColumn?: string;
@@ -198,7 +216,9 @@ export interface DataTableProps<Row> {
   /** Shown when there are no rows; defaults to `labels.empty` */
   empty?: ReactNode;
 
+  /** Text the table writes itself. Pass them to translate */
   labels?: Partial<DataTableLabels>;
+  /** Class of the root element, around the selection bar, table and pagination */
   className?: string;
   /**
    * Class of the box that scrolls the table. Give it a height (`max-height`) to keep the header row
@@ -216,7 +236,9 @@ export interface DataTableProps<Row> {
   resizableColumns?: boolean;
   /** Widths in pixels by column `id`; columns not listed size to their content */
   columnWidths?: Readonly<Record<string, number>>;
+  /** Starting widths when `columnWidths` is not given (uncontrolled) */
   defaultColumnWidths?: Readonly<Record<string, number>>;
+  /** Called with every set width while a column is resized; debounce it to save */
   onColumnWidthsChange?: (widths: Record<string, number>) => void;
 }
 
