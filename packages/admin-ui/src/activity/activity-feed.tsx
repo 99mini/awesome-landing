@@ -49,7 +49,7 @@ export interface ActivityFeedProps {
   /** Groups days in this time zone, e.g. "UTC" (default: the browser's) */
   timeZone?: string;
   /** Level of the day headings (default 3) */
-  headingLevel?: 2 | 3 | 4;
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
   /** Shows a "Show more" button at the end */
   hasMore?: boolean;
   /** Called by the "Show more" button */

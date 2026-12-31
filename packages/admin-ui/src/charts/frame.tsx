@@ -12,7 +12,7 @@ export interface ChartFrameLabels {
 }
 
 const LABELS: ChartFrameLabels = {
-  loading: "Loading",
+  loading: "Loading…",
   empty: "No data for this period",
   error: "The data could not be loaded",
 };

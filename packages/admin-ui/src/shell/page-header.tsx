@@ -11,7 +11,7 @@ export interface PageHeaderProps {
   /** Buttons at the end of the title row; they wrap under the title on narrow screens */
   actions?: ReactNode;
   /** Heading level of the title (1) */
-  headingLevel?: 1 | 2 | 3;
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   className?: string;
   titleClassName?: string;
 }

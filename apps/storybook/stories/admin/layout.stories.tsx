@@ -342,9 +342,9 @@ export const MetricCardWhileLoading: StoryObj = {
     const [busy, ready] = Array.from(canvasElement.querySelectorAll<HTMLElement>("dl")).map(
       (dl) => dl.parentElement as HTMLElement,
     );
-    // 바쁨 표시, 값 대신 "Loading" 이 읽히고, 변화와 children 은 숨는다
+    // 바쁨 표시, 값 대신 "Loading…" 이 읽히고, 변화와 children 은 숨는다
     await expect(busy).toHaveAttribute("aria-busy", "true");
-    await expect(within(busy!).getByText("Loading")).toBeInTheDocument();
+    await expect(within(busy!).getByText("Loading…")).toBeInTheDocument();
     await expect(within(busy!).queryByText("$3,270")).toBeNull();
     await expect(within(busy!).queryByText("6%")).toBeNull();
     await expect(within(busy!).queryByText("Trend")).toBeNull();
@@ -380,5 +380,19 @@ export const PanelCollapses: StoryObj = {
     ).toHaveTextContent("Free shipping over $50.");
     await userEvent.keyboard(" ");
     await expect(canvas.getByText("Free shipping over $50.")).not.toBeVisible();
+  },
+};
+
+export const DeepHeadingLevels: StoryObj = {
+  render: () => (
+    <Panel title="Nested panel" headingLevel={5}>
+      <p>Inside a page that already uses h2 to h4.</p>
+    </Panel>
+  ),
+  play: async ({ canvasElement }) => {
+    // 2–6 단계 모두 — 깊은 곳에 둔 패널도 제목 단계를 건너뛰지 않게
+    await expect(
+      within(canvasElement).getByRole("heading", { level: 5, name: "Nested panel" }),
+    ).toBeInTheDocument();
   },
 };
