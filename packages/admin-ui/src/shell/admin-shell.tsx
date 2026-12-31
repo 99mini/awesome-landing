@@ -23,13 +23,21 @@ export interface AdminShellProps {
   children: ReactNode;
   /** Whether the sidebar is shown on narrow screens (controlled); wide screens always show it */
   menuOpen?: boolean;
+  /** Starting state when `menuOpen` is not given (uncontrolled, default closed) */
   defaultMenuOpen?: boolean;
+  /** Called when the menu button or Esc opens or closes the sidebar */
   onMenuOpenChange?: (open: boolean) => void;
+  /** Text the shell writes itself. Pass them to translate */
   labels?: Partial<AdminShellLabels>;
+  /** Class of the root element */
   className?: string;
+  /** Class of the `<header>` */
   headerClassName?: string;
+  /** Class of the sidebar */
   sidebarClassName?: string;
+  /** Class of `<main>` */
   mainClassName?: string;
+  /** Class of the button that shows the sidebar on narrow screens */
   menuButtonClassName?: string;
 }
 

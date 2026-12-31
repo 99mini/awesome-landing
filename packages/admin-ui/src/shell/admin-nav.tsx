@@ -3,8 +3,11 @@ import { cx } from "../lib/cx";
 import * as css from "./admin-nav.css";
 
 export interface AdminNavItem {
+  /** Unique key of the item; `current` names it */
   id: string;
+  /** Text of the link */
   label: string;
+  /** Where the link goes */
   href: string;
   /** Decorative; hidden from screen readers */
   icon?: ReactNode;
@@ -13,15 +16,18 @@ export interface AdminNavItem {
 }
 
 export interface AdminNavSection {
+  /** Unique key of the section */
   id: string;
   /** Heading over the section's links; leave out for an untitled first section */
   label?: string;
+  /** Links of the section, in the order shown */
   items: readonly AdminNavItem[];
 }
 
 export interface AdminNavProps {
   /** Accessible name of the navigation landmark */
   label: string;
+  /** Groups of links, in the order shown */
   sections: readonly AdminNavSection[];
   /** Id of the item for the current page (`aria-current="page"`) */
   current?: string;
@@ -30,7 +36,9 @@ export interface AdminNavProps {
    * navigate with your router instead.
    */
   onNavigate?: (item: AdminNavItem, event: MouseEvent<HTMLAnchorElement>) => void;
+  /** Class of the `<nav>` element */
   className?: string;
+  /** Class of every link */
   linkClassName?: string;
 }
 

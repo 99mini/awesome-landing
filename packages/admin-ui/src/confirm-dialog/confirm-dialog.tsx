@@ -3,7 +3,9 @@ import { cx } from "../lib/cx";
 import * as css from "./confirm-dialog.css";
 
 export interface ConfirmDialogLabels {
+  /** The confirm button; name the action, such as "Refund $120" */
   confirm: string;
+  /** The cancel button, focused when the dialog opens */
   cancel: string;
   /** Confirm button text while `onConfirm` is running */
   working: string;
@@ -19,7 +21,9 @@ const LABELS: ConfirmDialogLabels = {
 };
 
 export interface ConfirmDialogProps {
+  /** Whether the dialog is shown; always controlled */
   open: boolean;
+  /** Called with `false` on Cancel, Esc, or after `onConfirm` finishes */
   onOpenChange: (open: boolean) => void;
   /** The question, e.g. "Refund 3 orders?" */
   title: ReactNode;
@@ -34,7 +38,9 @@ export interface ConfirmDialogProps {
   tone?: "danger";
   /** The confirm button turns on only after this exact text is typed */
   confirmationText?: string;
+  /** Text the dialog writes itself. Pass them to translate */
   labels?: Partial<ConfirmDialogLabels>;
+  /** Class of the `<dialog>` element */
   className?: string;
 }
 
