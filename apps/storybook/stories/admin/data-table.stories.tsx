@@ -684,3 +684,112 @@ export const RowsExpandInPlace: StoryObj = {
     await expect(canvas.queryByText("Placed by Grace on 2026-11-02.")).toBeNull();
   },
 };
+
+const headerWidth = (root: HTMLElement, name: string) =>
+  Math.round(
+    within(root)
+      .getByRole("columnheader", { name: new RegExp(`^${name}`) })
+      .getBoundingClientRect().width,
+  );
+
+// 주문 번호 열은 끌 수 없게
+const RESIZE_COLUMNS: DataTableColumn<Order>[] = [
+  { ...COLUMNS[0]!, resizable: false },
+  ...COLUMNS.slice(1),
+];
+const onWidths = fn();
+
+function Resizable({ onChange }: { onChange?: (widths: Record<string, number>) => void }) {
+  const [widths, setWidths] = useState<Record<string, number>>({ note: 120 });
+  return (
+    <DataTable
+      label="Orders"
+      rows={ORDERS.slice(0, 5)}
+      columns={RESIZE_COLUMNS}
+      getRowId={(o) => o.id}
+      resizableColumns
+      columnWidths={widths}
+      onColumnWidthsChange={(next) => {
+        setWidths(next);
+        onChange?.(next);
+      }}
+    />
+  );
+}
+
+export const ColumnsResizeWithKeys: StoryObj = {
+  render: () => <Resizable onChange={onWidths} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 끌 수 없게 한 열에는 손잡이가 없다
+    await expect(canvas.queryByRole("separator", { name: "Resize Order" })).toBeNull();
+    // 정해 둔 너비는 내용보다 좁아도 그 너비
+    await expect(headerWidth(canvasElement, "Note")).toBe(120);
+
+    const handle = canvas.getByRole("separator", { name: "Resize Customer" });
+    const before = headerWidth(canvasElement, "Customer");
+    await expect(handle).toHaveAttribute("aria-valuenow", String(before));
+    handle.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(headerWidth(canvasElement, "Customer")).toBe(before + 16));
+    await waitFor(() => expect(handle).toHaveAttribute("aria-valuenow", String(before + 16)));
+    await userEvent.keyboard("{Shift>}{ArrowLeft}{/Shift}");
+    await expect(onWidths).toHaveBeenLastCalledWith({ note: 120, customer: before + 16 - 64 });
+    // Enter 는 원래(내용) 너비로
+    await userEvent.keyboard("{Enter}");
+    await expect(onWidths).toHaveBeenLastCalledWith({ note: 120 });
+    await waitFor(() => expect(headerWidth(canvasElement, "Customer")).toBe(before));
+  },
+};
+
+export const ColumnsResizeByDragging: StoryObj = {
+  render: () => <Resizable />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole("separator", { name: "Resize Total" });
+    const before = headerWidth(canvasElement, "Total");
+    const box = handle.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    await userEvent.pointer([
+      { keys: "[MouseLeft>]", target: handle, coords: { clientX: x, clientY: y } },
+      { target: handle, coords: { clientX: x + 40, clientY: y } },
+      { keys: "[/MouseLeft]", target: handle, coords: { clientX: x + 40, clientY: y } },
+    ]);
+    await waitFor(() => expect(headerWidth(canvasElement, "Total")).toBe(before + 40));
+    // 다시 눌러도 정렬되지 않는다 — 손잡이는 정렬 버튼 밖
+    await expect(canvas.getByRole("columnheader", { name: /^Total/ })).not.toHaveAttribute(
+      "aria-sort",
+    );
+    await userEvent.dblClick(handle);
+    await waitFor(() => expect(headerWidth(canvasElement, "Total")).toBe(before));
+  },
+};
+
+const PINNED_PAIR: DataTableColumn<Order>[] = [
+  { ...COLUMNS[0]!, pin: "start" },
+  { ...COLUMNS[1]!, pin: "start" },
+  ...COLUMNS.slice(2),
+];
+
+export const ResizingAPinnedColumnMovesTheNext: StoryObj = {
+  render: () => (
+    <DataTable
+      label="Orders"
+      rows={ORDERS.slice(0, 3)}
+      columns={PINNED_PAIR}
+      getRowId={(o) => o.id}
+      resizableColumns
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const customer = canvas.getByRole("columnheader", { name: /^Customer/ });
+    const offset = () => customer.style.insetInlineStart;
+    const before = offset();
+    canvas.getByRole("separator", { name: "Resize Order" }).focus();
+    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    // 표 너비(100%)는 그대로라도 두 번째 고정 열의 자리가 첫 열 너비만큼 옮겨 간다
+    await waitFor(() => expect(offset()).toBe(`${Number.parseFloat(before) + 64}px`));
+  },
+};

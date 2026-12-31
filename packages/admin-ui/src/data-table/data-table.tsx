@@ -50,6 +50,10 @@ export interface DataTableColumn<Row> {
   summary?: (rows: readonly Row[]) => ReactNode;
   /** Value written by `toCsv`; defaults to `sortValue`. Columns with neither are left out of the CSV */
   exportValue?: (row: Row) => SortValue | boolean;
+  /** `false` keeps this column at its own width when the table has `resizableColumns` */
+  resizable?: boolean;
+  /** Narrowest width, in pixels, the column can be resized to (default 48) */
+  minWidth?: number;
 }
 
 /** Name of a column outside its header (column picker) */
@@ -87,6 +91,8 @@ export interface DataTableLabels {
   empty: string;
   /** Header of the summary row, in the first column when that column has no `summary` */
   summary: string;
+  /** Name of the handle that resizes a column */
+  resizeColumn: (column: string) => string;
 }
 
 const LABELS: DataTableLabels = {
@@ -107,6 +113,7 @@ const LABELS: DataTableLabels = {
   loading: "Loading…",
   empty: "No results",
   summary: "Total",
+  resizeColumn: (column) => `Resize ${column}`,
 };
 
 export interface DataTableProps<Row> {
@@ -191,9 +198,22 @@ export interface DataTableProps<Row> {
   scrollerClassName?: string;
   /** `compact` tightens the rows for scanning many at once (default `comfortable`) */
   density?: "comfortable" | "compact";
+
+  /**
+   * Adds a handle to the end of each header to resize its column: drag it, or focus it and use the
+   * arrow keys (Shift for bigger steps). Double-click or Enter returns the column to its own width.
+   * A resized column cuts off what does not fit with an ellipsis.
+   */
+  resizableColumns?: boolean;
+  /** Widths in pixels by column `id`; columns not listed size to their content */
+  columnWidths?: Readonly<Record<string, number>>;
+  defaultColumnWidths?: Readonly<Record<string, number>>;
+  onColumnWidthsChange?: (widths: Record<string, number>) => void;
 }
 
 const NONE: readonly string[] = [];
+const NO_WIDTHS: Readonly<Record<string, number>> = {};
+const MIN_WIDTH = 48;
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
@@ -254,6 +274,10 @@ export function DataTable<Row>({
   className,
   scrollerClassName,
   density = "comfortable",
+  resizableColumns = false,
+  columnWidths: controlledWidths,
+  defaultColumnWidths = NO_WIDTHS,
+  onColumnWidthsChange,
 }: DataTableProps<Row>) {
   const labels = { ...LABELS, ...labelOverrides };
   const [sort, setSort] = useControllable(controlledSort, defaultSort, onSortChange);
@@ -274,6 +298,17 @@ export function DataTable<Row>({
     defaultExpanded,
     onExpandedChange as ((expanded: readonly string[]) => void) | undefined,
   );
+  const [widths, setWidths] = useControllable<Readonly<Record<string, number>>>(
+    controlledWidths,
+    defaultColumnWidths,
+    onColumnWidthsChange as ((widths: Readonly<Record<string, number>>) => void) | undefined,
+  );
+  const resizeTo = (id: string, width: number | null) => {
+    const next = { ...widths };
+    if (width === null) delete next[id];
+    else next[id] = width;
+    setWidths(next);
+  };
   const expandable = renderExpanded !== undefined;
   const open = new Set(expanded);
   const toggleExpanded = (id: string) =>
@@ -340,12 +375,21 @@ export function DataTable<Row>({
   const pinStyle = usePinOffsets(tableRef, ordered, pinSelect, pinExpand);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const scrollable = useOverflows(scrollerRef);
-  const pinned = (id: string, pin: "start" | "end" | undefined) => ({
-    "data-pin": pin,
-    "data-pin-edge":
-      (pin === "start" && id === lastStart) || (pin === "end" && id === firstEnd) ? "" : undefined,
-    style: pin ? pinStyle(id, pin) : undefined,
-  });
+  const pinned = (id: string, pin: "start" | "end" | undefined) => {
+    // 정한 너비는 머리·몸통 칸 모두에 — max-width 까지 걸어야 내용(줄바꿈 없음)보다 좁게 줄어든다
+    const width = resizableColumns ? widths[id] : undefined;
+    const sized: CSSProperties | undefined =
+      width === undefined ? undefined : { width, minWidth: width, maxWidth: width };
+    return {
+      "data-pin": pin,
+      "data-pin-edge":
+        (pin === "start" && id === lastStart) || (pin === "end" && id === firstEnd)
+          ? ""
+          : undefined,
+      "data-sized": sized ? "" : undefined,
+      style: pin || sized ? { ...(pin ? pinStyle(id, pin) : undefined), ...sized } : undefined,
+    };
+  };
   const selectPin = pinSelect
     ? {
         "data-pin": "start" as const,
@@ -471,6 +515,13 @@ export function DataTable<Row>({
                       </button>
                     ) : (
                       column.header
+                    )}
+                    {resizableColumns && column.resizable !== false && (
+                      <ResizeHandle
+                        label={labels.resizeColumn(columnTitle(column))}
+                        min={column.minWidth ?? MIN_WIDTH}
+                        onResize={(next) => resizeTo(column.id, next)}
+                      />
                     )}
                   </th>
                 );
@@ -713,12 +764,100 @@ function usePinOffsets(
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(table);
+    // 표 너비는 그대로인데 고정 열만 넓어지는 때(열 너비 조절)도 있다 — 고정 열 머리 칸도 지켜본다
+    for (const id of [...startIds, ...endIds]) {
+      const cell = table.querySelector(`thead th[data-column="${CSS.escape(id)}"]`);
+      if (cell) observer.observe(cell);
+    }
     return () => observer.disconnect();
   }, [ref, layout]);
 
   // 잰 너비라 인라인으로 — Popover 의 left·top 과 같은 이유
   return (id: string, pin: "start" | "end"): CSSProperties =>
     pin === "start" ? { insetInlineStart: offsets[id] ?? 0 } : { insetInlineEnd: offsets[id] ?? 0 };
+}
+
+const KEY_STEP = 16;
+const BIG_STEP = 64;
+
+/**
+ * 열 너비 손잡이 — 포커스할 수 있는 window splitter. 값은 머리 칸의 실제 너비(잰 값)라
+ * 정하지 않은 열도, 내용 때문에 덜 줄어든 열도 읽히는 숫자가 화면과 같다.
+ */
+function ResizeHandle({
+  label,
+  min,
+  onResize,
+}: {
+  label: string;
+  min: number;
+  onResize: (width: number | null) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [now, setNow] = useState(0);
+  const drag = useRef<{ x: number; width: number; sign: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const cell = ref.current?.parentElement;
+    if (!cell) return;
+    const measure = () => setNow(Math.round(cell.getBoundingClientRect().width));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(cell);
+    return () => observer.disconnect();
+  }, []);
+
+  // 오른쪽에서 왼쪽으로 쓰는 문서에서는 끝 가장자리가 왼쪽이다
+  const sign = () => {
+    const cell = ref.current?.parentElement;
+    return cell && getComputedStyle(cell).direction === "rtl" ? -1 : 1;
+  };
+  const current = () =>
+    Math.round(ref.current?.parentElement?.getBoundingClientRect().width ?? now);
+  const to = (width: number) => onResize(Math.max(min, Math.round(width)));
+
+  return (
+    // hr 은 포커스·값을 가질 수 없다 — 움직이는 구분선(window splitter)은 role 로
+    <div
+      ref={ref}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuenow={now}
+      aria-valuemin={min}
+      tabIndex={0}
+      className={css.resizeHandle}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        drag.current = { x: event.clientX, width: current(), sign: sign() };
+      }}
+      onPointerMove={(event) => {
+        const start = drag.current;
+        if (start) to(start.width + (event.clientX - start.x) * start.sign);
+      }}
+      onPointerUp={() => {
+        drag.current = null;
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+      }}
+      onDoubleClick={() => onResize(null)}
+      onKeyDown={(event) => {
+        const step = event.shiftKey ? BIG_STEP : KEY_STEP;
+        const grow = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (grow !== undefined) {
+          event.preventDefault();
+          to(current() + grow * sign() * step);
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          onResize(null);
+        }
+      }}
+    />
+  );
 }
 
 function Checkbox({

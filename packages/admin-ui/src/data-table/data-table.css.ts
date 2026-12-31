@@ -246,3 +246,31 @@ globalStyle(`:where(${details})`, {
   background: "color-mix(in oklab, CanvasText 4%, transparent)",
   borderBottom: "1px solid color-mix(in oklab, CanvasText 14%, transparent)",
 });
+
+// 너비를 정한 열 — 줄바꿈하지 않으니 넘치는 글은 말줄임으로 자른다
+globalStyle(`${table} :is(th, td)[data-sized]`, { overflow: "hidden", textOverflow: "ellipsis" });
+
+// 열 너비 손잡이 — 머리 칸 끝 가장자리, 눈에 보이는 선은 가운데 2px
+export const resizeHandle = style({
+  position: "absolute",
+  insetBlock: 0,
+  insetInlineEnd: 0,
+  width: 12,
+  cursor: "col-resize",
+  touchAction: "none",
+  outline: "none",
+  selectors: {
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      insetBlock: 8,
+      insetInlineStart: 5,
+      width: 2,
+      borderRadius: 1,
+      background: "color-mix(in oklab, CanvasText 18%, transparent)",
+    },
+    "&:hover::after": { background: "color-mix(in oklab, CanvasText 60%, transparent)" },
+    "&:focus-visible::after": { insetBlock: 2, background: "currentColor" },
+    "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: -2 },
+  },
+});
