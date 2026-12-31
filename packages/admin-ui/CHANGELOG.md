@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.30.2
+
+### Patch Changes
+
+- c63258e: DataTable pinned columns scroll with the rest while together they would take more than half of the visible width, as on a phone, so the other columns no longer squeeze into a sliver between them. They pin again when the box is wide enough.
+
 ## 0.30.1
 
 ### Patch Changes
