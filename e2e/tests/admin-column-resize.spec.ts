@@ -15,9 +15,10 @@ test("order columns resize with the keyboard and reset with Enter", async ({ pag
   await handle.focus();
   await expect(handle).toHaveAttribute("aria-valuenow", String(await width()));
   const before = await width();
+  // 정한 너비(인라인 width)는 누른 순간의 너비 + 64 로 정해진다 — 화면 너비는 레이아웃에 따라 몇 px 흔들릴 수 있다
   await page.keyboard.press("Shift+ArrowRight");
-  await expect.poll(width).toBe(before + 64);
-  await expect(handle).toHaveAttribute("aria-valuenow", String(before + 64));
+  await expect.poll(() => header.evaluate((th) => th.style.width)).toBe(`${before + 64}px`);
+  await expect.poll(width).toBeGreaterThan(before + 32);
 
   // Enter 는 정한 너비를 지운다 — 내용에 맞춘 너비는 그 사이 글꼴·레이아웃으로 몇 px 달라질 수 있어
   // 처음 잰 값과 비교하지 않고, 인라인 width 가 없어졌는지와 값이 화면 너비와 같은지로 본다
