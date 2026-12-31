@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import { useControllable } from "../lib/use-controllable";
-import { formatShortcut, useShortcuts, type Shortcut } from "./shortcuts";
+import { formatShortcut, useShortcuts, type Shortcut, type ShortcutKeyNames } from "./shortcuts";
 import * as css from "./shortcut-help.css";
 
 /** One row of the list; an `AdminCommand` fits, and its `children` are listed too */
@@ -36,6 +36,8 @@ export interface ShortcutHelpProps {
   shortcuts: readonly ShortcutHelpItem[];
   /** Opens the list from anywhere on the page, except while typing (default `?`; false turns it off) */
   hotkey?: Shortcut | false;
+  /** How the modifier keys are written outside Apple devices, such as `{ ctrl: "Strg" }` */
+  keyNames?: Partial<ShortcutKeyNames>;
   /** Whether the list is shown (controlled) */
   open?: boolean;
   /** Starting state when `open` is not given (uncontrolled, default closed) */
@@ -63,6 +65,7 @@ function flatten(items: readonly ShortcutHelpItem[], parent?: string): ShortcutH
 export function ShortcutHelp({
   shortcuts,
   hotkey = "?",
+  keyNames,
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
@@ -108,7 +111,7 @@ export function ShortcutHelp({
             <div key={`${row.label}-${row.shortcut}`} className={css.row}>
               <dt>{row.label}</dt>
               <dd className={css.keys}>
-                <kbd className={css.kbd}>{formatShortcut(row.shortcut)}</kbd>
+                <kbd className={css.kbd}>{formatShortcut(row.shortcut, keyNames)}</kbd>
               </dd>
             </div>
           ))}

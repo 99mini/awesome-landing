@@ -6,7 +6,7 @@ import {
 } from "@99mini/interactions";
 import { useMemo, useState, type ReactNode } from "react";
 import type { AdminNavSection } from "../shell/admin-nav";
-import { formatShortcut, useShortcuts, type Shortcut } from "./shortcuts";
+import { formatShortcut, useShortcuts, type Shortcut, type ShortcutKeyNames } from "./shortcuts";
 
 export interface AdminCommand {
   id: string;
@@ -54,6 +54,8 @@ export interface CommandMenuProps {
   shortcuts?: boolean;
   /** ⌘K / Ctrl+K opens the menu: "global", "focus" (inside the button only) or false */
   hotkey?: "global" | "focus" | false;
+  /** How the modifier keys are written outside Apple devices, such as `{ ctrl: "Strg" }` */
+  keyNames?: Partial<ShortcutKeyNames>;
   /** Text the palette writes itself (placeholder, empty result, group names). Pass them to translate */
   labels?: Partial<CommandMenuLabels>;
   /** How typed text matches a command; defaults to the palette's own matching */
@@ -91,14 +93,17 @@ function flatten(commands: readonly AdminCommand[], top?: string): [AdminCommand
   ]);
 }
 
-function toPalette(commands: readonly AdminCommand[]): Command[] {
+function toPalette(
+  commands: readonly AdminCommand[],
+  keyNames: Partial<ShortcutKeyNames> | undefined,
+): Command[] {
   return commands.map((command) => ({
     id: command.id,
     label: command.label,
     group: command.group,
     keywords: command.keywords,
-    hint: command.shortcut ? formatShortcut(command.shortcut) : undefined,
-    children: command.children ? toPalette(command.children) : undefined,
+    hint: command.shortcut ? formatShortcut(command.shortcut, keyNames) : undefined,
+    children: command.children ? toPalette(command.children, keyNames) : undefined,
   }));
 }
 
@@ -119,6 +124,7 @@ export function CommandMenu({
   recentLimit = 5,
   shortcuts = true,
   hotkey = "global",
+  keyNames,
   labels,
   match,
   open,
@@ -136,7 +142,7 @@ export function CommandMenu({
     () => new Map(flatten(commands).map(([c, top]) => [c.id, { c, top }])),
     [commands],
   );
-  const palette = useMemo(() => toPalette(commands), [commands]);
+  const palette = useMemo(() => toPalette(commands, keyNames), [commands, keyNames]);
 
   const run = (id: string) => {
     const entry = all.get(id);
