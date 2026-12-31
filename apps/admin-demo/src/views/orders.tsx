@@ -25,7 +25,7 @@ import {
   type NumberRange,
 } from "@99mini/admin-ui";
 import type { DateRange } from "@99mini/interactions";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { formatListState, hashQuery, parseListState } from "../url-state";
 import * as css from "../app.css";
 import {
@@ -266,7 +266,8 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
     if (window.location.hash !== next) window.history.replaceState(window.history.state, "", next);
   }, [values, sort, page, openId]);
   const shown = orders.find((o) => o.id === shownId);
-  const rows = narrow(orders, values);
+  // 같은 배열을 넘겨야 DataTable 이 선택·펼치기 때마다 다시 정렬하지 않는다
+  const rows = useMemo(() => narrow(orders, values), [orders, values]);
 
   const setStatus = (ids: string[], status: OrderStatus) => {
     onStatusChange(ids, status);
