@@ -356,3 +356,6 @@ export const hidden = style({
   clipPath: "inset(50%)",
   whiteSpace: "nowrap",
 });
+
+// 주문 표의 고객 열 — 아바타 + 이름 한 줄이 들어갈 만큼
+export const customerColumn = style({ minWidth: 176 });

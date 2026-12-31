@@ -66,6 +66,10 @@ const COLUMNS: DataTableColumn<Order>[] = [
     header: "Customer",
     cell: (o) => <Person name={o.customer} size={28} />,
     sortValue: (o) => o.customer,
+    // Person 은 좁으면 이름을 줄이도록 줄어든다 — 표가 넘칠 때(폰) 아바타만 남지 않게 최소 너비를 준다.
+    // 열 너비를 조절하면 인라인 width·min-width 가 이 값을 덮는다
+    headerClassName: css.customerColumn,
+    cellClassName: css.customerColumn,
   },
   { id: "region", header: "Region", cell: (o) => o.region, sortValue: (o) => o.region },
   {

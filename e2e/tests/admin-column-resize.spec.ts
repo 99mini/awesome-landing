@@ -22,3 +22,18 @@ test("order columns resize with the keyboard and reset with Enter", async ({ pag
   await page.keyboard.press("Enter");
   await expect.poll(width).toBe(before);
 });
+
+test("the customer column narrows below its minimum width when resized", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  const header = page.getByRole("columnheader", { name: /^Customer/ });
+  const handle = page.getByRole("separator", { name: "Resize Customer" });
+  await expect(
+    page.getByRole("table", { name: "Orders" }).locator("tbody tr").first(),
+  ).toBeVisible();
+  // 데모가 준 최소 너비(176px)는 내용에 맞춘 너비일 때만 — 손으로 줄이면 인라인 너비가 이긴다
+  await handle.focus();
+  for (const _ of [1, 2, 3, 4]) await page.keyboard.press("Shift+ArrowLeft");
+  await expect
+    .poll(async () => Math.round((await header.boundingBox())?.width ?? 0))
+    .toBeLessThan(176);
+});
