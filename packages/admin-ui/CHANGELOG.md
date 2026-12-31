@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.43.2
+
+### Patch Changes
+
+- c3dbc9d: In AdminShell's collapsed sidebar, AdminNav items with a `badge` show a small dot on their corner, so a waiting count stays visible; the number is still read with the link.
+
 ## 0.43.1
 
 ### Patch Changes
