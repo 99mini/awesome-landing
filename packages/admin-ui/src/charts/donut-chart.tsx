@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import * as hidden from "../lib/visually-hidden.css";
 import { ChartDataTable } from "./cartesian";
+import { formatNumber, formatPercent } from "./number-format";
 import * as css from "./charts.css";
 import { ChartLegend, seriesColor } from "./legend";
 
@@ -44,15 +45,13 @@ export interface DonutChartProps {
   center?: ReactNode;
   /** Formats the values in the tooltip and data table (default: with grouping) */
   formatValue?: (value: number) => string;
+  /** Language of the default number format, such as "de" (default: the browser's); ignored with `formatValue` */
+  locale?: string;
   /** Text the chart writes itself. Pass them to translate */
   labels?: Partial<DonutChartLabels>;
   /** Class of the root element */
   className?: string;
 }
-
-const formatNumber = (value: number) => value.toLocaleString();
-
-const percent = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
 
 /**
  * Shares of a whole as a ring, with a legend. Hover a slice, or focus the ring and use ←/→,
@@ -64,10 +63,13 @@ export function DonutChart({
   size = 180,
   thickness = 28,
   center,
-  formatValue = formatNumber,
+  formatValue: formatValueProp,
+  locale,
   labels: labelOverrides,
   className,
 }: DonutChartProps) {
+  const formatValue = formatValueProp ?? formatNumber(locale);
+  const percent = formatPercent(locale);
   const labels = { ...LABELS, ...labelOverrides };
   const [active, setActive] = useState<number | null>(null);
   const slices = data.map((d, i) => ({ ...d, color: seriesColor(i, d.color) }));
@@ -155,7 +157,7 @@ export function DonutChart({
               <span className={css.tooltipRow}>
                 {formatValue(current.value)}
                 <span className={css.tooltipValue}>
-                  {percent.format(total > 0 ? current.value / total : 0)}
+                  {percent(total > 0 ? current.value / total : 0)}
                 </span>
               </span>
             </>
@@ -169,7 +171,7 @@ export function DonutChart({
         rows={slices.map((s) => [
           s.label,
           formatValue(s.value),
-          percent.format(total > 0 ? s.value / total : 0),
+          percent(total > 0 ? s.value / total : 0),
         ])}
       />
     </div>

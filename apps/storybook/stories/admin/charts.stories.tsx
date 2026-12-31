@@ -301,3 +301,35 @@ export const DirectLabelsAtTheLineEnds: StoryObj = {
     await expect(Math.max(...rightEdges)).toBeLessThanOrEqual(svg.width.baseVal.value);
   },
 };
+
+export const LocaleSetsTheDefaultFormat: StoryObj = {
+  render: () => (
+    <>
+      <DonutChart
+        label="Orders by region, English"
+        locale="en"
+        data={[
+          { id: "north", label: "North", value: 12500 },
+          { id: "south", label: "South", value: 2500 },
+        ]}
+      />
+      <DonutChart
+        label="Orders by region, German"
+        locale="de"
+        data={[
+          { id: "north", label: "North", value: 12500 },
+          { id: "south", label: "South", value: 2500 },
+        ]}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = (name: string) =>
+      within(within(canvasElement).getByRole("table", { name })).getByRole("row", {
+        name: /North/,
+      });
+    // 자리 구분과 백분율 — 영어 12,500 · 83.3%, 독일어 12.500 · 83,3 %
+    await expect(row("Orders by region, English")).toHaveTextContent(/12,500.*83\.3%/);
+    await expect(row("Orders by region, German")).toHaveTextContent(/12\.500.*83,3\s%/);
+  },
+};
