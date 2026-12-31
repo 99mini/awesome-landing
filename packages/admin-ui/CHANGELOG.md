@@ -1,5 +1,16 @@
 # @99mini/admin-ui
 
+## 0.38.0
+
+### Minor Changes
+
+- 8dbdea9: CommandMenu takes `open` / `defaultOpen` / `onOpenChange` (from CommandPalette in `@99mini/interactions`), so a second search button or your own shortcut can open it.
+
+### Patch Changes
+
+- Updated dependencies [8dbdea9]
+  - @99mini/interactions@0.9.0
+
 ## 0.37.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+### Minor Changes
+
+- 8dbdea9: CommandPalette takes `open` / `defaultOpen` / `onOpenChange`, so another button or your own shortcut can open it. Opened from outside, it still starts with an empty query and the input focused, and closing by running a command reports `onOpenChange(false)` once.
+
 ## 0.8.0
 
 ### Minor Changes
