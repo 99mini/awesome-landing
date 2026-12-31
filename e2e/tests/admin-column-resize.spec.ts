@@ -19,8 +19,11 @@ test("order columns resize with the keyboard and reset with Enter", async ({ pag
   await expect.poll(width).toBe(before + 64);
   await expect(handle).toHaveAttribute("aria-valuenow", String(before + 64));
 
+  // Enter 는 정한 너비를 지운다 — 내용에 맞춘 너비는 그 사이 글꼴·레이아웃으로 몇 px 달라질 수 있어
+  // 처음 잰 값과 비교하지 않고, 인라인 width 가 없어졌는지와 값이 화면 너비와 같은지로 본다
   await page.keyboard.press("Enter");
-  await expect.poll(width).toBe(before);
+  await expect.poll(() => header.evaluate((th) => th.style.width)).toBe("");
+  await expect.poll(async () => handle.getAttribute("aria-valuenow")).toBe(String(await width()));
 });
 
 test("the customer column narrows below its minimum width when resized", async ({ page }) => {
