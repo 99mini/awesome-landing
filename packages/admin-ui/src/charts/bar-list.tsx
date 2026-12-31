@@ -5,8 +5,11 @@ import "./charts.css";
 import * as css from "./bar-list.css";
 
 export interface BarListItem {
+  /** Unique key of the item */
   id: string;
+  /** Name shown above the bar */
   label: ReactNode;
+  /** Value shown beside the name and measured by the bar */
   value: number;
 }
 
@@ -21,6 +24,7 @@ export interface BarListProps {
   max?: number;
   /** Shown when there are no items */
   empty?: ReactNode;
+  /** Class of the list (or of the empty message) */
   className?: string;
 }
 

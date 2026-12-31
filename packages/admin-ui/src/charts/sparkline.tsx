@@ -7,9 +7,13 @@ import { linear } from "./scale";
 import { useWidth } from "./use-width";
 
 export interface SparklineSummary {
+  /** First value, formatted */
   first: string;
+  /** Last value, formatted */
   last: string;
+  /** Lowest value, formatted */
   min: string;
+  /** Highest value, formatted */
   max: string;
 }
 
@@ -37,7 +41,9 @@ export interface SparklineProps {
   area?: boolean;
   /** Formats the numbers in the spoken summary */
   formatValue?: (value: number) => string;
+  /** Text the screen reader hears. Pass them to translate */
   labels?: Partial<SparklineLabels>;
+  /** Class of the root element */
   className?: string;
 }
 
