@@ -32,8 +32,8 @@ export interface FlowEdge {
 }
 
 export interface FlowViewLabels {
-  /** Status text by status */
-  status: Record<string, string>;
+  /** Status text by status; give only the ones to change or add */
+  status: Partial<Record<FlowStatus | (string & {}), string>>;
   /** Read after a node, naming the nodes it leads to */
   leadsTo: (labels: string[]) => string;
   /** Read for a node with no outgoing edge */
@@ -65,10 +65,12 @@ export interface FlowViewProps<Node extends FlowNode = FlowNode> {
   selected?: string;
   /** Content of a node (label, description and status by default) */
   renderNode?: (node: Node, status: string | undefined) => ReactNode;
-  /** Node size in px (176 × 64) */
+  /** Node width in px (176) */
   nodeWidth?: number;
+  /** Node height in px (64) */
   nodeHeight?: number;
-  labels?: Partial<Omit<FlowViewLabels, "status">> & { status?: Record<string, string> };
+  /** Text the flow writes itself, including the status names. Pass them to translate */
+  labels?: Partial<FlowViewLabels>;
   className?: string;
   nodeClassName?: string;
 }
