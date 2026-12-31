@@ -347,6 +347,7 @@ export function OrdersView({ orders, activity, onStatusChange }: OrdersViewProps
           getRowId={(o) => o.id}
           hiddenColumns={hidden}
           density={compact ? "compact" : "comfortable"}
+          resizableColumns
           selectable
           rowLabel={(o) => o.id}
           // 펼치면 그 주문의 활동 기록 — 주문 번호가 들어간 기록만
