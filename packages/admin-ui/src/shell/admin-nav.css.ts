@@ -65,3 +65,22 @@ const hidden = {
 globalStyle(`${collapsed} :is(${label}, ${heading}, ${badge})`, { "@media": { [wide]: hidden } });
 globalStyle(`${collapsed} ${initial}`, { "@media": { [wide]: { display: "inline-block" } } });
 globalStyle(`${collapsed} ${link}`, { "@media": { [wide]: { justifyContent: "center" } } });
+
+// 접힌 사이드바에서 배지가 있는 항목 — 숫자 대신 아이콘 귀퉁이의 점 (숫자는 링크 이름으로 읽힌다)
+globalStyle(`${collapsed} ${link}:has(${badge})`, {
+  "@media": { [wide]: { position: "relative" } },
+});
+globalStyle(`${collapsed} ${link}:has(${badge})::after`, {
+  "@media": {
+    [wide]: {
+      content: '""',
+      position: "absolute",
+      insetBlockStart: 4,
+      insetInlineEnd: 4,
+      width: 7,
+      height: 7,
+      borderRadius: "50%",
+      background: "currentColor",
+    },
+  },
+});
