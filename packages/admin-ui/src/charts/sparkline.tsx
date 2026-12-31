@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import { cx } from "../lib/cx";
 import * as hidden from "../lib/visually-hidden.css";
+import { formatNumber } from "./number-format";
 import * as css from "./charts.css";
 import { areaPath, linePath, type Point } from "./paths";
 import { linear } from "./scale";
@@ -41,13 +42,13 @@ export interface SparklineProps {
   area?: boolean;
   /** Formats the numbers in the spoken summary */
   formatValue?: (value: number) => string;
+  /** Language of the default number format, such as "de" (default: the browser's); ignored with `formatValue` */
+  locale?: string;
   /** Text the screen reader hears. Pass them to translate */
   labels?: Partial<SparklineLabels>;
   /** Class of the root element */
   className?: string;
 }
-
-const formatNumber = (value: number) => value.toLocaleString();
 
 // 선 굵기와 끝 점이 잘리지 않게 둘레에 남기는 여백
 const PAD = 3;
@@ -62,10 +63,12 @@ export function Sparkline({
   values,
   height = 32,
   area = false,
-  formatValue = formatNumber,
+  formatValue: formatValueProp,
+  locale,
   labels: labelOverrides,
   className,
 }: SparklineProps) {
+  const formatValue = formatValueProp ?? formatNumber(locale);
   const labels = { ...LABELS, ...labelOverrides };
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);

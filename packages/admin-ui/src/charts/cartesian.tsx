@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { cx } from "../lib/cx";
 import * as hidden from "../lib/visually-hidden.css";
+import { formatNumber } from "./number-format";
 import * as css from "./charts.css";
 import { ChartLegend, seriesColor } from "./legend";
 import { linear, niceTicks, spreadIndexes } from "./scale";
@@ -37,6 +38,8 @@ export interface CartesianChartProps<Row> {
   height?: number;
   /** Formats values on the axis, in the tooltip and in the data table */
   formatValue?: (value: number) => string;
+  /** Language of the default number format, such as "de" (default: the browser's); ignored with `formatValue` */
+  locale?: string;
   /** Lower and upper bound of the value axis; defaults to 0 and the largest value, rounded */
   domain?: readonly [number, number];
   /** Shows a legend; by default only for two or more series (a single series is named by the title) */
@@ -55,7 +58,6 @@ type Kind = "line" | "area" | "bar";
 const MARGIN = { top: 8, right: 12, bottom: 28, left: 48 };
 // 선 끝 이름: 선과의 간격 · 색 표시 길이 · 글자 사이, 이름끼리 최소 세로 간격, 글자 폭 어림(12px 글꼴)
 const LABEL = { gap: 6, mark: 8, text: 4, spacing: 14, charWidth: 7, max: 140 };
-const format = (value: number) => value.toLocaleString();
 
 /** Line, area and bar charts share axes, the hover/keyboard layer, the legend and the data table */
 export function CartesianChart<Row>({
@@ -66,12 +68,14 @@ export function CartesianChart<Row>({
   xLabel = "Category",
   series,
   height = 240,
-  formatValue = format,
+  formatValue: formatValueProp,
+  locale,
   domain,
   legend,
   directLabels = false,
   className,
 }: CartesianChartProps<Row> & { kind: Kind }) {
+  const formatValue = formatValueProp ?? formatNumber(locale);
   const plotRef = useRef<HTMLDivElement>(null);
   const width = useWidth(plotRef);
   const [active, setActive] = useState<number | null>(null);

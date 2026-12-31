@@ -510,6 +510,7 @@ import { ChartFrame, LineChart } from "@99mini/admin-ui/charts";
 - Colors: series take `--chart-1` … `--chart-8` in order, a categorical palette checked for color-vision deficiency, with separate steps for light and dark. Override the variables, or pass `color` per series. Series keep their slot by position, so give a series the same index (or `color`) when a filter hides others.
 - Line, area and bar charts take `height` (240), `legend` to force the legend on or off, and `xLabel` (default "Category") for the first column of the data table. `ChartFrame` keeps `height` (240) while it shows a `state` message (`"loading"`, `"empty"` or `"error"`), and `actions` sit next to its title.
 - `DonutChart` takes its slices as `data` (`{ id, label, value }`), `size` (180) and `thickness` (28) in px, `formatValue`, and `labels.name` / `labels.value` / `labels.share` for its data table. `ChartLegend` takes items of `{ id, label, color }`.
+- Every chart (and `BarList`, `Sparkline`) groups digits by default; `locale` sets the language of that default format and of `DonutChart`'s percentages, such as `"de"` for "12.500" and "83,3 %". It is ignored when you pass `formatValue`.
 
 ### BarList
 
