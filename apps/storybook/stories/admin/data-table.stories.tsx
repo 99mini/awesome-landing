@@ -321,7 +321,8 @@ const ACTIONS: DataTableColumn<Order> = {
 
 export const PinnedColumnsStayInView: StoryObj = {
   render: () => (
-    <div style={{ width: 360 }}>
+    // 고정 열이 폭의 절반을 넘지 않을 만큼 — 넘으면 고정이 풀린다 (NarrowBoxUnpins)
+    <div style={{ width: 560 }}>
       <DataTable
         label="Orders"
         rows={ORDERS.slice(0, 5)}
@@ -826,5 +827,46 @@ export const SortFollowsNewRows: StoryObj = {
     await userEvent.click(canvas.getByRole("button", { name: "Add order" }));
     await expect(columnCells(canvasElement, 1)[0]).toBe("ORD-0001");
     await expect(columnCells(canvasElement, 1).slice(1)).toEqual(before);
+  },
+};
+
+function ResizableBox() {
+  const [width, setWidth] = useState(300);
+  return (
+    <>
+      <button type="button" onClick={() => setWidth(width === 300 ? 700 : 300)}>
+        Toggle width
+      </button>
+      <div style={{ width }}>
+        <DataTable
+          label="Orders"
+          rows={ORDERS.slice(0, 3)}
+          columns={[{ ...COLUMNS[0]!, pin: "start" }, ...COLUMNS.slice(1), ACTIONS]}
+          getRowId={(o) => o.id}
+          selectable
+        />
+      </div>
+    </>
+  );
+}
+
+export const NarrowBoxUnpins: StoryObj = {
+  render: () => <ResizableBox />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const order = canvas.getByRole("columnheader", { name: "Order" });
+    const actions = canvas.getByRole("columnheader", { name: "Actions" });
+    const select = canvas
+      .getByRole("checkbox", { name: "Select all rows on this page" })
+      .closest("th")!;
+    // 300px: 체크박스·주문·작업 열이 절반을 넘는다 — 모두 다른 열과 함께 스크롤
+    await waitFor(() => expect(order).not.toHaveAttribute("data-pin"));
+    await expect(actions).not.toHaveAttribute("data-pin");
+    await expect(select).not.toHaveAttribute("data-pin");
+    // 넓어지면 다시 붙는다
+    await userEvent.click(canvas.getByRole("button", { name: "Toggle width" }));
+    await waitFor(() => expect(order).toHaveAttribute("data-pin", "start"));
+    await expect(actions).toHaveAttribute("data-pin", "end");
+    await expect(select).toHaveAttribute("data-pin", "start");
   },
 };
