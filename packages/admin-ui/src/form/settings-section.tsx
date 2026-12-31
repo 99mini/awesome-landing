@@ -11,7 +11,7 @@ export interface SettingsSectionProps {
   /** Actions under the fields, such as Save */
   footer?: ReactNode;
   /** Level of the title heading (default 2) */
-  headingLevel?: 2 | 3 | 4;
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
   className?: string;
 }
 

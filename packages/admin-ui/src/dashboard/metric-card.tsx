@@ -26,7 +26,7 @@ export interface MetricCardLabels {
   loading: string;
 }
 
-const LABELS: MetricCardLabels = { up: "Up", down: "Down", flat: "No change", loading: "Loading" };
+const LABELS: MetricCardLabels = { up: "Up", down: "Down", flat: "No change", loading: "Loading…" };
 
 const GLYPH: Record<MetricTrend, string> = { up: "▲", down: "▼", flat: "" };
 

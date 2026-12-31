@@ -11,7 +11,7 @@ export interface PanelProps {
   actions?: ReactNode;
   children: ReactNode;
   /** Heading level of the title (2) */
-  headingLevel?: 2 | 3 | 4;
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
   /** Turns the title into a button that shows and hides the body (disclosure) */
   collapsible?: boolean;
   /** Whether a collapsible panel's body shows (controlled) */
