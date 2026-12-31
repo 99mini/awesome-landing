@@ -469,3 +469,26 @@ export const SidebarCollapsesToARail: StoryObj = {
     await waitFor(() => expect(sidebar.getBoundingClientRect().width).toBe(full));
   },
 };
+
+export const CollapsedLinksShowTheirName: StoryObj = {
+  render: () => (
+    <div style={{ width: 1100 }}>
+      <AdminShell
+        collapsible
+        defaultSidebarCollapsed
+        brand={<strong>Storefront</strong>}
+        sidebar={<AdminNav label="Main" sections={NAV} current="orders" />}
+      >
+        <p>Page</p>
+      </AdminShell>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole("navigation", { name: "Main" });
+    // 접혀 있으면 마우스를 올렸을 때 이름이 보이게 title, 펼치면 이름이 화면에 있어 없다
+    await expect(within(nav).getByRole("link", { name: "Team" })).toHaveAttribute("title", "Team");
+    await userEvent.click(canvas.getByRole("button", { name: "Expand sidebar" }));
+    await expect(within(nav).getByRole("link", { name: "Team" })).not.toHaveAttribute("title");
+  },
+};
