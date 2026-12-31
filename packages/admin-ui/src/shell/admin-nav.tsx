@@ -1,7 +1,6 @@
-import { useContext, useId, type MouseEvent, type ReactNode } from "react";
+import { useId, type MouseEvent, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import * as css from "./admin-nav.css";
-import { SidebarCollapsedContext } from "./sidebar-context";
 
 export interface AdminNavItem {
   /** Unique key of the item; `current` names it */
@@ -53,8 +52,6 @@ export function AdminNav({
   linkClassName,
 }: AdminNavProps) {
   const id = useId();
-  // 접힌 사이드바에서는 이름이 화면에 없다 — 마우스를 올리면 보이게 title 로 (이름은 링크 글로 이미 읽힌다)
-  const collapsed = useContext(SidebarCollapsedContext);
   return (
     <nav aria-label={label} className={cx(css.root, className)}>
       {sections.map((section) => {
@@ -72,7 +69,6 @@ export function AdminNav({
                   <a
                     href={item.href}
                     aria-current={item.id === current ? "page" : undefined}
-                    title={collapsed ? item.label : undefined}
                     className={cx(css.link, linkClassName)}
                     onClick={(event) => onNavigate?.(item, event)}
                   >

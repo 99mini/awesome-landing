@@ -27,3 +27,18 @@ test("the collapsed sidebar is remembered after a reload", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
 });
+
+test("a collapsed link shows its name when reached with the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${URLS.admin}/#overview`);
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.getByRole("link", { name: "Overview" }).focus();
+  await page.keyboard.press("Tab");
+  // 이름 풍선이 아이콘 줄 밖에 보인다
+  const name = nav.getByRole("link", { name: /^Orders/ }).getByText("Orders", { exact: true });
+  await expect(name).toBeVisible();
+  const box = await name.boundingBox();
+  const rail = await nav.boundingBox();
+  expect(box && rail && box.x).toBeGreaterThan((rail?.x ?? 0) + (rail?.width ?? 0));
+});

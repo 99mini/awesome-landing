@@ -84,3 +84,27 @@ globalStyle(`${collapsed} ${link}:has(${badge})::after`, {
     },
   },
 });
+
+// 접힌 사이드바: 마우스를 올리거나 키보드로 포커스하면 감춘 이름이 아이콘 옆 풍선으로 보인다
+globalStyle(`${collapsed} ${link}`, { "@media": { [wide]: { position: "relative" } } });
+globalStyle(`${collapsed} ${link}:is(:hover, :focus-visible) ${label}`, {
+  "@media": {
+    [wide]: {
+      insetInlineStart: "calc(100% + 8px)",
+      insetBlockStart: "50%",
+      transform: "translateY(-50%)",
+      width: "auto",
+      height: "auto",
+      overflow: "visible",
+      clipPath: "none",
+      zIndex: 3,
+      padding: "4px 8px",
+      borderRadius: 6,
+      border: "1px solid color-mix(in oklab, CanvasText 20%, transparent)",
+      background: "Canvas",
+      color: "CanvasText",
+      fontWeight: 500,
+      pointerEvents: "none",
+    },
+  },
+});
