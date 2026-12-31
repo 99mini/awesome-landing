@@ -1,4 +1,5 @@
 import {
+  createElement,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -101,6 +102,8 @@ export interface CalendarProps<Event extends CalendarEvent = CalendarEvent> {
   today?: string;
   /** Locale for month and weekday names (the browser's by default) */
   locale?: string;
+  /** Level of the month heading (default 2); the agenda's date headings are one level below */
+  headingLevel?: 2 | 3 | 4 | 5;
   /** Days that cannot be selected */
   isDateDisabled?: (date: string) => boolean;
   labels?: Partial<CalendarLabels>;
@@ -134,6 +137,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   weekStartsOn = 0,
   today: todayProp,
   locale,
+  headingLevel = 2,
   isDateDisabled,
   labels: labelOverrides,
   className,
@@ -272,9 +276,11 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   return (
     <div className={cx(css.root, className)}>
       <div className={css.header}>
-        <h2 className={css.title} aria-live="polite">
-          {heading}
-        </h2>
+        {createElement(
+          `h${headingLevel}`,
+          { className: css.title, "aria-live": "polite" },
+          heading,
+        )}
         {views.length > 1 && (
           <fieldset aria-label={labels.view} className={css.viewSwitch}>
             {views.map((option) => (
@@ -320,6 +326,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
           now={now}
           dayTitle={(date) => fullDate.format(utc(date))}
           labels={labels}
+          headingLevel={(headingLevel + 1) as 3 | 4 | 5 | 6}
           onEventOpen={onEventOpen}
           renderEvent={renderEvent}
           eventClassName={eventClassName}
@@ -430,6 +437,7 @@ interface AgendaProps<Event extends CalendarEvent> {
   now: string;
   dayTitle: (date: string) => string;
   labels: CalendarLabels;
+  headingLevel: 3 | 4 | 5 | 6;
   onEventOpen?: (event: Event) => void;
   renderEvent?: (event: Event) => ReactNode;
   eventClassName?: string;
@@ -443,6 +451,7 @@ function Agenda<Event extends CalendarEvent>({
   now,
   dayTitle,
   labels,
+  headingLevel,
   onEventOpen,
   renderEvent,
   eventClassName,
@@ -452,10 +461,12 @@ function Agenda<Event extends CalendarEvent>({
     <ol aria-label={label} className={css.agenda}>
       {days.map((date) => (
         <li key={date} className={css.agendaDay} data-today={date === now || undefined}>
-          <h3 className={css.agendaDate}>
-            <time dateTime={date}>{dayTitle(date)}</time>
-            {date === now && <span className={css.agendaToday}>{labels.today}</span>}
-          </h3>
+          {createElement(
+            `h${headingLevel}`,
+            { className: css.agendaDate },
+            <time dateTime={date}>{dayTitle(date)}</time>,
+            date === now && <span className={css.agendaToday}>{labels.today}</span>,
+          )}
           <ul className={css.agendaEvents}>
             {(byDay.get(date) ?? []).map((event) => (
               <li
