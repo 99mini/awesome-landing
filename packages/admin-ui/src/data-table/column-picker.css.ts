@@ -38,3 +38,19 @@ export const move = style({
     "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
   },
 });
+
+export const reset = style({
+  cursor: "pointer",
+  selectors: { "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 } },
+});
+
+globalStyle(`:where(${reset})`, {
+  marginBlockStart: 8,
+  padding: "4px 0",
+  border: 0,
+  background: "transparent",
+  color: "inherit",
+  font: "inherit",
+  textDecoration: "underline",
+  textUnderlineOffset: 3,
+});
