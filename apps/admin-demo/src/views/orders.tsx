@@ -267,6 +267,7 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
   };
   const [hidden, setHidden] = useState<readonly string[]>(["items"]);
   const [columnOrder, setColumnOrder] = useState<string[]>([]);
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>({});
   const [compact, setCompact] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
   const [page, setPage] = useState(initial.page);
@@ -378,6 +379,12 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
               onHiddenColumnsChange={setHidden}
               columnOrder={columnOrder}
               onColumnOrderChange={setColumnOrder}
+              // 숨김·순서·너비를 처음대로
+              onReset={() => {
+                setHidden(["items"]);
+                setColumnOrder([]);
+                setColumnWidths({});
+              }}
             />
           </div>
         }
@@ -396,6 +403,8 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
           columnOrder={columnOrder}
           density={compact ? "compact" : "comfortable"}
           resizableColumns
+          columnWidths={columnWidths}
+          onColumnWidthsChange={setColumnWidths}
           selectable
           rowLabel={(o) => o.id}
           // 펼치면 그 주문의 활동 기록 — 주문 번호가 들어간 기록만

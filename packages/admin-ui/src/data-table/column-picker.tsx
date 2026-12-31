@@ -13,6 +13,8 @@ export interface DataTableColumnPickerLabels {
   moveUp: (column: string) => string;
   /** Name of the button that moves a column one place later */
   moveDown: (column: string) => string;
+  /** Button at the end of the panel that puts the columns back (with `onReset`) */
+  reset: string;
 }
 
 const NONE: readonly string[] = [];
@@ -22,6 +24,7 @@ const LABELS: DataTableColumnPickerLabels = {
   panel: "Show columns",
   moveUp: (column) => `Move ${column} up`,
   moveDown: (column) => `Move ${column} down`,
+  reset: "Reset columns",
 };
 
 export interface DataTableColumnPickerProps<Row> {
@@ -42,6 +45,11 @@ export interface DataTableColumnPickerProps<Row> {
   columnOrder?: readonly string[];
   /** Called with every column id in the new order when a column is moved */
   onColumnOrderChange?: (columnOrder: string[]) => void;
+  /**
+   * Adds a "Reset columns" button at the end of the panel. Put back what you keep: the hidden
+   * columns, the order and the table's `columnWidths`
+   */
+  onReset?: () => void;
   /** Replaces the button content (`labels.trigger`) */
   trigger?: ReactNode;
   labels?: Partial<DataTableColumnPickerLabels>;
@@ -61,6 +69,7 @@ export function DataTableColumnPicker<Row>({
   onHiddenChange,
   columnOrder,
   onColumnOrderChange,
+  onReset,
   trigger,
   labels: labelOverrides,
   className,
@@ -160,6 +169,11 @@ export function DataTableColumnPicker<Row>({
           );
         })}
       </ul>
+      {onReset && (
+        <button type="button" className={css.reset} onClick={onReset}>
+          {labels.reset}
+        </button>
+      )}
     </Popover>
   );
 }

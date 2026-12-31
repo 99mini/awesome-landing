@@ -25,3 +25,20 @@ test("columns move with the picker's buttons", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Move Region up" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Move Region down" })).toBeFocused();
 });
+
+test("reset puts the columns back", async ({ page }) => {
+  await page.goto(`${URLS.admin}/#orders`);
+  const table = page.getByRole("table", { name: "Orders" });
+  await expect(table.locator("tbody tr").first()).toBeVisible();
+  const names = async () =>
+    (await table.getByRole("columnheader").allTextContents()).map((t) =>
+      t.replaceAll(/[↑↓]/g, "").trim(),
+    );
+  const before = await names();
+  await page.getByRole("button", { name: "Columns" }).click();
+  await page.getByRole("button", { name: "Move Region up" }).click();
+  await page.getByRole("checkbox", { name: "Items" }).check();
+  await expect.poll(names).not.toEqual(before);
+  await page.getByRole("button", { name: "Reset columns" }).click();
+  await expect.poll(names).toEqual(before);
+});

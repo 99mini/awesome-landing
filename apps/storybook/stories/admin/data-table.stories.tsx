@@ -992,3 +992,25 @@ export const ColumnsMoveWithButtons: StoryObj = {
     );
   },
 };
+
+const resetColumns = fn();
+
+export const PickerResetsColumns: StoryObj = {
+  render: () => (
+    <DataTableColumnPicker
+      columns={COLUMNS}
+      hiddenColumns={["note"]}
+      onHiddenColumnsChange={() => {}}
+      onReset={resetColumns}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    resetColumns.mockClear();
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
+    // onReset 이 있을 때만 목록 끝에 버튼
+    await userEvent.click(await page.findByRole("button", { name: "Reset columns" }));
+    await expect(resetColumns).toHaveBeenCalledOnce();
+  },
+};
