@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.37.1
+
+### Patch Changes
+
+- 9cd67fc: Meter's default text groups digits ("12,500 of 50,000") like the charts and BarList do, in place of "12500 of 50000". Pass `formatValue` to format the numbers yourself.
+
 ## 0.37.0
 
 ### Minor Changes
