@@ -10,6 +10,7 @@ import {
 } from "@99mini/admin-ui";
 import { ToastStack, type Toast } from "@99mini/interactions";
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { NAV_ICONS } from "./nav-icons";
 import { hashPath } from "./url-state";
 import * as css from "./app.css";
 import {
@@ -143,17 +144,23 @@ export function App() {
       id: "store",
       label: "Store",
       items: [
-        { id: "overview", label: "Overview", href: "#overview" },
-        { id: "orders", label: "Orders", href: "#orders", badge: count(orders, "Pending") },
+        { id: "overview", label: "Overview", href: "#overview", icon: NAV_ICONS.overview },
+        {
+          id: "orders",
+          label: "Orders",
+          href: "#orders",
+          icon: NAV_ICONS.orders,
+          badge: count(orders, "Pending"),
+        },
       ],
     },
     {
       id: "team",
       label: "Team",
       items: [
-        { id: "calendar", label: "Calendar", href: "#calendar" },
-        { id: "approvals", label: "Approvals", href: "#approvals" },
-        { id: "settings", label: "Settings", href: "#settings" },
+        { id: "calendar", label: "Calendar", href: "#calendar", icon: NAV_ICONS.calendar },
+        { id: "approvals", label: "Approvals", href: "#approvals", icon: NAV_ICONS.approvals },
+        { id: "settings", label: "Settings", href: "#settings", icon: NAV_ICONS.settings },
       ],
     },
   ];
@@ -217,6 +224,7 @@ export function App() {
   return (
     <>
       <AdminShell
+        collapsible
         className={css.shell}
         headerClassName={css.header}
         sidebarClassName={css.sidebar}

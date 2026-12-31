@@ -41,3 +41,27 @@ export const icon = style({ display: "inline-flex", flex: "none" });
 export const label = style({ flex: 1, minWidth: 0, overflowWrap: "break-word" });
 
 export const badge = style({ flex: "none", fontVariantNumeric: "tabular-nums" });
+
+// 아이콘이 없는 항목의 첫 글자 — 접힌 사이드바에서만 보인다
+export const initial = style({
+  display: "none",
+  flex: "none",
+  width: "1.5em",
+  textAlign: "center",
+  fontWeight: 600,
+});
+
+// 접힌 사이드바(AdminShell 의 data-sidebar-collapsed, 넓은 화면): 아이콘만, 이름·묶음 제목·배지는 화면에서만 감춘다
+const collapsed = "[data-sidebar-collapsed]";
+const wide = "screen and (min-width: 960px)";
+const hidden = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+} as const;
+globalStyle(`${collapsed} :is(${label}, ${heading}, ${badge})`, { "@media": { [wide]: hidden } });
+globalStyle(`${collapsed} ${initial}`, { "@media": { [wide]: { display: "inline-block" } } });
+globalStyle(`${collapsed} ${link}`, { "@media": { [wide]: { justifyContent: "center" } } });
