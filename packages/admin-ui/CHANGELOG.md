@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.37.0
+
+### Minor Changes
+
+- e2326a9: DataTable takes `locale` for the language of its text sort order, such as `"sv"` where Ä comes after Z. It defaults to the browser's language, as before.
+
 ## 0.36.0
 
 ### Minor Changes
