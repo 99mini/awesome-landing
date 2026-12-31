@@ -1,5 +1,11 @@
 # @99mini/admin-ui
 
+## 0.33.0
+
+### Minor Changes
+
+- bd0c3f2: Calendar takes `onEventOpen` (like DataTable's `onRowOpen`) and `labels.empty` (like the other components) for the agenda view's empty message. The old `onEventClick` and `labels.noEvents` still work and are marked deprecated; they will be removed in 1.0.
+
 ## 0.32.1
 
 ### Patch Changes
