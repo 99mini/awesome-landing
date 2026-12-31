@@ -368,3 +368,40 @@ export const HeadingLevelFollowsThePage: Story = {
     await expect(canvas.queryByRole("heading", { level: 2 })).toBeNull();
   },
 };
+
+export const NarrowMonthShowsDots: Story = {
+  render: (args) => (
+    <div style={{ width: 360 }}>
+      <Calendar
+        label="Team calendar"
+        locale="en-US"
+        defaultMonth="2026-11"
+        events={EVENTS}
+        onEventOpen={args.onEventOpen}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    // 좁은 달력에서는 잘린 글 대신 점 — 누름 영역은 24px, 이름은 그대로
+    const release = canvas.getByRole("button", { name: /Release 0\.9/ });
+    const chip = release.closest("li")!;
+    await expect(Math.round(chip.getBoundingClientRect().width)).toBe(24);
+    await expect(getComputedStyle(chip).fontSize).toBe("0px");
+    await userEvent.click(release);
+    await expect(args.onEventOpen).toHaveBeenCalledWith(EVENTS[0]);
+  },
+};
+
+export const WideMonthKeepsTitles: Story = {
+  render: () => (
+    <div style={{ width: 900 }}>
+      <Calendar label="Team calendar" locale="en-US" defaultMonth="2026-11" events={EVENTS} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // 넓으면 지금처럼 제목이 보인다
+    const chip = within(canvasElement).getByText("Release 0.9").closest("li")!;
+    await expect(getComputedStyle(chip).fontSize).not.toBe("0px");
+  },
+};

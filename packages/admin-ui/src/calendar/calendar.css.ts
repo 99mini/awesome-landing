@@ -9,7 +9,8 @@ const focusRing = {
 } as const;
 const line = "1px solid color-mix(in oklab, CanvasText 14%, transparent)";
 
-export const root = style({ display: "grid", gap: 12, minWidth: 0 });
+// 달력 자신의 너비로 판단한다 (container query) — 좁은 카드 안에서도 같게
+export const root = style({ display: "grid", gap: 12, minWidth: 0, containerType: "inline-size" });
 
 export const header = style({
   display: "flex",
@@ -197,4 +198,33 @@ export const agendaEmpty = style({ margin: 0 });
 globalStyle(`:where(${agendaEmpty})`, {
   padding: "16px 0",
   color: "color-mix(in oklab, currentColor 72%, transparent)",
+});
+
+// 좁은 달 보기(560px 이하): 칸이 좁아 "Wi…" 처럼 잘린 글은 읽을 수 없다 — 일정마다 점 하나.
+// 24px 누름 영역 가운데 8px 점(배경을 content-box 로 자른다). 글은 크기 0 으로
+// 화면에서만 감춰 일정 버튼의 이름은 그대로 읽힌다. 자세한 것은 날을 고르면 보이는 곳(목록 보기 등)에서
+const narrow = "(max-width: 560px)";
+globalStyle(`${grid}[data-view="month"] ${events}`, {
+  "@container": { [narrow]: { display: "flex", flexWrap: "wrap", gap: 0 } },
+});
+globalStyle(`${grid}[data-view="month"] ${event}`, {
+  "@container": {
+    [narrow]: {
+      width: 24,
+      height: 24,
+      padding: 8,
+      borderRadius: "50%",
+      // 일정 색(옅은 바탕)은 점으로는 거의 안 보인다 — 글자색을 섞어 두 테마 모두에서 보이게
+      background: "color-mix(in oklab, currentColor 55%, transparent)",
+      backgroundClip: "content-box",
+      fontSize: 0,
+    },
+  },
+});
+globalStyle(`${grid}[data-view="month"] ${event} ${eventButton}`, {
+  "@container": { [narrow]: { position: "relative", height: "100%" } },
+});
+// 누름 영역은 점이 아니라 24px 칸 전체 — 버튼을 바깥 칸만큼 넓힌다
+globalStyle(`${grid}[data-view="month"] ${event} ${eventButton}::before`, {
+  "@container": { [narrow]: { content: '""', position: "absolute", inset: -8 } },
 });
