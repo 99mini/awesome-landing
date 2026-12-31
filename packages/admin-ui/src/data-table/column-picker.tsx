@@ -11,14 +11,21 @@ export interface DataTableColumnPickerLabels {
   panel: string;
 }
 
+const NONE: readonly string[] = [];
+
 const LABELS: DataTableColumnPickerLabels = { trigger: "Columns", panel: "Show columns" };
 
 export interface DataTableColumnPickerProps<Row> {
   /** The same columns as the table's */
   columns: readonly DataTableColumn<Row>[];
   /** Ids of the hidden columns; pass the same array to the table's `hiddenColumns` */
-  hidden: readonly string[];
-  onHiddenChange: (hidden: string[]) => void;
+  hiddenColumns?: readonly string[];
+  /** Called with every hidden column id when a column is shown or hidden */
+  onHiddenColumnsChange?: (hiddenColumns: string[]) => void;
+  /** @deprecated Use `hiddenColumns`, the name the table uses. Removed in 1.0 */
+  hidden?: readonly string[];
+  /** @deprecated Use `onHiddenColumnsChange`. Removed in 1.0 */
+  onHiddenChange?: (hidden: string[]) => void;
   /** Replaces the button content (`labels.trigger`) */
   trigger?: ReactNode;
   labels?: Partial<DataTableColumnPickerLabels>;
@@ -32,7 +39,9 @@ export interface DataTableColumnPickerProps<Row> {
  */
 export function DataTableColumnPicker<Row>({
   columns,
-  hidden,
+  hiddenColumns,
+  onHiddenColumnsChange,
+  hidden: legacyHidden,
   onHiddenChange,
   trigger,
   labels: labelOverrides,
@@ -40,6 +49,12 @@ export function DataTableColumnPicker<Row>({
   panelClassName,
 }: DataTableColumnPickerProps<Row>) {
   const labels = { ...LABELS, ...labelOverrides };
+  // 옛 이름(hidden·onHiddenChange)도 1.0 전까지 받는다
+  const hidden = hiddenColumns ?? legacyHidden ?? NONE;
+  const change = (next: string[]) => {
+    onHiddenColumnsChange?.(next);
+    onHiddenChange?.(next);
+  };
   const shownCount = columns.filter((c) => c.hideable === false || !hidden.includes(c.id)).length;
 
   return (
@@ -65,7 +80,7 @@ export function DataTableColumnPicker<Row>({
                     disabled={shown && shownCount === 1}
                     className={css.checkbox}
                     onChange={() =>
-                      onHiddenChange(
+                      change(
                         shown ? [...hidden, column.id] : hidden.filter((id) => id !== column.id),
                       )
                     }

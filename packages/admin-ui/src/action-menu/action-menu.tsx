@@ -29,7 +29,11 @@ export interface ActionMenuProps {
   items: readonly ActionMenuItem[];
   /** Button content (default "⋯"); the button keeps `label` as its name */
   trigger?: ReactNode;
+  /** Class of the button */
   className?: string;
+  /** Class of the menu that opens, like `panelClassName` elsewhere */
+  panelClassName?: string;
+  /** @deprecated Use `panelClassName`. Removed in 1.0 */
   menuClassName?: string;
 }
 
@@ -46,6 +50,7 @@ export function ActionMenu({
   items,
   trigger = "⋯",
   className,
+  panelClassName,
   menuClassName,
 }: ActionMenuProps) {
   const id = useId();
@@ -176,7 +181,7 @@ export function ActionMenu({
         tabIndex={-1}
         aria-label={label}
         popover="manual"
-        className={cx(css.menu, menuClassName)}
+        className={cx(css.menu, panelClassName, menuClassName)}
         onKeyDown={onMenuKey}
       >
         {items.map((item, index) => (
