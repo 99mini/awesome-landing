@@ -37,7 +37,9 @@ export interface CalendarLabels {
   week: string;
   agenda: string;
   /** Shown in the agenda view when the month has no events */
-  noEvents: string;
+  empty: string;
+  /** @deprecated Use `empty`, the name the other components use. Removed in 1.0 */
+  noEvents?: string;
   today: string;
   /** Added to a day's accessible name when it has events */
   eventCount: (count: number) => string;
@@ -54,7 +56,7 @@ const LABELS: CalendarLabels = {
   month: "Month",
   week: "Week",
   agenda: "Agenda",
-  noEvents: "No events this month.",
+  empty: "No events this month.",
   today: "Today",
   eventCount: (count) => (count === 1 ? "1 event" : `${count} events`),
   moreEvents: (count) => `${count} more`,
@@ -82,7 +84,9 @@ export interface CalendarProps<Event extends CalendarEvent = CalendarEvent> {
   defaultValue?: string;
   onValueChange?: (date: string) => void;
   events?: readonly Event[];
-  /** Makes events buttons that call this */
+  /** Makes events buttons that call this, like `onRowOpen` on DataTable */
+  onEventOpen?: (event: Event) => void;
+  /** @deprecated Use `onEventOpen`. Removed in 1.0 */
   onEventClick?: (event: Event) => void;
   /** Content of an event (its title by default) */
   renderEvent?: (event: Event) => ReactNode;
@@ -123,6 +127,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   defaultValue,
   onValueChange,
   events = NO_EVENTS,
+  onEventOpen: onEventOpenProp,
   onEventClick,
   renderEvent,
   maxEventsPerDay = 3,
@@ -135,7 +140,13 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   dayClassName,
   eventClassName,
 }: CalendarProps<Event>) {
-  const labels = { ...LABELS, ...labelOverrides };
+  // 옛 이름(labels.noEvents·onEventClick)도 1.0 전까지 받는다
+  const labels = {
+    ...LABELS,
+    ...labelOverrides,
+    empty: labelOverrides?.empty ?? labelOverrides?.noEvents ?? LABELS.empty,
+  };
+  const onEventOpen = onEventOpenProp ?? onEventClick;
   // 정하지 않으면 처음 그릴 때의 브라우저 날짜 — 렌더마다 바뀌지 않게 한 번만 읽는다
   const [browserToday] = useState(today);
   const now = todayProp ?? browserToday;
@@ -309,7 +320,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
           now={now}
           dayTitle={(date) => fullDate.format(utc(date))}
           labels={labels}
-          onEventClick={onEventClick}
+          onEventOpen={onEventOpen}
           renderEvent={renderEvent}
           eventClassName={eventClassName}
         />
@@ -379,13 +390,13 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
                                 data-ends={(event.end ?? event.date) === date || undefined}
                                 className={cx(css.event, eventClassName)}
                               >
-                                {onEventClick ? (
+                                {onEventOpen ? (
                                   <button
                                     type="button"
                                     // 지금 날의 일정만 Tab 순서에 — 날짜 다음에 온다
                                     tabIndex={date === active ? 0 : -1}
                                     className={css.eventButton}
-                                    onClick={() => onEventClick(event)}
+                                    onClick={() => onEventOpen(event)}
                                   >
                                     {renderEvent ? renderEvent(event) : <EventText event={event} />}
                                   </button>
@@ -419,7 +430,7 @@ interface AgendaProps<Event extends CalendarEvent> {
   now: string;
   dayTitle: (date: string) => string;
   labels: CalendarLabels;
-  onEventClick?: (event: Event) => void;
+  onEventOpen?: (event: Event) => void;
   renderEvent?: (event: Event) => ReactNode;
   eventClassName?: string;
 }
@@ -432,11 +443,11 @@ function Agenda<Event extends CalendarEvent>({
   now,
   dayTitle,
   labels,
-  onEventClick,
+  onEventOpen,
   renderEvent,
   eventClassName,
 }: AgendaProps<Event>) {
-  if (days.length === 0) return <p className={css.agendaEmpty}>{labels.noEvents}</p>;
+  if (days.length === 0) return <p className={css.agendaEmpty}>{labels.empty}</p>;
   return (
     <ol aria-label={label} className={css.agenda}>
       {days.map((date) => (
@@ -452,11 +463,11 @@ function Agenda<Event extends CalendarEvent>({
                 data-tone={event.tone}
                 className={cx(css.event, css.agendaEvent, eventClassName)}
               >
-                {onEventClick ? (
+                {onEventOpen ? (
                   <button
                     type="button"
                     className={css.eventButton}
-                    onClick={() => onEventClick(event)}
+                    onClick={() => onEventOpen(event)}
                   >
                     {renderEvent ? renderEvent(event) : <EventText event={event} />}
                   </button>

@@ -39,7 +39,7 @@ export function CalendarView() {
           onValueChange={setDate}
           events={EVENTS}
           eventClassName={css.event}
-          onEventClick={(event) => setDate(event.date)}
+          onEventOpen={(event) => setDate(event.date)}
         />
         <Panel
           className={css.surface}
