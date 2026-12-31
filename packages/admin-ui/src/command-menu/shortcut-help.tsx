@@ -48,6 +48,10 @@ export interface ShortcutHelpProps {
   labels?: Partial<ShortcutHelpLabels>;
   /** Class of the `<dialog>` element */
   className?: string;
+  /** Class of the panel inside the dialog, around the heading and the list */
+  panelClassName?: string;
+  /** Class of the scrolling body around the list */
+  bodyClassName?: string;
 }
 
 // 하위 명령은 묶음이 없으면 부모의 묶음을 따른다
@@ -71,6 +75,8 @@ export function ShortcutHelp({
   onOpenChange,
   labels: labelOverrides,
   className,
+  panelClassName,
+  bodyClassName,
 }: ShortcutHelpProps) {
   const labels = { ...LABELS, ...labelOverrides };
   const [open, setOpen] = useControllable(controlledOpen, defaultOpen, onOpenChange);
@@ -138,7 +144,7 @@ export function ShortcutHelp({
         if (event.target === event.currentTarget) setOpen(false);
       }}
     >
-      <div className={css.panel}>
+      <div className={cx(css.panel, panelClassName)}>
         <div className={css.head}>
           <h2 id={titleId} className={css.title}>
             {labels.title}
@@ -147,7 +153,7 @@ export function ShortcutHelp({
             {labels.close}
           </button>
         </div>
-        <div className={css.body}>{body}</div>
+        <div className={cx(css.body, bodyClassName)}>{body}</div>
       </div>
     </dialog>
   );

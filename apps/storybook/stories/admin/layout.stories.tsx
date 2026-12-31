@@ -7,10 +7,12 @@ import {
   DashboardGridItem,
   DataTable,
   MetricCard,
+  ConfirmDialog,
   Drawer,
   PageHeader,
   Panel,
   SettingsSection,
+  ShortcutHelp,
   type AdminNavSection,
   type DataTableColumn,
   navigationCommands,
@@ -498,5 +500,39 @@ export const CollapsedLinksShowTheirName: StoryObj = {
     await expect(within(nav).getByRole("link", { name: "Team" })).toHaveAttribute("title", "Team");
     await userEvent.click(canvas.getByRole("button", { name: "Expand sidebar" }));
     await expect(within(nav).getByRole("link", { name: "Team" })).not.toHaveAttribute("title");
+  },
+};
+
+export const DialogPanelClassNamesLand: StoryObj = {
+  render: () => (
+    <>
+      <Drawer open onOpenChange={() => {}} title="Drawer title" panelClassName="drawer-panel">
+        <p>Drawer body</p>
+      </Drawer>
+      <ConfirmDialog
+        open
+        onOpenChange={() => {}}
+        title="Confirm title"
+        onConfirm={() => {}}
+        panelClassName="confirm-panel"
+      />
+      <ShortcutHelp
+        shortcuts={[{ label: "Search", shortcut: "mod+k" }]}
+        hotkey={false}
+        defaultOpen
+        panelClassName="help-panel"
+        bodyClassName="help-body"
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    // 대화상자 안쪽 패널·본문에도 클래스를 줄 수 있다 — 제목을 감싼 요소에 붙는다
+    const panelOf = (name: string) =>
+      page.getByRole("heading", { name }).closest(".drawer-panel, .confirm-panel, .help-panel");
+    await expect(panelOf("Drawer title")).toHaveClass("drawer-panel");
+    await expect(panelOf("Confirm title")).toHaveClass("confirm-panel");
+    await expect(panelOf("Keyboard shortcuts")).toHaveClass("help-panel");
+    await expect(page.getByText("Search").closest(".help-body")).not.toBeNull();
   },
 };
