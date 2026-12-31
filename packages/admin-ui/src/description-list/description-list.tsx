@@ -3,15 +3,18 @@ import type { ReactNode } from "react";
 import { cx } from "../lib/cx";
 import * as css from "./description-list.css";
 
-export interface DescriptionItem {
+export interface DescriptionListItem {
   /** Defaults to the index; give one when items change order */
   id?: string;
   term: ReactNode;
   details: ReactNode;
 }
 
+/** @deprecated Use `DescriptionListItem`, named after `DescriptionList` like the other item types. Removed in 1.0 */
+export type DescriptionItem = DescriptionListItem;
+
 export interface DescriptionListProps {
-  items: readonly DescriptionItem[];
+  items: readonly DescriptionListItem[];
   /** Columns of fields (default 1) */
   columns?: number;
   className?: string;

@@ -1,6 +1,6 @@
 // 예시 데이터 — 규칙으로 만든 값이라 매번 같다 (화면 회귀·E2E 가 같은 장면을 본다).
 // 화면의 숫자(카드·차트·배지)는 모두 이 행들에서 계산한다 — 지어낸 수치를 따로 두지 않는다.
-import type { ActivityItem, CalendarEvent } from "@99mini/admin-ui";
+import type { ActivityFeedItem, CalendarEvent } from "@99mini/admin-ui";
 import type { FlowEdge, FlowNode } from "@99mini/admin-ui/flow";
 
 export type OrderStatus = "Paid" | "Pending" | "Refunded";
@@ -188,7 +188,7 @@ export const APPROVAL_DETAILS: Record<string, string> = {
 export const DEMO_NOW = "2026-12-28T18:00:00Z";
 
 /** 예시 주문에서 만든 활동 기록 — 새 것 먼저. 주문 시각은 날짜만 있어 규칙으로 시 · 분을 정한다 */
-export function initialActivity(rows: readonly Order[], limit = 24): ActivityItem[] {
+export function initialActivity(rows: readonly Order[], limit = 24): ActivityFeedItem[] {
   return rows
     .map((o, i) => {
       const hour = 8 + Math.floor(hash(i * 29) * 10);

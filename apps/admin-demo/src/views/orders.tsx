@@ -18,7 +18,7 @@ import {
   Panel,
   downloadCsv,
   toCsv,
-  type ActivityItem,
+  type ActivityFeedItem,
   type DataTableColumn,
   type DataTableSort,
   type FilterDefinition,
@@ -241,7 +241,7 @@ const VIEWS: OrderView[] = [
 interface OrdersViewProps {
   orders: readonly Order[];
   /** 활동 기록 — 펼친 행에 그 주문의 일만 보인다 */
-  activity: readonly ActivityItem[];
+  activity: readonly ActivityFeedItem[];
   onStatusChange: (ids: string[], status: OrderStatus) => void;
   /** 빈 문자열이면 메모를 지운다 */
   onNoteChange: (id: string, note: string) => void;

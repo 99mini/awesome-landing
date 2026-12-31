@@ -1,11 +1,11 @@
-import { ActivityFeed, type ActivityItem } from "@99mini/admin-ui";
+import { ActivityFeed, type ActivityFeedItem } from "@99mini/admin-ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
 // 예시 기록 — 시각이 고정이라 매번 같다 (기준 시각 NOW, 묶음은 UTC)
 const NOW = "2026-12-28T18:00:00Z";
-const ITEMS: ActivityItem[] = [
+const ITEMS: ActivityFeedItem[] = [
   {
     id: "1",
     time: "2026-12-28T16:20:00Z",
@@ -35,7 +35,7 @@ const ITEMS: ActivityItem[] = [
   },
 ];
 
-const OLDER: ActivityItem[] = [
+const OLDER: ActivityFeedItem[] = [
   { id: "5", time: "2026-12-20T08:30:00Z", actor: "Ken", action: "invited Barbara", tone: "info" },
 ];
 
