@@ -3,7 +3,7 @@ import { cx } from "../lib/cx";
 import type { StatusTone } from "../status/status-badge";
 import * as css from "./activity-feed.css";
 
-export interface ActivityItem {
+export interface ActivityFeedItem {
   /** Unique key of the item */
   id: string;
   /** When it happened, an ISO date-time such as `2026-12-28T14:05:00Z` */
@@ -17,6 +17,9 @@ export interface ActivityItem {
   /** A second line, such as a note or the amount */
   details?: ReactNode;
 }
+
+/** @deprecated Use `ActivityFeedItem`, named after `ActivityFeed` like the other item types. Removed in 1.0 */
+export type ActivityItem = ActivityFeedItem;
 
 export interface ActivityFeedLabels {
   /** Heading of today's items */
@@ -41,7 +44,7 @@ const LABELS: ActivityFeedLabels = {
 
 export interface ActivityFeedProps {
   /** Newest first */
-  items: readonly ActivityItem[];
+  items: readonly ActivityFeedItem[];
   /** "Today" is measured from this moment (default: now); pass one for stable output */
   now?: Date | string;
   /** Formats dates and times (default: the browser's) */
@@ -113,7 +116,7 @@ export function ActivityFeed({
   });
 
   // 들어온 순서(새 것 먼저)를 지키며 날짜로 묶는다
-  const groups: { key: string; items: ActivityItem[] }[] = [];
+  const groups: { key: string; items: ActivityFeedItem[] }[] = [];
   for (const item of items) {
     const key = dayKey(new Date(item.time), timeZone);
     const last = groups.at(-1);

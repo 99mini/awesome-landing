@@ -1,5 +1,5 @@
 import {
-  type ActivityItem,
+  type ActivityFeedItem,
   AdminNav,
   AdminShell,
   CommandMenu,
@@ -84,7 +84,7 @@ export function App() {
   const [view, go, visit] = useView();
   // 주문 상태는 여기서 들고 있다 — 일괄 작업이 바꾸면 개요의 숫자도 따라 바뀐다
   const [orders, setOrders] = useState<Order[]>(ORDERS);
-  const [activity, setActivity] = useState<ActivityItem[]>(() => initialActivity(ORDERS));
+  const [activity, setActivity] = useState<ActivityFeedItem[]>(() => initialActivity(ORDERS));
   // 바꾼 횟수 — 같은 렌더 안에서 두 번 바꿔도 기록 id · 시각이 겹치지 않게 ref 로 센다
   const changes = useRef(0);
 
@@ -92,7 +92,7 @@ export function App() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   // 내가 한 일을 활동 기록 맨 앞에 — 기록 시각은 데모의 "지금"에서 1분씩 뒤로
-  const record = (action: string, tone?: ActivityItem["tone"]) => {
+  const record = (action: string, tone?: ActivityFeedItem["tone"]) => {
     changes.current += 1;
     const seq = changes.current;
     const time = new Date(Date.parse(DEMO_NOW) + seq * 60_000).toISOString();

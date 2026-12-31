@@ -8,7 +8,7 @@ import {
   PageHeader,
   StatusBadge,
   Panel,
-  type ActivityItem,
+  type ActivityFeedItem,
   type DataTableColumn,
 } from "@99mini/admin-ui";
 import { useState } from "react";
@@ -59,7 +59,7 @@ const average = (rows: readonly Order[]) => {
 
 interface OverviewViewProps {
   orders: readonly Order[];
-  activity: readonly ActivityItem[];
+  activity: readonly ActivityFeedItem[];
   /** 설정의 이달 매출 목표 (달러) */
   goal: number;
   onOpenOrders: () => void;
