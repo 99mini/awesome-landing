@@ -110,6 +110,8 @@ export {
   type DateRangePreset,
   type DateRangePickerRootProps,
   type DateRangePickerFieldsProps,
+  type DateRangePickerFieldsLabels,
   type DateRangePickerPresetsProps,
   type DateRangePickerSummaryProps,
+  type DateRangePickerSummaryLabels,
 } from "./date-range-picker/date-range-picker";

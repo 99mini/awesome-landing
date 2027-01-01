@@ -709,6 +709,31 @@ export const DateRangePickerFieldsHaveFormNames: StoryObj = {
   },
 };
 
+export const DateRangePickerTextComesFromLabels: StoryObj = {
+  render: () => (
+    <>
+      <DateRangePicker.Root>
+        <DateRangePicker.Fields labels={{ start: "Von", end: "Bis" }} />
+        <DateRangePicker.Summary labels={{ empty: "Jederzeit" }} />
+      </DateRangePicker.Root>
+      {/* 옛 이름(startLabel·endLabel·emptyLabel) — 1.0 전까지 그대로 동작해야 한다 */}
+      <DateRangePicker.Root>
+        <DateRangePicker.Fields startLabel="From" endLabel="Until" />
+        <DateRangePicker.Summary emptyLabel="Whenever" />
+      </DateRangePicker.Root>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByLabelText("Von")).toBeInTheDocument();
+    await expect(canvas.getByLabelText("Bis")).toBeInTheDocument();
+    await expect(canvas.getByText("Jederzeit")).toBeInTheDocument();
+    await expect(canvas.getByLabelText("From")).toBeInTheDocument();
+    await expect(canvas.getByLabelText("Until")).toBeInTheDocument();
+    await expect(canvas.getByText("Whenever")).toBeInTheDocument();
+  },
+};
+
 export const MarqueeFollowsTheAppReducedMotionSetting: StoryObj = {
   render: () => (
     // 게임·앱 안의 "동작 줄이기" 설정 — OS 설정과 상관없이 멈춘다

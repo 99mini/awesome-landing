@@ -339,7 +339,9 @@ export function FilterBar({
                   min={filter.min}
                   max={filter.max}
                 >
-                  <DateRangePicker.Fields startLabel={labels.startDate} endLabel={labels.endDate} />
+                  <DateRangePicker.Fields
+                    labels={{ start: labels.startDate, end: labels.endDate }}
+                  />
                   {filter.presets && <DateRangePicker.Presets presets={filter.presets} />}
                 </DateRangePicker.Root>
               )}
