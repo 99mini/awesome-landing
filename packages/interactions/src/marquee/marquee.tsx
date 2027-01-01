@@ -29,6 +29,9 @@ export interface MarqueeProps {
   control?: boolean;
   /** Paused state (controlled), e.g. driven by your own button */
   paused?: boolean;
+  /** Starting state when `paused` is not given (uncontrolled, default playing) */
+  defaultPaused?: boolean;
+  /** Called when the control button pauses or resumes the band */
   onPausedChange?: (paused: boolean) => void;
   /** Text the component writes itself. Pass them to translate */
   labels?: Partial<MarqueeLabels>;
@@ -47,13 +50,14 @@ export function Marquee({
   pauseOnHover = true,
   control = false,
   paused,
+  defaultPaused = false,
   onPausedChange,
   labels,
   className,
   controlClassName,
 }: MarqueeProps) {
   const text = { ...LABELS, ...labels };
-  const [inner, setInner] = useState(false);
+  const [inner, setInner] = useState(defaultPaused);
   const stopped = paused ?? inner;
   const reduce = useReduceMotion();
 

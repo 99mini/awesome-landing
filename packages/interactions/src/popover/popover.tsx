@@ -20,6 +20,9 @@ export interface PopoverProps {
   offset?: number;
   /** Open state (controlled) */
   open?: boolean;
+  /** Starting state when `open` is not given (uncontrolled, default closed) */
+  defaultOpen?: boolean;
+  /** Called when the button, Esc, a click outside or tabbing out opens or closes it */
   onOpenChange?: (open: boolean) => void;
   className?: string;
   panelClassName?: string;
@@ -36,13 +39,14 @@ export function Popover({
   placement = "bottom",
   offset = 8,
   open: controlled,
+  defaultOpen = false,
   onOpenChange,
   className,
   panelClassName,
 }: PopoverProps) {
   const id = useId();
   const reduce = useReduceMotion();
-  const [inner, setInner] = useState(false);
+  const [inner, setInner] = useState(defaultOpen);
   const open = controlled ?? inner;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDialogElement>(null);

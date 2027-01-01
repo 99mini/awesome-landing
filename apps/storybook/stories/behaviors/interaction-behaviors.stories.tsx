@@ -236,6 +236,24 @@ export const PopoverTakesAndReturnsFocus: StoryObj = {
   },
 };
 
+export const PopoverStartsOpenWithDefaultOpen: StoryObj = {
+  render: () => (
+    <Popover label="Options" trigger="Options" defaultOpen>
+      <button type="button">Rename</button>
+    </Popover>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole("button", { name: "Options" });
+    // 처음부터 열려 있고, 그다음은 스스로 상태를 가진다 (uncontrolled)
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => expect(canvas.getByRole("dialog", { name: "Options" })).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("dialog", { name: "Options" })).toBeNull());
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
 export const PopoverFadesOutBeforeLeaving: StoryObj = {
   render: () => (
     <Popover label="Options" trigger="Options">
@@ -561,6 +579,24 @@ export const MarqueePausesWithItsButtonAndFocus: StoryObj = {
     // 안의 링크에 포커스가 가도 멈춘다 (키보드로 읽는 동안)
     canvas.getAllByRole("link", { name: "One" })[0]!.focus();
     await expect(state()).toBe("paused");
+  },
+};
+
+export const MarqueeStartsPausedWithDefaultPaused: StoryObj = {
+  render: () => (
+    <Marquee control defaultPaused duration={4}>
+      <span>One</span>
+      <span>Two</span>
+    </Marquee>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const track = canvasElement.querySelector<HTMLElement>("[aria-hidden]")!.parentElement!;
+    const state = () => getComputedStyle(track).animationPlayState;
+    // 멈춘 채 시작하고, 버튼이 다시 흐르게 한다
+    await expect(state()).toBe("paused");
+    await userEvent.click(canvas.getByRole("button", { name: "Resume scrolling" }));
+    await expect(state()).toBe("running");
   },
 };
 
