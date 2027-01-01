@@ -1,5 +1,5 @@
 import { m, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import * as css from "./compare-slider.css";
 import { useReduceMotion } from "../lib/reduced-motion";
@@ -15,7 +15,13 @@ export interface CompareSliderProps {
   after: ReactNode;
   /** Accessible name of the handle */
   label?: string;
-  /** Starting position 0 to 100 (%), read once on mount */
+  /** Divider position 0 to 100 (%) (controlled) */
+  value?: number;
+  /** Starting position when `value` is not given (uncontrolled, 50) */
+  defaultValue?: number;
+  /** Called with the new position while dragging and on each key press */
+  onValueChange?: (value: number) => void;
+  /** @deprecated Use `defaultValue`, like the other components. Removed in 1.0 */
   initial?: number;
   /** How far one arrow key press moves (%) */
   step?: number;
@@ -36,14 +42,18 @@ export function CompareSlider({
   before,
   after,
   label = "Divider position",
-  initial = 50,
+  value: controlled,
+  defaultValue,
+  onValueChange,
+  initial,
   step = 5,
   className,
   handleClassName,
 }: CompareSliderProps) {
   const reduce = useReduceMotion();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState(clamp(initial));
+  const [inner, setInner] = useState(() => clamp(defaultValue ?? initial ?? 50));
+  const position = controlled === undefined ? inner : clamp(controlled);
   const target = useMotionValue(position);
   // 키보드로 한 칸씩 옮길 때 부드럽게. 드래그는 손가락을 바로 따라가도록 jump 한다
   const smooth = useSpring(target, { stiffness: 700, damping: 60 });
@@ -52,9 +62,15 @@ export function CompareSlider({
   // 덮개 전체를 자기 폭의 p% 만큼 옮긴다 — 선은 덮개의 왼쪽 끝에 있다
   const x = useTransform(value, (p) => `${p}%`);
 
+  // 바깥에서 정한 위치로 — 끌거나 키로 옮긴 값이 돌아온 경우는 이미 그 자리다
+  useEffect(() => {
+    if (controlled !== undefined) target.set(clamp(controlled));
+  }, [controlled, target]);
+
   function move(next: number, jump: boolean) {
     const p = clamp(next);
-    setPosition(p);
+    if (controlled === undefined) setInner(p);
+    onValueChange?.(p);
     target.set(p);
     if (jump) smooth.jump(p);
   }
