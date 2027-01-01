@@ -35,12 +35,15 @@ export interface MorphModalProps {
    * false: covers the whole screen
    */
   contained?: boolean;
+  /** Class of the card (the button that opens it) */
   className?: string;
+  /** Class of the open panel */
   panelClassName?: string;
   /** The layer behind the panel. Full-screen panels render at the end of body, so color it with this */
   backdropClassName?: string;
   /** Text the component writes itself. Pass them to translate */
   labels?: Partial<MorphModalLabels>;
+  /** Class of the close button */
   closeClassName?: string;
 }
 
