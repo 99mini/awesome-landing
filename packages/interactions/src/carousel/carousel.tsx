@@ -32,6 +32,12 @@ export interface CarouselProps {
   items: readonly CarouselItem[];
   /** Accessible name of the carousel */
   label: string;
+  /** Id of the slide at the start of the row (controlled); setting it scrolls there */
+  value?: string;
+  /** Slide to start at when `value` is not given (uncontrolled, default the first) */
+  defaultValue?: string;
+  /** Called with the id of the slide at the start of the row whenever it changes, also for slides passed while scrolling */
+  onValueChange?: (value: string) => void;
   /** Text the component writes itself. Pass them to translate */
   labels?: Partial<CarouselLabels>;
   /** Class of the root `<section>` */
@@ -53,6 +59,9 @@ export interface CarouselProps {
 export function Carousel({
   items,
   label,
+  value,
+  defaultValue,
+  onValueChange,
   labels,
   className,
   trackClassName,
@@ -66,6 +75,15 @@ export function Carousel({
   const rootRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
+  const indexRef = useRef(index);
+  useEffect(() => {
+    indexRef.current = index;
+  });
+  // 스크롤 처리기는 한 번 붙는다 — 그 안에서 최신 items·onValueChange 를 쓴다
+  const latest = useRef({ items, onValueChange });
+  useEffect(() => {
+    latest.current = { items, onValueChange };
+  });
   const { scrollXProgress } = useScroll({ container: trackRef });
   const count = items.length;
 
@@ -86,7 +104,13 @@ export function Carousel({
         }
         // 끝까지 밀었으면 마지막 슬라이드 (여러 장이 한 화면에 보일 때)
         if (left + track.clientWidth >= track.scrollWidth - 2) nearest = slides.length - 1;
-        setIndex(nearest);
+        setIndex((current) => {
+          if (current !== nearest) {
+            const item = latest.current.items[nearest];
+            if (item) latest.current.onValueChange?.(item.id);
+          }
+          return nearest;
+        });
       });
     };
     track.addEventListener("scroll", onScroll, { passive: true });
@@ -124,6 +148,25 @@ export function Carousel({
     if (!track || !slide) return;
     track.scrollTo({ left: slide.offsetLeft, behavior: reduce ? "instant" : "smooth" });
   }
+
+  // 바깥에서 정한 슬라이드로 — 손으로 밀어 같은 값이 돌아온 경우는 이미 그 자리다
+  const wanted = value === undefined ? -1 : items.findIndex((item) => item.id === value);
+  const goTo = useRef(go);
+  useEffect(() => {
+    goTo.current = go;
+  });
+  useEffect(() => {
+    if (wanted >= 0 && wanted !== indexRef.current) goTo.current(wanted);
+  }, [wanted]);
+
+  // 처음 위치 — 애니메이션 없이 그 자리에서 시작한다
+  const initial = useRef(value === undefined ? defaultValue : undefined);
+  useEffect(() => {
+    const track = trackRef.current;
+    const at = latest.current.items.findIndex((item) => item.id === initial.current);
+    const slide = track?.children[at] as HTMLElement | undefined;
+    if (track && slide) track.scrollTo({ left: slide.offsetLeft, behavior: "instant" });
+  }, []);
 
   return (
     <section

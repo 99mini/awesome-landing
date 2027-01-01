@@ -252,6 +252,66 @@ export const CarouselButtonsMoveOneSlide: StoryObj = {
   },
 };
 
+const SLIDES = ["One", "Two", "Three"].map((n) => ({
+  id: n,
+  content: <div style={{ height: 80 }}>{n}</div>,
+}));
+
+export const CarouselStartsAtDefaultValue: StoryObj = {
+  render: () => (
+    <div style={{ width: 320 }}>
+      <Carousel label="Photos" items={SLIDES} defaultValue="Three" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 마지막 슬라이드에서 시작한다
+    await waitFor(() => expect(canvas.getByText("3 of 3", { selector: "p" })).toBeInTheDocument());
+    await expect(canvas.getByRole("button", { name: "Next slide" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  },
+};
+
+function ControlledCarousel({ onValueChange }: { onValueChange: (value: string) => void }) {
+  const [slide, setSlide] = useState("One");
+  return (
+    <div style={{ width: 320 }}>
+      <output>{slide}</output>
+      <button type="button" onClick={() => setSlide("Three")}>
+        Jump to three
+      </button>
+      <Carousel
+        label="Photos"
+        items={SLIDES}
+        value={slide}
+        onValueChange={(next) => {
+          setSlide(next);
+          onValueChange(next);
+        }}
+      />
+    </div>
+  );
+}
+
+export const CarouselFollowsAControlledValue: StoryObj<{
+  onValueChange: (value: string) => void;
+}> = {
+  args: { onValueChange: fn() },
+  render: (args) => <ControlledCarousel {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    // 바깥 값이 스크롤을 옮긴다
+    await userEvent.click(canvas.getByRole("button", { name: "Jump to three" }));
+    await waitFor(() => expect(canvas.getByText("3 of 3", { selector: "p" })).toBeInTheDocument());
+    // 버튼으로 옮기면 바깥에 알린다
+    await userEvent.click(canvas.getByRole("button", { name: "Previous slide" }));
+    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith("Two"));
+    await expect(canvas.getByRole("status")).toHaveTextContent("Two");
+  },
+};
+
 export const TooltipDescribesOnFocusAndHidesOnEscape: StoryObj = {
   render: () => (
     <Tooltip content="Copy link">
