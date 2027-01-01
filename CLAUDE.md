@@ -30,6 +30,8 @@
   (ruleset 우회 배포 키 `RELEASE_DEPLOY_KEY` 로 푸시) 정식(latest · 태그 · GitHub Release,
   본문에 직전 정식 태그부터의 PR 목록)으로 낸다 — PR 끼리 version 이 충돌하지 않는다. 그 밖에 패키지를 바꾼 병합은 바뀐 패키지만 canary.
   태그는 interactions `v<버전>`, admin-ui `admin-ui-v<버전>`. 새 패키지의 첫 버전은 손으로 낸다 (README 의 npm 배포 — Trusted Publisher 는 있는 패키지에만 등록된다).
+  admin-ui 는 1.0 이후 semver — 공개 이름 · 타입 · CSS 변수를 지우거나 바꾸기, 필수 props 추가, 기본 동작 변경은 major 다.
+  이름은 바로 바꾸지 않는다: 새 이름을 더하고 옛 이름은 `@deprecated … Removed in <다음 major>` 로 남겨 minor 로 내고, 다음 major 에서 지운다 (README 의 npm 배포).
   공개 규칙: props 타입은 `<Name>Props` 로 export, 문서 주석(`/** */`)은 영어(타입 선언에 실려 npm 사용자에게 보인다, `//` 는 한국어 가능).
   `label` 은 인스턴스의 접근성 이름, 컴포넌트가 스스로 쓰는 문구(버튼 이름·자리표시·안내)는 `labels?: Partial<<Name>Labels>` 하나로 받고 영어 기본값을 둔다.
   `examples/tailwind` 가 vanilla-extract 없이 dist 를 Tailwind v4 로 쓰는 것을 E2E 로 확인한다 (interactions 는 `index.html` ·
