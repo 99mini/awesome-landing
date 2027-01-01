@@ -17,6 +17,7 @@ import {
   PhotoViewer,
   SevenSegment,
   SwipeCards,
+  StickyStory,
   TextScramble,
   Select,
   Combobox,
@@ -1283,5 +1284,46 @@ export const CompareSliderStartsAtDefaultValue: StoryObj = {
       "aria-valuenow",
       "70",
     );
+  },
+};
+
+function Story({ onStepChange }: { onStepChange: (step: number) => void }) {
+  const box = useRef<HTMLElement>(null);
+  return (
+    // 스크롤 상자는 키보드로도 닿아야 한다 (axe scrollable-region-focusable)
+    <section
+      ref={box}
+      data-testid="scroller"
+      aria-label="Story"
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      style={{ height: 300, overflowY: "auto" }}
+    >
+      <StickyStory
+        container={box}
+        steps={["Plan", "Build", "Ship"].map((step) => (
+          <p key={step} style={{ height: 300, margin: 0 }}>
+            {step}
+          </p>
+        ))}
+        renderVisual={(active) => <p>Step {active + 1}</p>}
+        onStepChange={onStepChange}
+      />
+    </section>
+  );
+}
+
+export const StickyStoryReportsTheStep: StoryObj<{ onStepChange: (step: number) => void }> = {
+  args: { onStepChange: fn() },
+  render: (args) => <Story {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const scroller = canvas.getByTestId("scroller");
+    // 마지막 단계까지 스크롤하면 바뀐 단계를 알린다
+    scroller.scrollTo({ top: scroller.scrollHeight });
+    await waitFor(() => expect(args.onStepChange).toHaveBeenLastCalledWith(2));
+    await expect(canvas.getByText("Step 3")).toBeInTheDocument();
+    // 처음 단계(0)에서는 알리지 않는다 — 바뀔 때만
+    await expect(args.onStepChange).not.toHaveBeenCalledWith(0);
   },
 };
