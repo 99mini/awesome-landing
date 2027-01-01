@@ -1,4 +1,5 @@
 import {
+  Accordion,
   BottomSheet,
   SegmentedControl,
   ScrollProgress,
@@ -841,5 +842,65 @@ export const SelectGroupsMoveAsOneList: StoryObj = {
     await userEvent.tab();
     await userEvent.keyboard("{ArrowDown}");
     await expect(canvas.getByRole("option", { name: "Archived" })).toHaveFocus();
+  },
+};
+
+const FAQ = [
+  { id: "ship", title: "Shipping", content: <p>Ships in two days.</p> },
+  { id: "return", title: "Returns", content: <p>Free returns for 30 days.</p> },
+];
+
+export const AccordionStartsWithDefaultValue: StoryObj = {
+  render: () => <Accordion items={FAQ} defaultValue={["return"]} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const returns = canvas.getByRole("button", { name: "Returns" });
+    await expect(returns).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByText("Free returns for 30 days.")).toBeVisible();
+    // 한 번에 하나 — 다른 항목을 열면 닫힌다
+    await userEvent.click(canvas.getByRole("button", { name: "Shipping" }));
+    await expect(returns).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+function ControlledFaq({ onValueChange }: { onValueChange: (value: string[]) => void }) {
+  const [open, setOpen] = useState<string[]>([]);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(["ship", "return"])}>
+        Expand all
+      </button>
+      <Accordion
+        items={FAQ}
+        multiple
+        value={open}
+        onValueChange={(next) => {
+          setOpen(next);
+          onValueChange(next);
+        }}
+      />
+    </>
+  );
+}
+
+export const AccordionFollowsAControlledValue: StoryObj<{
+  onValueChange: (value: string[]) => void;
+}> = {
+  args: { onValueChange: fn() },
+  render: (args) => <ControlledFaq {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    // 바깥 상태로 모두 연다
+    await userEvent.click(canvas.getByRole("button", { name: "Expand all" }));
+    await expect(canvas.getByRole("button", { name: "Shipping" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await expect(canvas.getByRole("button", { name: "Returns" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Shipping" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["return"]);
   },
 };
