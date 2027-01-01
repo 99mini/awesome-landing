@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+
+### Minor Changes
+
+- 0a21ba2: `Carousel` takes `value` / `defaultValue` / `onValueChange` with the id of the slide at the start of the row: start somewhere other than the first slide, jump to one from outside, or keep the position.
+
 ## 0.16.0
 
 ### Minor Changes
