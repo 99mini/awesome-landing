@@ -98,6 +98,60 @@ export const MorphModalOpensAndRestoresFocus: StoryObj = {
   },
 };
 
+function ControlledMorphModal({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Show details
+      </button>
+      <MorphModal
+        label="Details"
+        preview={<span>Open details</span>}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          onOpenChange(next);
+        }}
+      >
+        <p>Panel content</p>
+      </MorphModal>
+    </>
+  );
+}
+
+export const MorphModalFollowsAControlledOpen: StoryObj<{
+  onOpenChange: (open: boolean) => void;
+}> = {
+  args: { onOpenChange: fn() },
+  render: (args) => <ControlledMorphModal {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    // 카드가 아닌 바깥 버튼이 연다
+    await userEvent.click(canvas.getByRole("button", { name: "Show details" }));
+    await expect(canvas.getByRole("dialog", { name: "Details" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus());
+    // Esc 는 바깥 상태에 닫으라고 알린다
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull(), { timeout: 3000 });
+  },
+};
+
+export const MorphModalStartsOpenWithDefaultOpen: StoryObj = {
+  render: () => (
+    <MorphModal label="Details" preview={<span>Open details</span>} defaultOpen contained>
+      <p>Panel content</p>
+    </MorphModal>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("dialog", { name: "Details" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull(), { timeout: 3000 });
+  },
+};
+
 const photos = ["Dawn", "Noon", "Night"].map((label) => ({
   id: label,
   label,
