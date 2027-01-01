@@ -9,6 +9,10 @@ const meta = {
 
 export default meta;
 
+/** i 번째 이름 칸의 상자 */
+const termBox = (terms: HTMLElement[], i: number) =>
+  (terms[i] as HTMLElement).getBoundingClientRect();
+
 // 예시 데이터 — 고정된 값
 const ITEMS = [
   { id: "customer", term: "Customer", details: "Grace Kim" },
@@ -32,7 +36,7 @@ export const NamesAndValues: StoryObj = {
     ]);
     await expect(values[0]).toHaveTextContent("Grace Kim");
     // 기본은 한 열 — 항목이 위아래로 쌓인다
-    const [a, b] = terms.map((t) => t.getBoundingClientRect());
+    const [a, b] = [termBox(terms, 0), termBox(terms, 1)];
     await expect(b.top).toBeGreaterThan(a.bottom);
     await expect(b.left).toBe(a.left);
   },
@@ -42,7 +46,7 @@ export const Columns: StoryObj = {
   render: () => <DescriptionList items={ITEMS} columns={2} />,
   play: async ({ canvasElement }) => {
     const terms = within(canvasElement).getAllByRole("term");
-    const [a, b, c] = terms.map((t) => t.getBoundingClientRect());
+    const [a, b, c] = [termBox(terms, 0), termBox(terms, 1), termBox(terms, 2)];
     // 두 열: 둘째 항목은 같은 줄 오른쪽, 셋째는 다음 줄 왼쪽
     await expect(b.top).toBe(a.top);
     await expect(b.left).toBeGreaterThan(a.right);
@@ -67,10 +71,9 @@ export const LongValuesWrap: StoryObj = {
     const list = canvasElement.querySelector("dl") as HTMLElement;
     // 칸 안에서 줄바꿈해 목록 밖으로 넘치지 않는다
     await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
-    for (const value of within(list).getAllByRole("definition")) {
-      await expect(value.getBoundingClientRect().right).toBeLessThanOrEqual(
-        list.getBoundingClientRect().right + 0.5,
-      );
-    }
+    const rights = within(list)
+      .getAllByRole("definition")
+      .map((value) => value.getBoundingClientRect().right);
+    await expect(Math.max(...rights)).toBeLessThanOrEqual(list.getBoundingClientRect().right + 0.5);
   },
 };
