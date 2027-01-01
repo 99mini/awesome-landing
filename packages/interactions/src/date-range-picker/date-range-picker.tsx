@@ -10,7 +10,9 @@ import { cx } from "../lib/cx";
 import * as css from "./date-range-picker.css";
 
 export interface DateRange {
+  /** First day as `YYYY-MM-DD`, or undefined for an open start */
   start?: string;
+  /** Last day as `YYYY-MM-DD`, or undefined for an open end */
   end?: string;
 }
 
@@ -35,14 +37,21 @@ function useDateRangePicker() {
 }
 
 export interface DateRangePickerRootProps {
+  /** The chosen range (controlled) */
   value?: DateRange;
+  /** Starting range when `value` is not given (uncontrolled, default empty) */
   defaultValue?: DateRange;
+  /** Called with the new range when a field or a preset changes it */
   onValueChange?: (value: DateRange) => void;
+  /** Earliest day that can be chosen (`YYYY-MM-DD`) */
   min?: string;
+  /** Latest day that can be chosen (`YYYY-MM-DD`) */
   max?: string;
   /** Turns off the date fields and the presets, and leaves the dates out of form submission */
   disabled?: boolean;
+  /** The parts: `DateRangePicker.Fields`, `.Presets` and `.Summary` */
   children: ReactNode;
+  /** Class of the root element */
   className?: string;
 }
 
@@ -103,6 +112,7 @@ export interface DateRangePickerFieldsProps {
   startName?: string;
   /** Form field name of the end date (submitted as `YYYY-MM-DD`, or empty) */
   endName?: string;
+  /** Class of the box around the two fields */
   className?: string;
 }
 
@@ -151,13 +161,18 @@ export function DateRangePickerFields({
 }
 
 export interface DateRangePreset {
+  /** Unique among the presets */
   id: string;
+  /** Text of the preset button */
   label: string;
+  /** The range it sets, or a function that works it out when pressed (such as the last 7 days from today) */
   range: DateRange | (() => DateRange);
 }
 
 export interface DateRangePickerPresetsProps {
+  /** Buttons in order */
   presets: readonly DateRangePreset[];
+  /** Class of the box around the buttons */
   className?: string;
 }
 
@@ -194,6 +209,7 @@ export interface DateRangePickerSummaryProps {
   emptyLabel?: string;
   /** Between the two dates (" – ") */
   separator?: string;
+  /** Class of the `<span>` */
   className?: string;
 }
 

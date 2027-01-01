@@ -5,9 +5,13 @@ import * as css from "./tabs.css";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface TabsItem {
+  /** Unique among the tabs; also what `value` holds */
   id: string;
+  /** Content of the tab */
   label: ReactNode;
+  /** Panel shown while the tab is selected */
   content: ReactNode;
+  /** Shown but cannot be selected */
   disabled?: boolean;
 }
 
@@ -15,6 +19,7 @@ export interface TabsItem {
 export type TabItem = TabsItem;
 
 export interface TabsProps {
+  /** Tabs in order */
   items: readonly TabsItem[];
   /** Accessible name of the tab list */
   label: string;
@@ -22,17 +27,21 @@ export interface TabsProps {
   value?: string;
   /** Initially selected tab id (uncontrolled). Defaults to the first enabled tab */
   defaultValue?: string;
+  /** Called with the id of the tab selected */
   onValueChange?: (id: string) => void;
   /** Arrow keys follow the orientation: ←/→ for horizontal, ↑/↓ for vertical */
   orientation?: "horizontal" | "vertical";
   /** Time for the indicator to slide (s) */
   duration?: number;
+  /** Class of the root element */
   className?: string;
+  /** Class of the tab list */
   listClassName?: string;
   /** Style the selected tab with `[aria-selected="true"]` */
   tabClassName?: string;
   /** The sliding marker under the selected tab */
   indicatorClassName?: string;
+  /** Class of the panel */
   panelClassName?: string;
 }
 

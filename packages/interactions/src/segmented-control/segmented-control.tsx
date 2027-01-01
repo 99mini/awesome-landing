@@ -5,8 +5,11 @@ import * as css from "./segmented-control.css";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface SegmentedControlOption {
+  /** Value chosen with this option */
   value: string;
+  /** Content of the option */
   label: ReactNode;
+  /** Shown but cannot be chosen */
   disabled?: boolean;
 }
 
@@ -14,6 +17,7 @@ export interface SegmentedControlOption {
 export type SegmentedOption = SegmentedControlOption;
 
 export interface SegmentedControlProps {
+  /** Options in order */
   options: readonly SegmentedControlOption[];
   /** Accessible name of the group */
   label: string;
@@ -21,11 +25,13 @@ export interface SegmentedControlProps {
   value?: string;
   /** Initially selected value (uncontrolled). Defaults to the first enabled option */
   defaultValue?: string;
+  /** Called with the value chosen */
   onValueChange?: (value: string) => void;
   /** Form field name; the selected value is submitted with the form */
   name?: string;
   /** Time for the selection to slide (s) */
   duration?: number;
+  /** Class of the `<fieldset>` */
   className?: string;
   /** Each option. Style the selected one with `:has(:checked)` or `[data-checked]` */
   optionClassName?: string;
