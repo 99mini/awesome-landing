@@ -47,6 +47,10 @@ export interface SelectRootProps {
   className?: string;
 }
 
+/**
+ * A listbox of options that stays on the page. ↑/↓, Home and End move between options, and typing
+ * jumps to the next option that starts with the typed letters. Space or Enter chooses.
+ */
 export function SelectRoot({
   value: controlled,
   defaultValue,
@@ -108,6 +112,33 @@ export function SelectRoot({
     options[index]?.focus();
   };
 
+  // 글자를 치면 그 글자로 시작하는 다음 옵션으로 (listbox 의 typeahead). 0.5초 안에 이어 치면 이어서 찾는다
+  const typed = useRef({ text: "", at: 0 });
+  const typeahead = (event: KeyboardEvent<HTMLDivElement>) => {
+    const key = event.key;
+    if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const now = event.timeStamp;
+    const text = (now - typed.current.at < 500 ? typed.current.text : "") + key.toLowerCase();
+    typed.current = { text, at: now };
+    // 빈칸은 이어 치는 중일 때만 글자다 — 처음이면 옵션을 고르는 키로 둔다
+    if (text === " ") return;
+    const options = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>(ENABLED_OPTION) ?? [],
+    );
+    const current = options.indexOf(document.activeElement as HTMLElement);
+    // 같은 글자를 거듭 치면 그 글자로 시작하는 옵션들을 돌아간다
+    const repeated = [...text].every((c) => c === text[0]);
+    const needle = repeated ? text[0]! : text;
+    const start = repeated || current < 0 ? current + 1 : current;
+    const ordered = [...options.slice(start), ...options.slice(0, start)];
+    const match = ordered.find((option) =>
+      (option.textContent ?? "").trim().toLowerCase().startsWith(needle),
+    );
+    if (!match) return;
+    event.preventDefault();
+    match.focus();
+  };
+
   return (
     <SelectContext.Provider value={context}>
       {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- 포커스는 옵션이 roving tabindex 로 받는다 */}
@@ -122,6 +153,7 @@ export function SelectRoot({
           if (event.key === "ArrowUp") focusOption(event, "previous");
           if (event.key === "Home") focusOption(event, "first");
           if (event.key === "End") focusOption(event, "last");
+          typeahead(event);
         }}
       >
         {children}

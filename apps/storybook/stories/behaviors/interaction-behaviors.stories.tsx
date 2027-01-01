@@ -1327,3 +1327,32 @@ export const StickyStoryReportsTheStep: StoryObj<{ onStepChange: (step: number) 
     await expect(args.onStepChange).not.toHaveBeenCalledWith(0);
   },
 };
+
+export const SelectJumpsToTypedLetters: StoryObj = {
+  render: () => (
+    <Select.Root label="Fruit">
+      <Select.Option value="apple">Apple</Select.Option>
+      <Select.Option value="banana">Banana</Select.Option>
+      <Select.Option value="blueberry">Blueberry</Select.Option>
+      <Select.Option value="cherry">Cherry</Select.Option>
+    </Select.Root>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const option = (name: string) => canvas.getByRole("option", { name });
+    option("Apple").focus();
+    // 한 글자: 그 글자로 시작하는 다음 옵션, 거듭 치면 돌아간다
+    await userEvent.keyboard("b");
+    await expect(option("Banana")).toHaveFocus();
+    await userEvent.keyboard("b");
+    await expect(option("Blueberry")).toHaveFocus();
+    await userEvent.keyboard("b");
+    await expect(option("Banana")).toHaveFocus();
+    // 이어 친 글자는 합쳐서 찾는다
+    await new Promise((done) => setTimeout(done, 600));
+    await userEvent.keyboard("blu");
+    await expect(option("Blueberry")).toHaveFocus();
+    // 포커스만 옮기고 고르지는 않는다
+    await expect(option("Blueberry")).toHaveAttribute("aria-selected", "false");
+  },
+};
