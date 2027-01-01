@@ -966,6 +966,23 @@ export const AccordionStartsWithDefaultValue: StoryObj = {
   },
 };
 
+export const AccordionHeadingLevelFollowsThePage: StoryObj = {
+  render: () => (
+    <>
+      <h2>Help</h2>
+      <Accordion items={FAQ} headingLevel={3} />
+      <h3>Orders</h3>
+      <Accordion items={FAQ.map((item) => ({ ...item, id: `o-${item.id}` }))} headingLevel={4} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // 제목 안의 버튼이 이름을 준다 — 수준만 바뀐다
+    await expect(canvas.getAllByRole("heading", { level: 3, name: "Shipping" })).toHaveLength(1);
+    await expect(canvas.getAllByRole("heading", { level: 4, name: "Shipping" })).toHaveLength(1);
+  },
+};
+
 function ControlledFaq({ onValueChange }: { onValueChange: (value: string[]) => void }) {
   const [open, setOpen] = useState<string[]>([]);
   return (

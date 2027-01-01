@@ -1,5 +1,5 @@
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
-import { useId, useState, type ReactNode } from "react";
+import { createElement, useId, useState, type ReactNode } from "react";
 import { cx } from "../lib/cx";
 import * as css from "./accordion.css";
 import { useReduceMotion } from "../lib/reduced-motion";
@@ -26,6 +26,8 @@ export interface AccordionProps {
   onValueChange?: (value: string[]) => void;
   /** Open and close duration (s) */
   duration?: number;
+  /** Level of each item's heading, to fit the page's outline (3) */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
   /** Class of the root element */
   className?: string;
   /** Class of each item (heading and panel) */
@@ -49,6 +51,7 @@ export function Accordion({
   defaultValue = NONE,
   onValueChange,
   duration = 0.3,
+  headingLevel = 3,
   className,
   itemClassName,
   triggerClassName,
@@ -84,7 +87,9 @@ export function Accordion({
               transition={transition}
               className={cx(css.item, itemClassName)}
             >
-              <h3 className={css.heading}>
+              {createElement(
+                `h${headingLevel}`,
+                { className: css.heading },
                 <button
                   type="button"
                   id={triggerId}
@@ -108,8 +113,8 @@ export function Accordion({
                   >
                     <path d="M8 3v10M3 8h10" />
                   </m.svg>
-                </button>
-              </h3>
+                </button>,
+              )}
               {/* popLayout: 닫히는 패널이 페이드하는 동안 자리를 차지하지 않는다 — 열리는 패널과
                   잠깐 둘 다 자리를 잡아 아래 항목이 밀렸다가 튀어 오르던 문제 */}
               <AnimatePresence initial={false} mode="popLayout">
