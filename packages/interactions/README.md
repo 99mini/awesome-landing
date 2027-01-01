@@ -95,6 +95,7 @@ These still work in 0.x and show as deprecated in your editor. Switch to the new
 | `DateRangePicker.Summary` | `emptyLabel`                 | `labels={{ empty }}`                            |
 | Types                     | `TabItem`, `SegmentedOption` | `TabsItem`, `SegmentedControlOption`            |
 | `BottomSheet`             | `initialSnap`                | `defaultSnap` (like the other `default*` props) |
+| `CompareSlider`           | `initial`                    | `defaultValue` (with `value` / `onValueChange`) |
 
 If you pass both, the new one is used.
 

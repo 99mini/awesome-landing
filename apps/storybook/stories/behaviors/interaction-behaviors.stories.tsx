@@ -5,6 +5,7 @@ import {
   ScrollProgress,
   Marquee,
   CommandPalette,
+  CompareSlider,
   ToastStack,
   type Toast,
   Carousel,
@@ -1217,5 +1218,67 @@ export const SwipeCardsThrowWithTheArrowKeys: StoryObj<{
     await waitFor(() => expect(canvas.getByText("Grace").parentElement).toHaveFocus());
     await userEvent.keyboard("{ArrowLeft}");
     await expect(args.onSwipe).toHaveBeenLastCalledWith("Grace", "left");
+function ControlledCompare({ onValueChange }: { onValueChange: (value: number) => void }) {
+  const [at, setAt] = useState(30);
+  return (
+    <div style={{ width: 320 }}>
+      <output>{at}</output>
+      <button type="button" onClick={() => setAt(80)}>
+        Show more before
+      </button>
+      <CompareSlider
+        before={<div style={{ height: 80 }}>Before</div>}
+        after={<div style={{ height: 80 }}>After</div>}
+        value={at}
+        onValueChange={(next) => {
+          setAt(next);
+          onValueChange(next);
+        }}
+      />
+    </div>
+  );
+}
+
+export const CompareSliderFollowsAControlledValue: StoryObj<{
+  onValueChange: (value: number) => void;
+}> = {
+  args: { onValueChange: fn() },
+  render: (args) => <ControlledCompare {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole("slider", { name: "Divider position" });
+    await expect(handle).toHaveAttribute("aria-valuenow", "30");
+    await userEvent.click(canvas.getByRole("button", { name: "Show more before" }));
+    await expect(handle).toHaveAttribute("aria-valuenow", "80");
+    handle.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(75);
+    await expect(canvas.getByRole("status")).toHaveTextContent("75");
+  },
+};
+
+export const CompareSliderStartsAtDefaultValue: StoryObj = {
+  render: () => (
+    <div style={{ width: 320 }}>
+      <CompareSlider
+        label="New"
+        before={<div>Before</div>}
+        after={<div>After</div>}
+        defaultValue={20}
+      />
+      {/* 옛 이름(initial) — 1.0 전까지 그대로 동작해야 한다 */}
+      <CompareSlider label="Old" before={<div>Before</div>} after={<div>After</div>} initial={70} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("slider", { name: "New" })).toHaveAttribute(
+      "aria-valuenow",
+      "20",
+    );
+    await expect(canvas.getByRole("slider", { name: "Old" })).toHaveAttribute(
+      "aria-valuenow",
+      "70",
+    );
   },
 };
