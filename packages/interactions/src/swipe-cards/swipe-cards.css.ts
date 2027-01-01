@@ -13,5 +13,6 @@ export const card = style({
   userSelect: "none",
   selectors: {
     "&:active": { cursor: "grabbing" },
+    "&:focus-visible": { outline: "2px solid currentColor", outlineOffset: 2 },
   },
 });

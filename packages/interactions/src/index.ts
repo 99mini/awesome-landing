@@ -53,7 +53,12 @@ export {
 export { SevenSegment, type SevenSegmentProps } from "./seven-segment/seven-segment";
 export { SplitText, type SplitTextProps } from "./split-text/split-text";
 export { StickyStory, type StickyStoryProps } from "./sticky-story/sticky-story";
-export { SwipeCards, type SwipeCardsProps, type SwipeDirection } from "./swipe-cards/swipe-cards";
+export {
+  SwipeCards,
+  type SwipeCardsLabels,
+  type SwipeCardsProps,
+  type SwipeDirection,
+} from "./swipe-cards/swipe-cards";
 export {
   ToastStack,
   type Toast,
