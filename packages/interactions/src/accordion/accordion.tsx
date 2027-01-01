@@ -14,6 +14,12 @@ export interface AccordionProps {
   items: readonly AccordionItem[];
   /** Allow several panels open at once */
   multiple?: boolean;
+  /** Ids of the open items (controlled) */
+  value?: readonly string[];
+  /** Open items when `value` is not given (uncontrolled, default none) */
+  defaultValue?: readonly string[];
+  /** Called with every open item id when an item opens or closes */
+  onValueChange?: (value: string[]) => void;
   /** Open and close duration (s) */
   duration?: number;
   className?: string;
@@ -22,6 +28,8 @@ export interface AccordionProps {
   panelClassName?: string;
 }
 
+const NONE: readonly string[] = [];
+
 /**
  * Accordion that opens with layout animation instead of animating height.
  * The box resizes at once, the items below slide via layout (transform), and the content fades.
@@ -29,6 +37,9 @@ export interface AccordionProps {
 export function Accordion({
   items,
   multiple = false,
+  value,
+  defaultValue = NONE,
+  onValueChange,
   duration = 0.3,
   className,
   itemClassName,
@@ -37,17 +48,18 @@ export function Accordion({
 }: AccordionProps) {
   const id = useId();
   const reduce = useReduceMotion();
-  const [open, setOpen] = useState<string[]>([]);
+  const [inner, setInner] = useState<readonly string[]>(defaultValue);
+  const open = value ?? inner;
   const transition = { duration: reduce ? 0 : duration, ease: [0.22, 1, 0.36, 1] as const };
 
   function toggle(itemId: string) {
-    setOpen((current) =>
-      current.includes(itemId)
-        ? current.filter((x) => x !== itemId)
-        : multiple
-          ? [...current, itemId]
-          : [itemId],
-    );
+    const next = open.includes(itemId)
+      ? open.filter((x) => x !== itemId)
+      : multiple
+        ? [...open, itemId]
+        : [itemId];
+    if (value === undefined) setInner(next);
+    onValueChange?.(next);
   }
 
   return (
