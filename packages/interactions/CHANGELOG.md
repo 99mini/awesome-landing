@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.18.0
+
+### Minor Changes
+
+- ea7d9fc: `BottomSheet` takes `snap` / `defaultSnap` / `onSnapChange` with the index of the snap point it rests at, so a page can raise the sheet from outside or remember its height. `defaultSnap` replaces `initialSnap`, which still works, is marked deprecated and is removed in 1.0.
+- 2d06d12: `SwipeCards` works with the keyboard: the top card takes focus (Tab), ←/→ throw it, and focus moves to the next card. The key hint read with the card comes from `labels.hint` (new `SwipeCardsLabels` type). Dragging is unchanged.
+
+### Patch Changes
+
+- edd92aa: The README's component table lists the form components (`Combobox`, `DateRangePicker`, `SegmentedControl`, `Select`) and `ScrollProgress`, which were missing.
+
 ## 0.17.0
 
 ### Minor Changes
