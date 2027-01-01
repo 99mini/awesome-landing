@@ -59,6 +59,12 @@ jobs:
           # main 은 ruleset 이 PR 로만 받는다 — 우회 목록에 든 배포 키(쓰기)로 푸시한다.
           # GITHUB_TOKEN(github-actions)은 우회 목록에 넣을 수 없다
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+      # 차례를 기다린 실행(concurrency)은 자기를 띄운 커밋이 아니라 지금 main 에서 버전을 정한다 —
+      # 앞 실행의 version 커밋 위에서 시작하지 않으면 CHANGELOG 가 충돌해 푸시하지 못한다 (#266 병합 때)
+      - name: Latest main
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
       - uses: ./.github/actions/setup
       # changeset 이 쌓여 있으면 version · CHANGELOG 로 바꿔 main 에 커밋한다.
       # 배포 키의 푸시는 워크플로를 깨우므로 [skip ci] — 이 job 이 이어서 낸다
@@ -93,7 +99,7 @@ jobs:
               break
             fi
           done
-          echo "::error::main 에 version 커밋을 푸시하지 못했다 — RELEASE_DEPLOY_KEY secret 과 ruleset 의 배포 키 우회를 확인하고 다시 돌린다"
+          echo "::error::main 에 version 커밋을 푸시하지 못했다 — 위 로그의 rebase 충돌, 또는 RELEASE_DEPLOY_KEY secret 과 ruleset 의 배포 키 우회를 확인하고 다시 돌린다"
           exit 1
       # 정식 버전 그대로 검사한다 (CHANGELOG 항목까지) — canary 는 그 뒤에 버전만 바꿔 pack 한다
       - run: pnpm check:package
