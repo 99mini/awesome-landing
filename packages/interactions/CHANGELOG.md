@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.1
+
+### Patch Changes
+
+- c765b91: Array props accept readonly arrays: `ToastStack`'s `toasts`, `Combobox`'s `value` / `defaultValue` (with `multiple`) and `Command`'s `keywords`. Arrays built with `as const` or typed `readonly` no longer need a copy.
+
 ## 0.21.0
 
 ### Minor Changes
