@@ -3,6 +3,7 @@ import {
   AdminShell,
   CommandMenu,
   DataTable,
+  Drawer,
   MetricCard,
   PageHeader,
   Panel,
@@ -58,9 +59,12 @@ const button =
 /** admin-ui 부품에 Tailwind 유틸리티만으로 모양을 준다 (className · headerClassName 등) */
 export function AdminApp() {
   const [current, setCurrent] = useState("overview");
+  const [exporting, setExporting] = useState(false);
   return (
     <AdminShell
-      className="bg-stone-50 text-stone-900"
+      // 접힌 사이드바 너비는 CSS 변수로 바꾼다
+      className="bg-stone-50 text-stone-900 [--admin-sidebar-collapsed-width:4.5rem]"
+      collapsible
       headerClassName="bg-emerald-50"
       sidebarClassName="bg-white"
       brand={<strong>Admin UI with Tailwind v4</strong>}
@@ -92,7 +96,7 @@ export function AdminApp() {
           titleClassName="text-3xl font-bold"
           description="Every look on this page comes from Tailwind classes."
           actions={
-            <button type="button" className={button}>
+            <button type="button" className={button} onClick={() => setExporting(true)}>
               Export
             </button>
           }
@@ -113,7 +117,13 @@ export function AdminApp() {
           />
         </Panel>
         <Panel title="Orders" className="rounded-2xl bg-white">
-          <DataTable label="Orders" rows={ORDERS} columns={COLUMNS} getRowId={(o) => o.id} />
+          <DataTable
+            label="Orders"
+            rows={ORDERS}
+            columns={COLUMNS}
+            getRowId={(o) => o.id}
+            resizableColumns
+          />
         </Panel>
         <Panel title="Approval" className="rounded-2xl bg-white">
           <FlowView
@@ -127,6 +137,15 @@ export function AdminApp() {
           />
         </Panel>
       </div>
+      <Drawer
+        open={exporting}
+        onOpenChange={setExporting}
+        title="Export orders"
+        className="bg-amber-50"
+        bodyClassName="p-8"
+      >
+        <p>{ORDERS.length} orders will be exported as CSV.</p>
+      </Drawer>
     </AdminShell>
   );
 }

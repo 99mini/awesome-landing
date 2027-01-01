@@ -73,3 +73,53 @@ test("behavior works from the build: sorting and command navigation", async ({ p
     page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Orders" }),
   ).toHaveAttribute("aria-current", "page");
 });
+
+test("the sidebar folds from the build, at the width a Tailwind class sets", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  // 너비: 기본 64px ← [--admin-sidebar-collapsed-width:4.5rem] (그리드 첫 칸)
+  const shell = page.locator("[data-sidebar-collapsed]");
+  await expect
+    .poll(() => shell.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ")[0]))
+    .toBe("72px");
+  // 키보드로 닿은 링크는 이름을 아이콘 줄 밖 풍선으로 보인다
+  await nav.getByRole("link", { name: "Overview" }).focus();
+  await page.keyboard.press("Tab");
+  const name = nav.getByRole("link", { name: /^Orders/ }).getByText("Orders", { exact: true });
+  await expect(name).toBeVisible();
+  const box = await name.boundingBox();
+  const rail = await nav.boundingBox();
+  expect(box && rail && box.x).toBeGreaterThan((rail?.x ?? 0) + (rail?.width ?? 0));
+});
+
+test("Tailwind utilities override the drawer and a column resizes from the build", async ({
+  page,
+}) => {
+  const style = (locator: ReturnType<typeof page.locator>, prop: string) =>
+    locator.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+
+  // 열 너비: ←/→ 로 16px 씩, 칸에 inline 너비가 붙는다
+  const table = page.getByRole("table", { name: "Orders", exact: true });
+  await expect(table.locator("tbody tr").first()).toBeVisible();
+  const handle = table.getByRole("separator", { name: /Customer/ });
+  await handle.focus();
+  await page.keyboard.press("ArrowRight");
+  const th = table.getByRole("columnheader", { name: /Customer/ });
+  const first = Number.parseFloat(await th.evaluate((el) => (el as HTMLElement).style.width));
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(async () => Number.parseFloat(await th.evaluate((el) => (el as HTMLElement).style.width)))
+    .toBe(first + 16);
+
+  // 대화상자: 기본 Canvas ← bg-amber-50, 본문 여백 16px ← p-8
+  await page.getByRole("button", { name: "Export" }).click();
+  const drawer = page.getByRole("dialog", { name: "Export orders" });
+  await expect(drawer).toBeVisible();
+  expect(await style(drawer, "background-color")).not.toBe("rgb(255, 255, 255)");
+  const body = drawer.getByText("3 orders will be exported as CSV.").locator("..");
+  expect(await style(body, "padding-top")).toBe("32px");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+});
