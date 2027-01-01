@@ -47,6 +47,7 @@ export { ScrollHighlight, type ScrollHighlightProps } from "./scroll-highlight/s
 export {
   SegmentedControl,
   type SegmentedControlProps,
+  type SegmentedControlOption,
   type SegmentedOption,
 } from "./segmented-control/segmented-control";
 export { SevenSegment, type SevenSegmentProps } from "./seven-segment/seven-segment";
@@ -59,7 +60,7 @@ export {
   type ToastStackLabels,
   type ToastStackProps,
 } from "./toast-stack/toast-stack";
-export { Tabs, type TabItem, type TabsProps } from "./tabs/tabs";
+export { Tabs, type TabsItem, type TabItem, type TabsProps } from "./tabs/tabs";
 export { TextScramble, type TextScrambleProps } from "./text-scramble/text-scramble";
 export { TiltCard, type TiltCardProps } from "./tilt-card/tilt-card";
 export { Tooltip, type TooltipProps } from "./tooltip/tooltip";

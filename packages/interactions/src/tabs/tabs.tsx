@@ -4,15 +4,18 @@ import { cx } from "../lib/cx";
 import * as css from "./tabs.css";
 import { useReduceMotion } from "../lib/reduced-motion";
 
-export interface TabItem {
+export interface TabsItem {
   id: string;
   label: ReactNode;
   content: ReactNode;
   disabled?: boolean;
 }
 
+/** @deprecated Use `TabsItem`, named after `Tabs` like the other item types. Removed in 1.0 */
+export type TabItem = TabsItem;
+
 export interface TabsProps {
-  items: readonly TabItem[];
+  items: readonly TabsItem[];
   /** Accessible name of the tab list */
   label: string;
   /** Selected tab id (controlled) */

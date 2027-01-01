@@ -4,14 +4,17 @@ import { cx } from "../lib/cx";
 import * as css from "./segmented-control.css";
 import { useReduceMotion } from "../lib/reduced-motion";
 
-export interface SegmentedOption {
+export interface SegmentedControlOption {
   value: string;
   label: ReactNode;
   disabled?: boolean;
 }
 
+/** @deprecated Use `SegmentedControlOption`, named after `SegmentedControl`. Removed in 1.0 */
+export type SegmentedOption = SegmentedControlOption;
+
 export interface SegmentedControlProps {
-  options: readonly SegmentedOption[];
+  options: readonly SegmentedControlOption[];
   /** Accessible name of the group */
   label: string;
   /** Selected value (controlled) */
