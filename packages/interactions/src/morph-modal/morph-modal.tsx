@@ -20,6 +20,12 @@ export interface MorphModalProps {
   children: ReactNode;
   /** Accessible name of the dialog */
   label: string;
+  /** Open state (controlled) */
+  open?: boolean;
+  /** Starting state when `open` is not given (uncontrolled, default closed) */
+  defaultOpen?: boolean;
+  /** Called when the card, the close button, Esc or the backdrop opens or closes it */
+  onOpenChange?: (open: boolean) => void;
   /** Morph duration (s) */
   duration?: number;
   /** Spring bounce 0 to 1 */
@@ -43,6 +49,9 @@ export function MorphModal({
   preview,
   children,
   label,
+  open: controlled,
+  defaultOpen = false,
+  onOpenChange,
   duration = 0.5,
   bounce = 0.15,
   contained = false,
@@ -55,7 +64,17 @@ export function MorphModal({
   const text = { ...LABELS, ...labels };
   const id = useId();
   const reduce = useReduceMotion();
-  const [open, setOpen] = useState(false);
+  const [inner, setInner] = useState(defaultOpen);
+  const open = controlled ?? inner;
+  const setOpen = (next: boolean) => {
+    if (controlled === undefined) setInner(next);
+    onOpenChange?.(next);
+  };
+  // 키 처리기는 열릴 때 한 번 붙는다 — 그 뒤에 바뀐 onOpenChange 도 부르도록 최신 것을 둔다
+  const latestSetOpen = useRef(setOpen);
+  useEffect(() => {
+    latestSetOpen.current = setOpen;
+  });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
@@ -75,7 +94,7 @@ export function MorphModal({
       // 캡처 단계에서 먼저 받아 멈춘다 — 바깥 모달(예: 갤러리)이 같은 Esc 로 함께 닫히지 않도록
       if (e.key !== "Escape") return;
       e.stopImmediatePropagation();
-      setOpen(false);
+      latestSetOpen.current(false);
     };
     window.addEventListener("keydown", onKey, { capture: true });
     // 화면 전체를 덮을 때는 뒤 페이지가 스크롤되지 않게
