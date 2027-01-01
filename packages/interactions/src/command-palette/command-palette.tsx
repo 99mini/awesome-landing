@@ -27,7 +27,7 @@ export interface Command {
   /** Dimmed text on the right (category, shortcut…) */
   hint?: string;
   /** Extra search terms not in the label */
-  keywords?: string[];
+  keywords?: readonly string[];
   /** Commands with the same group are listed under one heading (in order of first appearance) */
   group?: string;
   /** Running it opens these instead (a submenu). Backspace on an empty query goes back */

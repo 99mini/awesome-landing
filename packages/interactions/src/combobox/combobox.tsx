@@ -27,8 +27,8 @@ type ComboboxSelectionProps =
     }
   | {
       multiple: true;
-      value?: string[];
-      defaultValue?: string[];
+      value?: readonly string[];
+      defaultValue?: readonly string[];
       onValueChange?: (value: string[]) => void;
     };
 
@@ -81,7 +81,7 @@ interface ComboboxContextValue {
   query: string;
   setQuery: (query: string) => void;
   matches: (option: ComboboxFilterOption) => boolean;
-  selected: string[];
+  selected: readonly string[];
   multiple: boolean;
   choose: (value: string) => void;
   /** id of the option the arrow keys point at (aria-activedescendant) */
@@ -118,7 +118,9 @@ export function ComboboxRoot(props: ComboboxRootProps) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState<string>();
   const [single, setSingle] = useState(props.multiple ? undefined : props.defaultValue);
-  const [many, setMany] = useState<string[]>(props.multiple ? (props.defaultValue ?? []) : []);
+  const [many, setMany] = useState<readonly string[]>(
+    props.multiple ? (props.defaultValue ?? []) : [],
+  );
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 

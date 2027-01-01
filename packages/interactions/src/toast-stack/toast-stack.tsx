@@ -33,7 +33,7 @@ const LABELS: ToastStackLabels = { dismiss: "Dismiss" };
 
 export interface ToastStackProps {
   /** In arrival order (the last is the newest) */
-  toasts: Toast[];
+  toasts: readonly Toast[];
   /** Called with a toast's id when it is dismissed or times out; remove it from `toasts` */
   onDismiss: (id: Toast["id"]) => void;
   /** Seconds until a toast dismisses itself; 0 keeps it until dismissed */
