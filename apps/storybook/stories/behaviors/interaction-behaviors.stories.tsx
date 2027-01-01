@@ -382,6 +382,95 @@ export const BottomSheetResizesWithKeysAndCloses: StoryObj = {
   },
 };
 
+function ControlledSheet({ onSnapChange }: { onSnapChange: (snap: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const [snap, setSnap] = useState(0);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open sheet
+      </button>
+      <BottomSheet
+        open={open}
+        onOpenChange={setOpen}
+        label="Filters"
+        snapPoints={[0.4, 0.9]}
+        snap={snap}
+        onSnapChange={(next) => {
+          setSnap(next);
+          onSnapChange(next);
+        }}
+      >
+        <button type="button" onClick={() => setSnap(1)}>
+          Expand
+        </button>
+      </BottomSheet>
+    </>
+  );
+}
+
+export const BottomSheetFollowsAControlledSnap: StoryObj<{
+  onSnapChange: (snap: number) => void;
+}> = {
+  args: { onSnapChange: fn() },
+  render: (args) => <ControlledSheet {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Open sheet" }));
+    const sheet = await canvas.findByRole("dialog", { name: "Filters" });
+    await waitFor(() => expect(sheet).toHaveFocus());
+    const low = sheet.getBoundingClientRect().top;
+    // 바깥 상태가 시트를 높인다
+    await userEvent.click(canvas.getByRole("button", { name: "Expand" }));
+    await waitFor(() => expect(sheet.getBoundingClientRect().top).toBeLessThan(low - 20));
+    // 손잡이의 ↓ 는 바깥에 알린다
+    canvas.getByRole("button", { name: "Resize sheet" }).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(args.onSnapChange).toHaveBeenLastCalledWith(0);
+  },
+};
+
+export const BottomSheetOpensAtDefaultSnap: StoryObj = {
+  render: function Render() {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <BottomSheet
+          open={open}
+          onOpenChange={setOpen}
+          label="Tall"
+          snapPoints={[0.4, 0.9]}
+          defaultSnap={1}
+        >
+          <p>Body</p>
+        </BottomSheet>
+        {/* 옛 이름(initialSnap) — 1.0 전까지 그대로 동작해야 한다 */}
+        <BottomSheet
+          open={open}
+          onOpenChange={setOpen}
+          label="Old"
+          snapPoints={[0.4, 0.9]}
+          initialSnap={1}
+          contained
+        >
+          <p>Body</p>
+        </BottomSheet>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const tall = await canvas.findByRole("dialog", { name: "Tall" });
+    // 높은 자리(0.9)에서 열린다 — 화면 위쪽 절반보다 위
+    await waitFor(() => expect(tall.getBoundingClientRect().top).toBeLessThan(innerHeight * 0.3));
+    const old = await canvas.findByRole("dialog", { name: "Old" });
+    const box = old.parentElement!.getBoundingClientRect();
+    await waitFor(() =>
+      expect(old.getBoundingClientRect().top).toBeLessThan(box.top + box.height * 0.3),
+    );
+  },
+};
+
 const PALETTE = [
   {
     id: "theme",
