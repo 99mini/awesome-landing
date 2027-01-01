@@ -875,30 +875,6 @@ export const NarrowBoxUnpins: StoryObj = {
   },
 };
 
-function LegacyPicker() {
-  const [hidden, setHidden] = useState<string[]>(["note"]);
-  return (
-    <>
-      {/* 옛 이름 — 1.0 전까지 그대로 동작해야 한다 */}
-      <DataTableColumnPicker columns={COLUMNS} hidden={hidden} onHiddenChange={setHidden} />
-      <output>{hidden.join(",")}</output>
-    </>
-  );
-}
-
-export const DeprecatedPickerNamesStillWork: StoryObj = {
-  render: () => <LegacyPicker />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Columns" }));
-    const note = await canvas.findByRole("checkbox", { name: "Note" });
-    await expect(note).not.toBeChecked();
-    await userEvent.click(note);
-    // 보이게 하면 숨긴 열이 없다
-    await waitFor(() => expect(canvas.getByRole("status").textContent).toBe(""));
-  },
-};
-
 interface Word {
   id: string;
 }

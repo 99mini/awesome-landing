@@ -333,20 +333,3 @@ export const LocaleSetsTheDefaultFormat: StoryObj = {
     await expect(row("Orders by region, German")).toHaveTextContent(/12\.500.*83,3\s%/);
   },
 };
-
-export const DeprecatedDonutDataStillWorks: StoryObj = {
-  // 옛 이름(data) — 1.0 전까지 그대로 동작해야 한다
-  render: () => (
-    <DonutChart
-      label="Orders by region"
-      data={[
-        { id: "north", label: "North", value: 3 },
-        { id: "south", label: "South", value: 1 },
-      ]}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const table = within(canvasElement).getByRole("table", { name: "Orders by region" });
-    await expect(within(table).getByRole("row", { name: /North/ })).toHaveTextContent(/75/);
-  },
-};

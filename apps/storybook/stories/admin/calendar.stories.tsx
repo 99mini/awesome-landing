@@ -325,29 +325,6 @@ export const TodayCanBeSet: Story = {
   },
 };
 
-export const DeprecatedNamesStillWork: Story = {
-  render: (args) => (
-    // 옛 이름(onEventClick·labels.noEvents) — 1.0 전까지 그대로 동작해야 한다
-    <Calendar
-      label="Team calendar"
-      locale="en-US"
-      defaultMonth="2026-11"
-      views={["month", "agenda"]}
-      defaultView="agenda"
-      events={EVENTS.slice(0, 1)}
-      onEventClick={args.onEventOpen}
-      labels={{ noEvents: "Nothing planned." }}
-    />
-  ),
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /Release 0\.9/ }));
-    await expect(args.onEventOpen).toHaveBeenCalledWith(EVENTS[0]);
-    await userEvent.click(canvas.getByRole("button", { name: /next month/i }));
-    await expect(canvas.getByText("Nothing planned.")).toBeInTheDocument();
-  },
-};
-
 export const HeadingLevelFollowsThePage: Story = {
   render: () => (
     <Calendar

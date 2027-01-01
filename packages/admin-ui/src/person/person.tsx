@@ -6,8 +6,6 @@ export interface PersonProps {
   name: string;
   /** Second line, such as an email address or a role */
   description?: ReactNode;
-  /** @deprecated Use `description`, the name other components use. Removed in 1.0 */
-  detail?: ReactNode;
   /** Photo; initials show when it is missing or fails to load */
   src?: string;
   /** Avatar size in px (32) */
@@ -30,15 +28,7 @@ export function initials(name: string): string {
  * A person as an avatar (photo or initials) beside their name and an optional second line.
  * The avatar is decorative; long text is cut with an ellipsis and kept in `title`.
  */
-export function Person({
-  name,
-  description,
-  detail: oldDescription,
-  src,
-  size = 32,
-  className,
-}: PersonProps) {
-  const detail = description ?? oldDescription;
+export function Person({ name, description, src, size = 32, className }: PersonProps) {
   // 사진을 못 불러오면 이니셜로 — src 가 바뀌면 다시 시도한다
   const [failed, setFailed] = useState<string | null>(null);
   const showPhoto = src !== undefined && failed !== src;
@@ -59,9 +49,12 @@ export function Person({
         <span className={css.name} title={name}>
           {name}
         </span>
-        {detail !== undefined && (
-          <span className={css.detail} title={typeof detail === "string" ? detail : undefined}>
-            {detail}
+        {description !== undefined && (
+          <span
+            className={css.detail}
+            title={typeof description === "string" ? description : undefined}
+          >
+            {description}
           </span>
         )}
       </span>

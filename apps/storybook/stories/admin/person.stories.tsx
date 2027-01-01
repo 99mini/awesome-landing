@@ -65,11 +65,3 @@ export const LongTextIsCut: StoryObj = {
     await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
   },
 };
-
-export const DeprecatedDetailStillWorks: StoryObj = {
-  // 옛 이름(detail) — 1.0 전까지 그대로 동작해야 한다
-  render: () => <Person name="Grace Kim" detail="grace@larkspur.example" />,
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("grace@larkspur.example")).toBeVisible();
-  },
-};

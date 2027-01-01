@@ -34,10 +34,6 @@ export interface DataTableColumnPickerProps<Row> {
   hiddenColumns?: readonly string[];
   /** Called with every hidden column id when a column is shown or hidden */
   onHiddenColumnsChange?: (hiddenColumns: string[]) => void;
-  /** @deprecated Use `hiddenColumns`, the name the table uses. Removed in 1.0 */
-  hidden?: readonly string[];
-  /** @deprecated Use `onHiddenColumnsChange`. Removed in 1.0 */
-  onHiddenChange?: (hidden: string[]) => void;
   /**
    * Order of the columns by `id`; pass the same array to the table's `columnOrder`. With
    * `onColumnOrderChange`, each column gets buttons that move it up and down
@@ -65,8 +61,6 @@ export function DataTableColumnPicker<Row>({
   columns,
   hiddenColumns,
   onHiddenColumnsChange,
-  hidden: legacyHidden,
-  onHiddenChange,
   columnOrder,
   onColumnOrderChange,
   onReset,
@@ -76,12 +70,8 @@ export function DataTableColumnPicker<Row>({
   panelClassName,
 }: DataTableColumnPickerProps<Row>) {
   const labels = { ...LABELS, ...labelOverrides };
-  // 옛 이름(hidden·onHiddenChange)도 1.0 전까지 받는다
-  const hidden = hiddenColumns ?? legacyHidden ?? NONE;
-  const change = (next: string[]) => {
-    onHiddenColumnsChange?.(next);
-    onHiddenChange?.(next);
-  };
+  const hidden = hiddenColumns ?? NONE;
+  const change = (next: string[]) => onHiddenColumnsChange?.(next);
   const shownCount = columns.filter((c) => c.hideable === false || !hidden.includes(c.id)).length;
 
   const ordered = orderColumns(columns, columnOrder);
