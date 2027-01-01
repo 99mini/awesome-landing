@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+
+### Minor Changes
+
+- 378a3a6: `MorphModal` takes `open` / `defaultOpen` / `onOpenChange`, so something other than its card (a link, a shortcut, the URL) can open it, and the page can tell when it closes.
+
 ## 0.12.0
 
 ### Minor Changes

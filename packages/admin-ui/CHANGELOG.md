@@ -1,5 +1,12 @@
 # @99mini/admin-ui
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [378a3a6]
+  - @99mini/interactions@0.13.0
+
 ## 1.0.3
 
 ### Patch Changes
