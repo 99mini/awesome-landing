@@ -76,7 +76,8 @@ import { PhotoViewer } from "@99mini/interactions";
 | Overlay | `BottomSheet`, `CommandPalette`, `MorphModal`, `PhotoViewer`, `Popover`, `ToastStack`, `Tooltip` |
 | Gesture | `Carousel`, `CompareSlider`, `ReorderList`, `SwipeCards`                                         |
 | Cursor  | `CursorFollower`, `MagneticButton`, `TiltCard`                                                   |
-| Scroll  | `Parallax`, `ScrollHighlight`, `ScrollReveal`, `StickyStory`                                     |
+| Form    | `Combobox`, `DateRangePicker`, `SegmentedControl`, `Select`                                      |
+| Scroll  | `Parallax`, `ScrollHighlight`, `ScrollProgress`, `ScrollReveal`, `StickyStory`                   |
 | Text    | `CountUp`, `NumberTicker`, `SplitText`, `TextScramble`                                           |
 | Layout  | `Accordion`, `AnalogClock`, `LineDraw`, `Marquee`, `SevenSegment`, `Tabs`                        |
 | Hooks   | `useViewTransition`, `useTransitionName`                                                         |
