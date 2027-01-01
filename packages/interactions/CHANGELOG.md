@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.16.0
+
+### Minor Changes
+
+- e34275e: `Accordion` takes `headingLevel` (2 to 6, default 3) so its item headings fit the page's outline, like the admin-ui components.
+
+### Patch Changes
+
+- 406b11a: The README lists the deprecated names and their replacements, all removed in 1.0.
+- 4660fd3: Doc comments for the remaining 34 props without one, in `DateRangePicker`, `MorphModal`, `SegmentedControl` and `Tabs`. No behavior changes.
+
 ## 0.15.0
 
 ### Minor Changes
