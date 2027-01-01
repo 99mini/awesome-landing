@@ -3,6 +3,7 @@ import { useRef, type ReactNode, type RefObject } from "react";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface ParallaxProps {
+  /** Content that moves slower or faster than the page */
   children: ReactNode;
   /** Movement relative to scrolling: 0 stays put, 1 moves by distance, negative moves the other way */
   speed?: number;
@@ -10,6 +11,7 @@ export interface ParallaxProps {
   distance?: number;
   /** The scrolling box, when it scrolls inside a box rather than the page (must not be position: static) */
   container?: RefObject<HTMLElement | null>;
+  /** Class of the moving element */
   className?: string;
 }
 

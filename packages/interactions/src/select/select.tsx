@@ -29,15 +29,21 @@ interface SelectContextValue {
 const SelectContext = createContext<SelectContextValue | null>(null);
 
 export interface SelectRootProps {
+  /** The chosen value (controlled) */
   value?: string;
+  /** Starting value when `value` is not given (uncontrolled) */
   defaultValue?: string;
+  /** Called with the value chosen */
   onValueChange?: (value: string) => void;
+  /** Accessible name of the select */
   label: string;
   /** Form field name; the chosen value is submitted with the form (an empty string when nothing is chosen) */
   name?: string;
   /** Turns off every option and leaves the value out of form submission */
   disabled?: boolean;
+  /** The options, `SelectOption`s and `SelectGroup`s */
   children: ReactNode;
+  /** Class of the root element */
   className?: string;
 }
 
@@ -130,8 +136,11 @@ export function SelectRoot({
 export interface SelectGroupProps {
   /** Heading shown above the group's options; also its accessible name */
   label: ReactNode;
+  /** The group's options */
   children: ReactNode;
+  /** Class of the group */
   className?: string;
+  /** Class of the group's heading */
   labelClassName?: string;
 }
 
@@ -149,9 +158,13 @@ export function SelectGroup({ label, children, className, labelClassName }: Sele
 }
 
 export interface SelectOptionProps {
+  /** Value chosen with this option */
   value: string;
+  /** Content of the option */
   children: ReactNode;
+  /** Shown but cannot be chosen */
   disabled?: boolean;
+  /** Class of the option */
   className?: string;
 }
 

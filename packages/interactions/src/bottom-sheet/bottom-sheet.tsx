@@ -24,10 +24,13 @@ export interface BottomSheetLabels {
 const LABELS: BottomSheetLabels = { close: "Close", handle: "Resize sheet" };
 
 export interface BottomSheetProps {
+  /** Whether the sheet is shown; always controlled */
   open: boolean;
+  /** Called with `false` on Esc, the close button, a press on the backdrop or a drag down */
   onOpenChange: (open: boolean) => void;
   /** Accessible name of the sheet */
   label: string;
+  /** Content of the sheet; it scrolls when taller than the sheet */
   children: ReactNode;
   /** Heights it rests at, as fractions of the screen (or of the container when contained), ascending */
   snapPoints?: readonly number[];
@@ -41,8 +44,11 @@ export interface BottomSheetProps {
   labels?: Partial<BottomSheetLabels>;
   /** The sheet */
   className?: string;
+  /** Class of the layer behind the sheet */
   backdropClassName?: string;
+  /** Class of the drag handle (also a button that moves between snap points) */
   handleClassName?: string;
+  /** Class of the close button */
   closeClassName?: string;
 }
 

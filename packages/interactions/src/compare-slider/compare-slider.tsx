@@ -19,7 +19,9 @@ export interface CompareSliderProps {
   initial?: number;
   /** How far one arrow key press moves (%) */
   step?: number;
+  /** Class of the root element */
   className?: string;
+  /** Class of the divider handle */
   handleClassName?: string;
 }
 

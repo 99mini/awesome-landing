@@ -5,9 +5,11 @@ import { cx } from "../lib/cx";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface SplitTextProps {
+  /** Text that appears word by word; screen readers read it whole */
   text: string;
   /** Delay between characters (s) */
   stagger?: number;
+  /** Class of the root element */
   className?: string;
 }
 

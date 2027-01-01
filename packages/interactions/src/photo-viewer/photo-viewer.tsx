@@ -16,6 +16,7 @@ import { trapTab } from "../lib/focus-trap";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface PhotoViewerItem {
+  /** Unique within the viewer; also what `activeId` holds */
   id: string;
   /** Name of the photo read by screen readers */
   label: string;
@@ -28,10 +29,15 @@ export interface PhotoViewerItem {
 }
 
 export interface PhotoViewerLabels {
+  /** Accessible name of the close button */
   close: string;
+  /** Accessible name of the previous button */
   previous: string;
+  /** Accessible name of the next button */
   next: string;
+  /** Accessible name of the zoom button while not zoomed */
   zoomIn: string;
+  /** Accessible name of the zoom button while zoomed */
   zoomOut: string;
   /** position starts at 1 */
   position: (position: number, total: number) => string;
@@ -60,6 +66,7 @@ export interface PhotoViewerProps {
   onActiveChange?: (id: string | null) => void;
   /** How far a double tap, the zoom button or + zooms in */
   zoomScale?: number;
+  /** Photos in order (the ones loaded so far; see `total`) */
   items: readonly PhotoViewerItem[];
   /** Total count when not all items are loaded yet (defaults to items.length) */
   total?: number;
@@ -73,13 +80,17 @@ export interface PhotoViewerProps {
   radius?: number;
   /** true: inside the nearest positioned ancestor / false: the whole screen */
   contained?: boolean;
+  /** Text the viewer writes itself. Pass them to translate */
   labels?: Partial<PhotoViewerLabels>;
   /** The list (<ul>) */
   className?: string;
+  /** Class of each thumbnail button */
   triggerClassName?: string;
+  /** Class of the layer behind the open photo */
   backdropClassName?: string;
   /** Close, previous and next buttons */
   controlClassName?: string;
+  /** Class of the position counter ("3 of 12") */
   counterClassName?: string;
 }
 

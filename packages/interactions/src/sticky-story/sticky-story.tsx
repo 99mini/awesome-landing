@@ -10,6 +10,7 @@ export interface StickyStoryProps {
   renderVisual: (active: number) => ReactNode;
   /** The scrolling box, when it scrolls inside a box rather than the page (defaults to the viewport) */
   container?: RefObject<HTMLElement | null>;
+  /** Class of the root element */
   className?: string;
 }
 

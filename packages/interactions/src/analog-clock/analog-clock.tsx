@@ -13,11 +13,13 @@ import { useReduceMotion } from "../lib/reduced-motion";
 export interface AnalogClockProps {
   /** true: every hand sweeps continuously / false: the second hand ticks once per second with a spring */
   smooth?: boolean;
+  /** Shows the second hand (true) */
   secondHand?: boolean;
   /** Diameter (px) */
   size?: number;
   /** Name read by screen readers */
   label?: string;
+  /** Class of the `<svg>` face */
   className?: string;
 }
 

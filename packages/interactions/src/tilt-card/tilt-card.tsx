@@ -5,9 +5,11 @@ import { cx } from "../lib/cx";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface TiltCardProps {
+  /** Content of the card */
   children: ReactNode;
   /** Largest rotation (deg) */
   maxTilt?: number;
+  /** Class of the card */
   className?: string;
 }
 

@@ -11,8 +11,11 @@ import { useReduceMotion } from "../lib/reduced-motion";
 /* oxlint-disable jsx-a11y/no-static-element-interactions, jsx-a11y/prefer-tag-over-role, jsx-a11y/click-events-have-key-events */
 
 export interface Toast {
+  /** Unique among the toasts; passed to `onDismiss` */
   id: string | number;
+  /** First line of the toast */
   title: ReactNode;
+  /** More text under the title */
   body?: ReactNode;
   /**
    * "loading" shows a spinner and does not dismiss itself. Change it to "success" or "error" (with new text)
@@ -31,6 +34,7 @@ const LABELS: ToastStackLabels = { dismiss: "Dismiss" };
 export interface ToastStackProps {
   /** In arrival order (the last is the newest) */
   toasts: Toast[];
+  /** Called with a toast's id when it is dismissed or times out; remove it from `toasts` */
   onDismiss: (id: Toast["id"]) => void;
   /** Seconds until a toast dismisses itself; 0 keeps it until dismissed */
   duration?: number;
@@ -46,7 +50,9 @@ export interface ToastStackProps {
   label?: string;
   /** Text the component writes itself. Pass them to translate */
   labels?: Partial<ToastStackLabels>;
+  /** Class of the notification region */
   className?: string;
+  /** Class of each toast */
   toastClassName?: string;
 }
 

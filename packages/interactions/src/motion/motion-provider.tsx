@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 const loadFeatures = () => import("./motion-features").then((mod) => mod.default);
 
 export interface MotionProviderProps {
+  /** The app or the part of it that uses the interactions */
   children: ReactNode;
   /**
    * `"always"` reduces motion in every interaction regardless of the OS setting (for an in-app

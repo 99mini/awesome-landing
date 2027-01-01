@@ -6,12 +6,16 @@ import * as css from "./carousel.css";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface CarouselItem {
+  /** Unique within the carousel */
   id: string;
+  /** Content of the slide */
   content: ReactNode;
 }
 
 export interface CarouselLabels {
+  /** Accessible name of the previous button */
   previous: string;
+  /** Accessible name of the next button */
   next: string;
   /** Name of each slide; position starts at 1 */
   slide: (position: number, total: number) => string;
@@ -24,14 +28,17 @@ const LABELS: CarouselLabels = {
 };
 
 export interface CarouselProps {
+  /** Slides in order */
   items: readonly CarouselItem[];
   /** Accessible name of the carousel */
   label: string;
   /** Text the component writes itself. Pass them to translate */
   labels?: Partial<CarouselLabels>;
+  /** Class of the root `<section>` */
   className?: string;
   /** The scrolling row. Set slide width with `--carousel-slide` and gap with `--carousel-gap` */
   trackClassName?: string;
+  /** Class of each slide */
   slideClassName?: string;
   /** Previous and next buttons */
   controlClassName?: string;

@@ -3,13 +3,17 @@ import { useEffect, useMemo, useRef } from "react";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface CountUpProps {
+  /** Number it counts up to */
   to: number;
+  /** Number it starts from (0) */
   from?: number;
   /** Animation duration (s) */
   duration?: number;
   /** Intl.NumberFormat options (decimals, currency…) */
   format?: Intl.NumberFormatOptions;
+  /** Language of the number format, such as "de" (default: the browser's) */
   locale?: string;
+  /** Class of the `<span>` */
   className?: string;
 }
 

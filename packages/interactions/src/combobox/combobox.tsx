@@ -43,7 +43,9 @@ const LABELS: ComboboxLabels = { selectedValues: "Selected values", remove: "Rem
 
 /** What `filter` gets for each option */
 export interface ComboboxFilterOption {
+  /** Value of the option */
   value: string;
+  /** Text the query is matched against */
   label: string;
 }
 
@@ -209,7 +211,9 @@ export function ComboboxRoot(props: ComboboxRootProps) {
 }
 
 export interface ComboboxInputProps {
+  /** Shown while the input is empty */
   placeholder?: string;
+  /** Class of the `<input>` */
   className?: string;
 }
 
@@ -280,7 +284,9 @@ export function ComboboxInput({ placeholder, className }: ComboboxInputProps) {
 }
 
 export interface ComboboxContentProps {
+  /** The options, usually `ComboboxOption`s and `ComboboxGroup`s */
   children: ReactNode;
+  /** Class of the list of options */
   className?: string;
 }
 
@@ -301,8 +307,11 @@ export function ComboboxContent({ children, className }: ComboboxContentProps) {
 export interface ComboboxGroupProps {
   /** Heading shown above the group's options; also its accessible name */
   label: ReactNode;
+  /** The group's options */
   children: ReactNode;
+  /** Class of the group */
   className?: string;
+  /** Class of the group's heading */
   labelClassName?: string;
 }
 
@@ -320,11 +329,15 @@ export function ComboboxGroup({ label, children, className, labelClassName }: Co
 }
 
 export interface ComboboxOptionProps {
+  /** Value chosen with this option */
   value: string;
   /** Text the query is matched against; also shown when there are no children */
   label: string;
+  /** Content of the option (its `label` by default) */
   children?: ReactNode;
+  /** Shown but cannot be chosen */
   disabled?: boolean;
+  /** Class of the option */
   className?: string;
 }
 
@@ -370,6 +383,7 @@ export interface ComboboxValueProps {
   placeholder?: ReactNode;
   /** Turns a chosen value into what is shown; defaults to the value itself */
   renderValue?: (value: string) => ReactNode;
+  /** Class of the text */
   className?: string;
 }
 
@@ -391,7 +405,9 @@ export function ComboboxValue({ placeholder, renderValue, className }: ComboboxV
 }
 
 export interface ComboboxValuesProps {
+  /** Content of each chosen value's chip (the value by default) */
   renderValue?: (value: string) => ReactNode;
+  /** Class of the list of chips */
   className?: string;
 }
 

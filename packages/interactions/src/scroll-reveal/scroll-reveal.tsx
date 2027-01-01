@@ -3,10 +3,13 @@ import type { ReactNode } from "react";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface ScrollRevealProps {
+  /** Content that appears when scrolled into view */
   children: ReactNode;
   /** Distance it travels while appearing (px) */
   offset?: number;
+  /** Wait before it appears (s, 0) */
   delay?: number;
+  /** Appears only the first time (true); false hides it again when it leaves */
   once?: boolean;
 }
 

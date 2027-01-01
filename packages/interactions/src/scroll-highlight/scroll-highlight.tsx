@@ -6,6 +6,7 @@ import * as css from "./scroll-highlight.css";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface ScrollHighlightProps {
+  /** Text whose words light up as it scrolls through */
   text: string;
   /**
    * Opacity of words not yet reached. Dim words still need to be readable, so 0.5 or more is recommended
@@ -14,6 +15,7 @@ export interface ScrollHighlightProps {
   dim?: number;
   /** The scrolling box, when it scrolls inside a box rather than the page (must not be position: static) */
   container?: RefObject<HTMLElement | null>;
+  /** Class of the `<p>` */
   className?: string;
 }
 

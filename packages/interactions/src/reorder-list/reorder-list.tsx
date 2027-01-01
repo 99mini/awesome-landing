@@ -19,14 +19,19 @@ const LABELS: ReorderListLabels = {
 };
 
 export interface ReorderListProps<T extends string> {
+  /** Items in their current order */
   items: readonly T[];
+  /** Called with the items in their new order after a drag or an arrow key */
   onReorder: (items: T[]) => void;
   /** Item content */
   renderItem: (item: T) => ReactNode;
   /** Name of an item read by screen readers */
   itemLabel?: (item: T) => string;
+  /** Class of the list */
   className?: string;
+  /** Class of each item */
   itemClassName?: string;
+  /** Class of each drag handle */
   handleClassName?: string;
   /** Sentences read by screen readers. Pass them to translate */
   labels?: Partial<ReorderListLabels>;

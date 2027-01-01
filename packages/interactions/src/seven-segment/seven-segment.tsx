@@ -13,6 +13,7 @@ export interface SevenSegmentProps {
   skew?: number;
   /** Character height (px) */
   height?: number;
+  /** Class of the `<svg>` */
   className?: string;
 }
 

@@ -6,6 +6,7 @@ import * as css from "./number-ticker.css";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface NumberTickerProps {
+  /** The number shown; digits roll when it changes */
   value: number;
   /** Time for a digit to roll (s) */
   duration?: number;
@@ -13,7 +14,9 @@ export interface NumberTickerProps {
   stagger?: number;
   /** Intl.NumberFormat options (grouping…) */
   format?: Intl.NumberFormatOptions;
+  /** Language of the number format, such as "de" (default: the browser's) */
   locale?: string;
+  /** Class of the root `<span>` */
   className?: string;
 }
 

@@ -25,6 +25,7 @@ export interface TooltipProps {
   delay?: number;
   /** Distance from the anchor (px) */
   offset?: number;
+  /** Class of the tip */
   className?: string;
 }
 
