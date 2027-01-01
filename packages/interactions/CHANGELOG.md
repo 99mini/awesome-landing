@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.15.0
+
+### Minor Changes
+
+- b01e73d: Item types are named after their component like `AccordionItem` and `CarouselItem`: `TabsItem` replaces `TabItem` and `SegmentedControlOption` replaces `SegmentedOption`. The old names still work as aliases, are marked deprecated and are removed in 1.0.
+
+### Patch Changes
+
+- 1b16aea: Doc comments for 121 props that had none (item fields, `children`, the `*ClassName` props and the rest), so your editor explains them. No behavior changes.
+
 ## 0.14.0
 
 ### Minor Changes
