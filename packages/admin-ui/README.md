@@ -40,6 +40,11 @@ These still work in 0.x and show as deprecated in your editor. Switch to the new
 | `Calendar`              | `onEventClick`                                      | `onEventOpen` (like `onRowOpen`)                                      |
 | `Calendar`              | `labels.noEvents`                                   | `labels.empty`                                                        |
 | Types                   | `ActivityItem`, `BreadcrumbItem`, `DescriptionItem` | `ActivityFeedItem`, `BreadcrumbsItem`, `DescriptionListItem`          |
+| `CommandMenu`           | `shortcuts` (boolean)                               | `enableShortcuts` (`shortcuts` is the list `ShortcutHelp` takes)      |
+| `DonutChart`            | `data`                                              | `items` (like `BarList`)                                              |
+| `Person`                | `detail`                                            | `description` (like the other components)                             |
+| `SavedViews`            | `current`, `onSelect`                               | `activeView`, `onViewSelect` (like `onNodeSelect`)                    |
+| `FlowView`              | `selected`                                          | `selectedNode` (the pair of `onNodeSelect`)                           |
 
 If you pass both, the new one is used. Two exceptions while both exist: `DataTableColumnPicker` calls both `onHiddenColumnsChange` and `onHiddenChange`, and `ActionMenu` adds both classes.
 
@@ -216,13 +221,13 @@ const current = views.find((v) => sameFilters(v.values, filters))?.id ?? null;
 <SavedViews
   label="Order views"
   views={views.map((v) => ({ id: v.id, label: v.label, count: countFor(v.values) }))}
-  current={current}
-  onSelect={(id) => setFilters(views.find((v) => v.id === id)!.values)}
+  activeView={current}
+  onViewSelect={(id) => setFilters(views.find((v) => v.id === id)!.values)}
   onSave={saveCurrentFilters}
 />;
 ```
 
-- A named group of toggle buttons (`aria-pressed`) to put above a `FilterBar`. The view matching the current filters is pressed; pass `current={null}` when none matches.
+- A named group of toggle buttons (`aria-pressed`) to put above a `FilterBar`. The view matching the current filters is pressed; pass `activeView={null}` when none matches.
 - `count` shows after the name and is part of the button's name ("Needs action 25"); `formatCount` formats it.
 - `onSave` adds a "Save view" button while the filters match no view. Asking for a name and storing the view is up to you.
 - `sameFilters(a, b)` compares two `FilterValues`: inactive filters are ignored, lists compare in any order, and text ignores surrounding spaces.
@@ -349,10 +354,10 @@ import { Meter } from "@99mini/admin-ui";
 ```tsx
 import { Person } from "@99mini/admin-ui";
 
-<Person name="Grace Kim" detail="grace@example.com" src={photoUrl} />;
+<Person name="Grace Kim" description="grace@example.com" src={photoUrl} />;
 ```
 
-- An avatar beside the name and an optional `detail` line (an email or a role). The avatar shows the photo (`src`), or initials when there is none or it fails to load ("Grace Kim" → "GK", from the first two words). `initials(name)` is exported too.
+- An avatar beside the name and an optional `description` line (an email or a role). The avatar shows the photo (`src`), or initials when there is none or it fails to load ("Grace Kim" → "GK", from the first two words). `initials(name)` is exported too.
 - The avatar is decorative (`aria-hidden`), and the name is read as text. Initials sit on a tint of the text color, the same for everyone, so people are never told apart by color.
 - `size` sets the avatar in px (32). Long names and details are cut with an ellipsis and kept in `title`, so a table row keeps one line.
 
@@ -424,7 +429,7 @@ const commands: AdminCommand[] = [
 - `shortcut` runs a command with the menu closed and is shown next to it: `mod+shift+e` (`mod` is ⌘ on Apple devices, Ctrl elsewhere), `g o` for a sequence, `?`. Shortcuts without `mod` or `alt` stay quiet while typing in a field; letter keys also match by position, so they work with other keyboard layouts. `useShortcuts` and `formatShortcut` are exported for shortcuts outside the menu. Outside Apple devices the modifier keys read "Ctrl", "Alt" and "Shift"; pass `keyNames` (to `CommandMenu`, `ShortcutHelp` or `formatShortcut(shortcut, keyNames)`) to write them as your users' keyboards do, such as `{ ctrl: "Strg", shift: "Umschalt" }`.
 - Recently run commands come first while the query is empty: `recent` / `onRecentChange`, or `storageKey` to keep them in localStorage.
 - `navigationCommands(sections)` turns the `AdminNav` sections into commands, grouped by section.
-- `hotkey`: `"global"` (default, ⌘K / Ctrl+K anywhere), `"focus"` (only while the button has focus) or `false`. `shortcuts={false}` turns the commands' own shortcuts off. `onRun(command)` is called for every command run. `recentLimit` (5) caps the recent list, `defaultRecent` starts it uncontrolled, and command `keywords` match too. `match` replaces the matching, and `label` (default "Commands") names the palette.
+- `hotkey`: `"global"` (default, ⌘K / Ctrl+K anywhere), `"focus"` (only while the button has focus) or `false`. `enableShortcuts={false}` turns the commands' own shortcuts off. `onRun(command)` is called for every command run. `recentLimit` (5) caps the recent list, `defaultRecent` starts it uncontrolled, and command `keywords` match too. `match` replaces the matching, and `label` (default "Commands") names the palette.
 - `open` / `defaultOpen` / `onOpenChange` open it from code, such as a second search button; it opens with an empty query and the input focused.
 
 ### ShortcutHelp
@@ -509,8 +514,8 @@ import { ChartFrame, LineChart } from "@99mini/admin-ui/charts";
   ```
 
 - Colors: series take `--chart-1` … `--chart-8` in order, a categorical palette checked for color-vision deficiency, with separate steps for light and dark. Override the variables, or pass `color` per series. Series keep their slot by position, so give a series the same index (or `color`) when a filter hides others.
-- Line, area and bar charts take `height` (240), `legend` to force the legend on or off, and `xLabel` (default "Category") for the first column of the data table. `ChartFrame` keeps `height` (240) while it shows a `state` message (`"loading"`, `"empty"` or `"error"`), and `actions` sit next to its title.
-- `DonutChart` takes its slices as `data` (`{ id, label, value }`), `size` (180) and `thickness` (28) in px, `formatValue`, and `labels.name` / `labels.value` / `labels.share` for its data table. `ChartLegend` takes items of `{ id, label, color }`.
+- Line, area and bar charts take `height` (240), `legend` to force the legend on or off, and `xLabel` (default "Category") for the first column of the data table. `ChartFrame` keeps `height` (240) while it shows a `state` message (`"loading"`, `"empty"` or `"error"`). `state` is one value rather than separate `loading` / `error` props like `DataTable` has, because the frame shows one message at a time, and `actions` sit next to its title.
+- `DonutChart` takes its slices as `items` (`{ id, label, value }`, like `BarList`), `size` (180) and `thickness` (28) in px, `formatValue`, and `labels.name` / `labels.value` / `labels.share` for its data table. `ChartLegend` takes items of `{ id, label, color }`.
 - Every chart (and `BarList`, `Sparkline`) groups digits by default; `locale` sets the language of that default format and of `DonutChart`'s percentages, such as `"de"` for "12.500" and "83,3 %". It is ignored when you pass `formatValue`.
 
 ### BarList
@@ -556,7 +561,7 @@ const edges: FlowEdge[] = [
 - Laid out for you in steps (each node one step after its furthest predecessor), `horizontal` or `vertical`. An edge that loops back is routed around the nodes instead of pushing them along.
 - Status: `done`, `active`, `pending`, `blocked`, `skipped` or your own string (named in `labels.status`). It is shown as text and as `data-status`; edges carry the status of the node they leave, and paths not yet taken are dashed, so nothing rests on color.
 - Every node also says, for screen readers, which nodes it leads to, and nodes are read in flow order.
-- `onNodeSelect` makes nodes buttons (`selected` marks one): Tab reaches one node, arrow keys follow the edges along the flow and move between the nodes of one step across it, Home / End jump to the ends.
+- `onNodeSelect` makes nodes buttons (`selectedNode` marks one): Tab reaches one node, arrow keys follow the edges along the flow and move between the nodes of one step across it, Home / End jump to the ends.
 - A flow wider than its box scrolls, and can then be reached with Tab and scrolled with the keyboard.
 - No editing (dragging nodes, drawing edges). For an editor, wrap a graph library in your app.
 - `renderNode(node, status)` replaces a node's content; `nodeWidth` (176) and `nodeHeight` (64) size the boxes, and `direction` is `"horizontal"` by default. Edges take an optional `label`. Screen readers hear `labels.leadsTo` ("Leads to …") and `labels.end` ("End of flow").

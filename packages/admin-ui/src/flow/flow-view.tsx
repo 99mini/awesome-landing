@@ -62,6 +62,8 @@ export interface FlowViewProps<Node extends FlowNode = FlowNode> {
   /** Makes nodes buttons; arrow keys then move along the edges */
   onNodeSelect?: (node: Node) => void;
   /** Id of the selected node (`aria-pressed`) */
+  selectedNode?: string;
+  /** @deprecated Use `selectedNode`, the pair of `onNodeSelect`. Removed in 1.0 */
   selected?: string;
   /** Content of a node (label, description and status by default) */
   renderNode?: (node: Node, status: string | undefined) => ReactNode;
@@ -93,7 +95,8 @@ export function FlowView<Node extends FlowNode = FlowNode>({
   edges,
   direction = "horizontal",
   onNodeSelect,
-  selected,
+  selectedNode,
+  selected: oldSelectedNode,
   renderNode,
   nodeWidth = 176,
   nodeHeight = 64,
@@ -101,6 +104,7 @@ export function FlowView<Node extends FlowNode = FlowNode>({
   className,
   nodeClassName,
 }: FlowViewProps<Node>) {
+  const selected = selectedNode ?? oldSelectedNode;
   const labels = {
     ...LABELS,
     ...labelOverrides,

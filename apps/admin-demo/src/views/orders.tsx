@@ -331,8 +331,8 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
           label: v.label,
           count: narrow(orders, v.values).length,
         }))}
-        current={currentView}
-        onSelect={(id) => applyFilters(views.find((v) => v.id === id)?.values ?? {})}
+        activeView={currentView}
+        onViewSelect={(id) => applyFilters(views.find((v) => v.id === id)?.values ?? {})}
         // 이름은 순서대로 붙인다 — 데모라 이름을 묻지 않는다
         onSave={() =>
           setViews((all) => [
@@ -505,7 +505,7 @@ export function OrdersView({ orders, activity, onStatusChange, onNoteChange }: O
               },
               {
                 term: "Customer",
-                details: <Person name={shown.customer} detail={`${shown.region} region`} />,
+                details: <Person name={shown.customer} description={`${shown.region} region`} />,
               },
               {
                 term: "Status",
