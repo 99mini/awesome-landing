@@ -13,9 +13,13 @@ export interface LineDrawProps {
   series: readonly (readonly number[])[];
   /** Time to draw one line (s) */
   duration?: number;
+  /** Line width (2.5) */
   thickness?: number;
+  /** Width of the drawing in px (320); it scales with its box */
   width?: number;
+  /** Height of the drawing in px (160) */
   height?: number;
+  /** Class of the `<svg>` */
   className?: string;
   /** Class for the line of series i (sets its color) */
   lineClassName?: (index: number) => string | undefined;

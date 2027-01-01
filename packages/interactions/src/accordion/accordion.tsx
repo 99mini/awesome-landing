@@ -5,12 +5,16 @@ import * as css from "./accordion.css";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface AccordionItem {
+  /** Unique within the accordion; also what `value` lists */
   id: string;
+  /** Text of the heading button */
   title: ReactNode;
+  /** Body shown while the item is open */
   content: ReactNode;
 }
 
 export interface AccordionProps {
+  /** Items in order */
   items: readonly AccordionItem[];
   /** Allow several panels open at once */
   multiple?: boolean;
@@ -22,9 +26,13 @@ export interface AccordionProps {
   onValueChange?: (value: string[]) => void;
   /** Open and close duration (s) */
   duration?: number;
+  /** Class of the root element */
   className?: string;
+  /** Class of each item (heading and panel) */
   itemClassName?: string;
+  /** Class of each heading button */
   triggerClassName?: string;
+  /** Class of each open panel */
   panelClassName?: string;
 }
 

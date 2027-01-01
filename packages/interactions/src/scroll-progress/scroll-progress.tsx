@@ -16,6 +16,7 @@ export interface ScrollProgressProps {
   label?: string;
   /** Ease the bar with a spring instead of following the scroll exactly (off with reduced motion) */
   smooth?: boolean;
+  /** Class of the bar's track */
   className?: string;
 }
 

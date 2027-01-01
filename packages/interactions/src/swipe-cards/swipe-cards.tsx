@@ -9,7 +9,9 @@ export type SwipeDirection = "left" | "right";
 export interface SwipeCardsProps<T> {
   /** Cards from the top; the first item is on top */
   cards: readonly T[];
+  /** Unique key of a card */
   getKey: (card: T) => string;
+  /** Content of a card */
   renderCard: (card: T) => ReactNode;
   /** Called when the top card is thrown */
   onSwipe: (card: T, direction: SwipeDirection) => void;
@@ -22,7 +24,9 @@ export interface SwipeCardsProps<T> {
   threshold?: number;
   /** Largest tilt while dragging (deg) */
   tilt?: number;
+  /** Class of the stack */
   className?: string;
+  /** Class of each card */
   cardClassName?: string;
 }
 

@@ -6,11 +6,13 @@ import { cx } from "../lib/cx";
 import { useReduceMotion } from "../lib/reduced-motion";
 
 export interface CursorFollowerProps {
+  /** Content of the area the dot follows the pointer over */
   children?: ReactNode;
   /** Diameter of the following dot (px) */
   size?: number;
   /** Spring stiffness; higher sticks to the cursor faster */
   stiffness?: number;
+  /** Class of the area */
   className?: string;
   /** Style of the dot (color, blend mode…) */
   dotClassName?: string;

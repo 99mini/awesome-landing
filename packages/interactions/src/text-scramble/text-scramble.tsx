@@ -8,9 +8,11 @@ import { useReduceMotion } from "../lib/reduced-motion";
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?<>/[]{}";
 
 export interface TextScrambleProps {
+  /** Text it resolves to; screen readers read it from the start */
   text: string;
   /** Time for the whole text to resolve (s) */
   duration?: number;
+  /** Class of the root `<span>` */
   className?: string;
 }
 

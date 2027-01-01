@@ -14,11 +14,13 @@ export interface MarqueeLabels {
 const LABELS: MarqueeLabels = { pause: "Pause scrolling", play: "Resume scrolling" };
 
 export interface MarqueeProps {
+  /** Content of the band; it is repeated once to scroll without a seam */
   children: ReactNode;
   /** Time for one full loop (s); smaller is faster */
   duration?: number;
   /** Gap between items (CSS length) */
   gap?: string;
+  /** Which way it scrolls ("left") */
   direction?: "left" | "right";
   /** Pause while the pointer is over it or focus is inside it */
   pauseOnHover?: boolean;

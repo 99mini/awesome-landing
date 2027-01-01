@@ -20,7 +20,9 @@ import { useReduceMotion } from "../lib/reduced-motion";
 /* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/click-events-have-key-events */
 
 export interface Command {
+  /** Unique among the commands; used for the recent list */
   id: string;
+  /** Name shown and matched against the query */
   label: string;
   /** Dimmed text on the right (category, shortcut…) */
   hint?: string;
@@ -51,12 +53,14 @@ const LABELS: CommandPaletteLabels = {
 };
 
 export interface CommandPaletteProps {
+  /** Commands to choose from, in order */
   commands: readonly Command[];
   /**
    * Ids of top-level commands to list first under a "Recent" heading while the query is empty.
    * Keep it yourself (e.g. the last few ids passed to onRun, saved in localStorage)
    */
   recent?: readonly string[];
+  /** Called with the command chosen (not for commands with `children`, which open their submenu) */
   onRun: (command: Command) => void;
   /** Content of the button that opens the palette */
   trigger: ReactNode;
@@ -85,7 +89,9 @@ export interface CommandPaletteProps {
   defaultOpen?: boolean;
   /** Called when the button, the hotkey, Esc, a run command or a press outside opens or closes it */
   onOpenChange?: (open: boolean) => void;
+  /** Class of the root element */
   className?: string;
+  /** Class of the panel in the dialog */
   panelClassName?: string;
 }
 

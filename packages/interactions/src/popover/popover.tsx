@@ -24,7 +24,9 @@ export interface PopoverProps {
   defaultOpen?: boolean;
   /** Called when the button, Esc, a click outside or tabbing out opens or closes it */
   onOpenChange?: (open: boolean) => void;
+  /** Class of the button that opens it */
   className?: string;
+  /** Class of the panel */
   panelClassName?: string;
 }
 
