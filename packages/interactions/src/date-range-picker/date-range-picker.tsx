@@ -83,8 +83,21 @@ export function DateRangePickerRoot({
   );
 }
 
+export interface DateRangePickerFieldsLabels {
+  /** Label of the start date field */
+  start: string;
+  /** Label of the end date field */
+  end: string;
+}
+
+const FIELDS_LABELS: DateRangePickerFieldsLabels = { start: "Start date", end: "End date" };
+
 export interface DateRangePickerFieldsProps {
+  /** Text the fields write themselves. Pass them to translate */
+  labels?: Partial<DateRangePickerFieldsLabels>;
+  /** @deprecated Use `labels.start`. Removed in 1.0 */
   startLabel?: string;
+  /** @deprecated Use `labels.end`. Removed in 1.0 */
   endLabel?: string;
   /** Form field name of the start date (submitted as `YYYY-MM-DD`, or empty) */
   startName?: string;
@@ -94,18 +107,23 @@ export interface DateRangePickerFieldsProps {
 }
 
 export function DateRangePickerFields({
-  startLabel = "Start date",
-  endLabel = "End date",
+  labels: labelOverrides,
+  startLabel,
+  endLabel,
   startName,
   endName,
   className,
 }: DateRangePickerFieldsProps) {
   const { value, setStart, setEnd, min, max, disabled } = useDateRangePicker();
+  const labels = {
+    start: labelOverrides?.start ?? startLabel ?? FIELDS_LABELS.start,
+    end: labelOverrides?.end ?? endLabel ?? FIELDS_LABELS.end,
+  };
 
   return (
     <div className={cx(css.fields, className)}>
       <label className={css.field}>
-        <span>{startLabel}</span>
+        <span>{labels.start}</span>
         <input
           type="date"
           name={startName}
@@ -117,7 +135,7 @@ export function DateRangePickerFields({
         />
       </label>
       <label className={css.field}>
-        <span>{endLabel}</span>
+        <span>{labels.end}</span>
         <input
           type="date"
           name={endName}
@@ -164,20 +182,32 @@ export function DateRangePickerPresets({ presets, className }: DateRangePickerPr
   );
 }
 
+export interface DateRangePickerSummaryLabels {
+  /** Shown while no date is chosen */
+  empty: string;
+}
+
 export interface DateRangePickerSummaryProps {
+  /** Text the summary writes itself. Pass them to translate */
+  labels?: Partial<DateRangePickerSummaryLabels>;
+  /** @deprecated Use `labels.empty`. Removed in 1.0 */
   emptyLabel?: string;
+  /** Between the two dates (" – ") */
   separator?: string;
   className?: string;
 }
 
 export function DateRangePickerSummary({
-  emptyLabel = "Any time",
+  labels,
+  emptyLabel,
   separator = " – ",
   className,
 }: DateRangePickerSummaryProps) {
   const { value } = useDateRangePicker();
   const text =
-    value.start || value.end ? `${value.start ?? "…"}${separator}${value.end ?? "…"}` : emptyLabel;
+    value.start || value.end
+      ? `${value.start ?? "…"}${separator}${value.end ?? "…"}`
+      : (labels?.empty ?? emptyLabel ?? "Any time");
 
   return <span className={className}>{text}</span>;
 }
