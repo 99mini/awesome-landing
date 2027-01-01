@@ -1218,6 +1218,9 @@ export const SwipeCardsThrowWithTheArrowKeys: StoryObj<{
     await waitFor(() => expect(canvas.getByText("Grace").parentElement).toHaveFocus());
     await userEvent.keyboard("{ArrowLeft}");
     await expect(args.onSwipe).toHaveBeenLastCalledWith("Grace", "left");
+  },
+};
+
 function ControlledCompare({ onValueChange }: { onValueChange: (value: number) => void }) {
   const [at, setAt] = useState(30);
   return (
