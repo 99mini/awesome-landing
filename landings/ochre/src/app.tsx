@@ -157,7 +157,7 @@ export function App() {
             className={css.compare}
             handleClassName={css.handle}
             label="Compare the chat thread with the release note"
-            initial={55}
+            defaultValue={55}
             before={<Thread />}
             after={
               <div className={css.compareAfter}>
