@@ -51,6 +51,8 @@ export interface CommandMenuProps {
   /** How many recent commands to keep (5) */
   recentLimit?: number;
   /** Turns the commands' own shortcuts on (true) */
+  enableShortcuts?: boolean;
+  /** @deprecated Use `enableShortcuts`; `shortcuts` is the list `ShortcutHelp` takes. Removed in 1.0 */
   shortcuts?: boolean;
   /** ⌘K / Ctrl+K opens the menu: "global", "focus" (inside the button only) or false */
   hotkey?: "global" | "focus" | false;
@@ -122,7 +124,8 @@ export function CommandMenu({
   onRecentChange,
   storageKey,
   recentLimit = 5,
-  shortcuts = true,
+  enableShortcuts,
+  shortcuts,
   hotkey = "global",
   keyNames,
   labels,
@@ -175,7 +178,7 @@ export function CommandMenu({
         .map(({ c }) => ({ id: c.id, shortcut: c.shortcut as string })),
     [all],
   );
-  useShortcuts(bound, run, shortcuts);
+  useShortcuts(bound, run, enableShortcuts ?? shortcuts ?? true);
 
   return (
     <CommandPalette

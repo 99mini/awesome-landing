@@ -82,7 +82,7 @@ function Selectable({ onNodeSelect }: Args) {
       label="Purchase approval"
       nodes={NODES}
       edges={EDGES}
-      selected={selected}
+      selectedNode={selected}
       onNodeSelect={(node) => {
         setSelected(node.id);
         onNodeSelect(node);
@@ -142,5 +142,25 @@ export const WideFlowScrollsWithTheKeyboard: Story = {
     const region = canvas.getByRole("region", { name: "Purchase approval" });
     await userEvent.tab();
     await expect(region).toHaveFocus();
+  },
+};
+
+export const DeprecatedSelectedStillWorks: Story = {
+  // 옛 이름(selected) — 1.0 전까지 그대로 동작해야 한다
+  render: () => (
+    <FlowView
+      label="Purchase approval"
+      nodes={NODES}
+      edges={EDGES}
+      selected="legal"
+      onNodeSelect={() => {}}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: /^Legal review/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   },
 };

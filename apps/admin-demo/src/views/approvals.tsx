@@ -41,7 +41,7 @@ export function ApprovalsView() {
           nodes={APPROVAL_NODES}
           edges={APPROVAL_EDGES}
           direction={narrow ? "vertical" : "horizontal"}
-          selected={selected}
+          selectedNode={selected}
           onNodeSelect={(next) => setSelected(next.id)}
         />
       </Panel>

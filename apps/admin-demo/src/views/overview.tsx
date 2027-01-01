@@ -166,7 +166,7 @@ export function OverviewView({
             <Panel className={css.surface} title="Orders by status" description="December 1 to 28">
               <DonutChart
                 label="Orders by status"
-                data={STATUSES.map((status) => ({
+                items={STATUSES.map((status) => ({
                   id: status.toLowerCase(),
                   label: status,
                   value: count(orders, status),
