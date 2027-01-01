@@ -63,8 +63,6 @@ export interface FlowViewProps<Node extends FlowNode = FlowNode> {
   onNodeSelect?: (node: Node) => void;
   /** Id of the selected node (`aria-pressed`) */
   selectedNode?: string;
-  /** @deprecated Use `selectedNode`, the pair of `onNodeSelect`. Removed in 1.0 */
-  selected?: string;
   /** Content of a node (label, description and status by default) */
   renderNode?: (node: Node, status: string | undefined) => ReactNode;
   /** Node width in px (176) */
@@ -96,7 +94,6 @@ export function FlowView<Node extends FlowNode = FlowNode>({
   direction = "horizontal",
   onNodeSelect,
   selectedNode,
-  selected: oldSelectedNode,
   renderNode,
   nodeWidth = 176,
   nodeHeight = 64,
@@ -104,7 +101,6 @@ export function FlowView<Node extends FlowNode = FlowNode>({
   className,
   nodeClassName,
 }: FlowViewProps<Node>) {
-  const selected = selectedNode ?? oldSelectedNode;
   const labels = {
     ...LABELS,
     ...labelOverrides,
@@ -162,7 +158,7 @@ export function FlowView<Node extends FlowNode = FlowNode>({
 
   // 버튼일 때 Tab 으로 들어오는 노드 하나 (roving tabindex)
   const [cursor, setCursor] = useState<string | undefined>();
-  const stop = cursor && byId.has(cursor) ? cursor : (selected ?? sorted[0]?.id);
+  const stop = cursor && byId.has(cursor) ? cursor : (selectedNode ?? sorted[0]?.id);
   const focusNext = useRef<string | null>(null);
   useLayoutEffect(() => {
     const id = focusNext.current;
@@ -326,7 +322,7 @@ export function FlowView<Node extends FlowNode = FlowNode>({
                     type="button"
                     data-node={node.id}
                     data-status={node.status}
-                    aria-pressed={selected === undefined ? undefined : selected === node.id}
+                    aria-pressed={selectedNode === undefined ? undefined : selectedNode === node.id}
                     tabIndex={node.id === stop ? 0 : -1}
                     className={cx(css.node, css.nodeButton, nodeClassName)}
                     onFocus={() => setCursor(node.id)}

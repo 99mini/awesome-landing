@@ -36,9 +36,7 @@ export interface DonutChartProps {
   /** Accessible name; also the caption of its data table */
   label: string;
   /** Parts of one whole, up to 8 (fold the rest into "Other") */
-  items?: readonly DonutSlice[];
-  /** @deprecated Use `items`, the name `BarList` uses. Removed in 1.0 */
-  data?: readonly DonutSlice[];
+  items: readonly DonutSlice[];
   /** Diameter in px (180) */
   size?: number;
   /** Ring thickness in px (28) */
@@ -62,7 +60,6 @@ export interface DonutChartProps {
 export function DonutChart({
   label,
   items,
-  data,
   size = 180,
   thickness = 28,
   center,
@@ -75,7 +72,7 @@ export function DonutChart({
   const percent = formatPercent(locale);
   const labels = { ...LABELS, ...labelOverrides };
   const [active, setActive] = useState<number | null>(null);
-  const slices = (items ?? data ?? []).map((d, i) => ({ ...d, color: seriesColor(i, d.color) }));
+  const slices = items.map((d, i) => ({ ...d, color: seriesColor(i, d.color) }));
   const total = slices.reduce((sum, d) => sum + Math.max(0, d.value), 0);
   const r = size / 2;
   const mid = r - thickness / 2;

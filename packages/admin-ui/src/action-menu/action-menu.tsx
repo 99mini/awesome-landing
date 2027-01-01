@@ -39,8 +39,6 @@ export interface ActionMenuProps {
   className?: string;
   /** Class of the menu that opens, like `panelClassName` elsewhere */
   panelClassName?: string;
-  /** @deprecated Use `panelClassName`. Removed in 1.0 */
-  menuClassName?: string;
 }
 
 const GAP = 4;
@@ -60,7 +58,6 @@ export function ActionMenu({
   onOpenChange,
   className,
   panelClassName,
-  menuClassName,
 }: ActionMenuProps) {
   const id = useId();
   const [open, setOpen] = useControllable(openProp, defaultOpen, onOpenChange);
@@ -196,7 +193,7 @@ export function ActionMenu({
         tabIndex={-1}
         aria-label={label}
         popover="manual"
-        className={cx(css.menu, panelClassName, menuClassName)}
+        className={cx(css.menu, panelClassName)}
         onKeyDown={onMenuKey}
       >
         {items.map((item, index) => (

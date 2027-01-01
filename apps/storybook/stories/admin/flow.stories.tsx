@@ -144,23 +144,3 @@ export const WideFlowScrollsWithTheKeyboard: Story = {
     await expect(region).toHaveFocus();
   },
 };
-
-export const DeprecatedSelectedStillWorks: Story = {
-  // 옛 이름(selected) — 1.0 전까지 그대로 동작해야 한다
-  render: () => (
-    <FlowView
-      label="Purchase approval"
-      nodes={NODES}
-      edges={EDGES}
-      selected="legal"
-      onNodeSelect={() => {}}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: /^Legal review/ })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-  },
-};

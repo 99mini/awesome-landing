@@ -21,13 +21,9 @@ export interface SavedViewsProps {
   label: string;
   views: readonly SavedView[];
   /** The view the current filters match, or null when they match none (see `sameFilters`) */
-  activeView?: string | null;
+  activeView: string | null;
   /** Called with the id of the view pressed; apply its filters here */
-  onViewSelect?: (id: string) => void;
-  /** @deprecated Use `activeView`. Removed in 1.0 */
-  current?: string | null;
-  /** @deprecated Use `onViewSelect`, like `onNodeSelect` and `onRowOpen`. Removed in 1.0 */
-  onSelect?: (id: string) => void;
+  onViewSelect: (id: string) => void;
   /** Shows a save button while the filters match no view; asking for a name is up to you */
   onSave?: () => void;
   /** Formats counts (default: as they are) */
@@ -45,16 +41,12 @@ export function SavedViews({
   views,
   activeView,
   onViewSelect,
-  current: oldActiveView,
-  onSelect: oldOnViewSelect,
   onSave,
   formatCount,
   labels: labelOverrides,
   className,
 }: SavedViewsProps) {
   const labels = { ...LABELS, ...labelOverrides };
-  const current = activeView === undefined ? (oldActiveView ?? null) : activeView;
-  const select = onViewSelect ?? oldOnViewSelect;
   return (
     <fieldset aria-label={label} className={cx(css.root, className)}>
       {views.map((view) => (
@@ -62,8 +54,8 @@ export function SavedViews({
           key={view.id}
           type="button"
           className={css.view}
-          aria-pressed={current === view.id}
-          onClick={() => select?.(view.id)}
+          aria-pressed={activeView === view.id}
+          onClick={() => onViewSelect(view.id)}
         >
           {/* 숫자는 보이는 글자 그대로 이름에 들어간다 ("Needs action 25") — flex 칸 사이에 빈칸이 들어간다 */}
           <span>{view.label}</span>
@@ -72,7 +64,7 @@ export function SavedViews({
           )}
         </button>
       ))}
-      {onSave && current === null && (
+      {onSave && activeView === null && (
         <button type="button" className={cx(css.view, css.save)} onClick={onSave}>
           {labels.save}
         </button>

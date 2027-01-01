@@ -108,23 +108,3 @@ export const SameFiltersKnowsNumberRanges: StoryObj = {
     await expect(sameFilters({ t: {} }, {})).toBe(true);
   },
 };
-
-export const DeprecatedNamesStillWork: StoryObj = {
-  render: function Render() {
-    const [current, setCurrent] = useState<string | null>("pending");
-    // 옛 이름(current·onSelect) — 1.0 전까지 그대로 동작해야 한다
-    return <SavedViews label="Order views" views={VIEWS} current={current} onSelect={setCurrent} />;
-  },
-  play: async ({ canvasElement }) => {
-    const group = within(canvasElement).getByRole("group", { name: "Order views" });
-    await expect(within(group).getByRole("button", { name: "Needs action 25" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await userEvent.click(within(group).getByRole("button", { name: "Refunded 12" }));
-    await expect(within(group).getByRole("button", { name: "Refunded 12" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-  },
-};

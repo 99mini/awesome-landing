@@ -18,9 +18,6 @@ export interface ActivityFeedItem {
   details?: ReactNode;
 }
 
-/** @deprecated Use `ActivityFeedItem`, named after `ActivityFeed` like the other item types. Removed in 1.0 */
-export type ActivityItem = ActivityFeedItem;
-
 export interface ActivityFeedLabels {
   /** Heading of today's items */
   today: string;

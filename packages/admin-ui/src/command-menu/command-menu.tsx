@@ -52,8 +52,6 @@ export interface CommandMenuProps {
   recentLimit?: number;
   /** Turns the commands' own shortcuts on (true) */
   enableShortcuts?: boolean;
-  /** @deprecated Use `enableShortcuts`; `shortcuts` is the list `ShortcutHelp` takes. Removed in 1.0 */
-  shortcuts?: boolean;
   /** ⌘K / Ctrl+K opens the menu: "global", "focus" (inside the button only) or false */
   hotkey?: "global" | "focus" | false;
   /** How the modifier keys are written outside Apple devices, such as `{ ctrl: "Strg" }` */
@@ -124,8 +122,7 @@ export function CommandMenu({
   onRecentChange,
   storageKey,
   recentLimit = 5,
-  enableShortcuts,
-  shortcuts,
+  enableShortcuts = true,
   hotkey = "global",
   keyNames,
   labels,
@@ -178,7 +175,7 @@ export function CommandMenu({
         .map(({ c }) => ({ id: c.id, shortcut: c.shortcut as string })),
     [all],
   );
-  useShortcuts(bound, run, enableShortcuts ?? shortcuts ?? true);
+  useShortcuts(bound, run, enableShortcuts);
 
   return (
     <CommandPalette

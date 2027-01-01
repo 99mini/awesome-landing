@@ -10,9 +10,6 @@ export interface DescriptionListItem {
   details: ReactNode;
 }
 
-/** @deprecated Use `DescriptionListItem`, named after `DescriptionList` like the other item types. Removed in 1.0 */
-export type DescriptionItem = DescriptionListItem;
-
 export interface DescriptionListProps {
   items: readonly DescriptionListItem[];
   /** Columns of fields (default 1) */

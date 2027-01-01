@@ -29,9 +29,9 @@ Both style sheets sit in `@layer awesome`, so your own CSS overrides them. With 
 
 Peer dependencies are `react` and `react-dom` 19 and `motion` (used by CommandPalette from interactions). Charts and flow diagrams have their own entry points, `@99mini/admin-ui/charts` and `@99mini/admin-ui/flow`, so importing from `@99mini/admin-ui` doesn't pull in their code.
 
-## Deprecated names (removed in 1.0)
+## Migrating from 0.x
 
-These still work in 0.x and show as deprecated in your editor. Switch to the new name before 1.0, which removes the old one.
+1.0 removes the names that 0.x marked deprecated. In 0.47 both names work, so you can switch first and then upgrade; your editor shows the old ones as deprecated there.
 
 | Component               | Old                                                 | New                                                                   |
 | ----------------------- | --------------------------------------------------- | --------------------------------------------------------------------- |
@@ -46,7 +46,7 @@ These still work in 0.x and show as deprecated in your editor. Switch to the new
 | `SavedViews`            | `current`, `onSelect`                               | `activeView`, `onViewSelect` (like `onNodeSelect`)                    |
 | `FlowView`              | `selected`                                          | `selectedNode` (the pair of `onNodeSelect`)                           |
 
-If you pass both, the new one is used. Two exceptions while both exist: `DataTableColumnPicker` calls both `onHiddenColumnsChange` and `onHiddenChange`, and `ActionMenu` adds both classes.
+`DonutChart`'s `items` and `SavedViews`' `activeView` / `onViewSelect` are required again, as `data`, `current` and `onSelect` were. Nothing else changed in 1.0: no behavior, styles or CSS variables.
 
 ## DataTable
 
@@ -73,7 +73,7 @@ const columns: DataTableColumn<Order>[] = [
 - States: `loading`, `error`, `empty`.
 - Server data: pass `rowCount` and the current page as `rows`. The table then neither sorts nor slices; fetch when `page` or `sort` changes (sorting goes back to page 1 in the same update).
 - Bulk actions: `bulkActions={(selection, clear) => ...}` shows your buttons above the table with the count and a clear button while rows are selected.
-- Hiding columns: pass `hiddenColumns`, and share the same state with `DataTableColumnPicker`'s `hiddenColumns` / `onHiddenColumnsChange` (a Popover checklist from `@99mini/interactions`; the old `hidden` / `onHiddenChange` still work until 1.0). `hideable: false` keeps a column always shown; the last shown column cannot be hidden.
+- Hiding columns: pass `hiddenColumns`, and share the same state with `DataTableColumnPicker`'s `hiddenColumns` / `onHiddenColumnsChange` (a Popover checklist from `@99mini/interactions`). `hideable: false` keeps a column always shown; the last shown column cannot be hidden.
 - Pinned columns: `pin: "start" | "end"` keeps a column in view while the table scrolls sideways; pinned columns move to that edge, and the checkbox column pins with the start ones. When the table overflows its box and the pinned columns together would take more than half of the visible width (a phone, say), they scroll with the rest instead, and pin again once there is room.
 - Sticky header: give `scrollerClassName` a `max-height`; the header row stays while the rows scroll.
 - Summary row: give columns `summary={(rows) => ...}` to add a row under the table, computed from every row rather than the current page (with `rowCount`, from the current page, so return your server's total). The first column shows `labels.summary` ("Total") as the row header when it has no summary of its own. The row stays at the bottom of a scroll box with a `max-height`. Its cells paint `Canvas` to cover the rows under them; match your surface with `tfoot :is(th, td)`.
@@ -120,7 +120,7 @@ import { ActionMenu } from "@99mini/admin-ui";
 - The menu sits in the top layer (native `popover`), so a table's scroll box never clips it. It lines up with the button's end edge (the left edge in right-to-left text) below it and moves above when there is no room, following scroll and resize.
 - `label` names the button and the menu; `trigger` changes the button content (default "⋯"). Items take `disabled` (focusable, does nothing) and `tone: "danger"` (set as `data-tone`). Give items a `group` to put a separator (`<hr>`) where the group changes, for example to set dangerous actions apart; the arrow keys skip it.
 - In a `DataTable` with `onRowOpen`, pressing the menu button does not open the row.
-- `panelClassName` styles the menu that opens (the old `menuClassName` still works until 1.0); `className` lands on the button.
+- `panelClassName` styles the menu that opens; `className` lands on the button.
 - `open` / `defaultOpen` / `onOpenChange` open it from code, such as another button or a shortcut; focus still moves to the first item.
 
 ## Drawer and DescriptionList
@@ -460,15 +460,15 @@ const events: CalendarEvent[] = [
   events={events}
   value={day}
   onValueChange={setDay}
-  onEventClick={open}
+  onEventOpen={open}
 />;
 ```
 
 - A month grid (always six weeks, so its height does not jump) with prev / next / today buttons. `month` / `onMonthChange` control the shown month.
 - Selecting: click, or Enter / Space. Arrow keys move by day and week, Page Up / Page Down by month (with Shift, by year), Home / End to the start and end of the week. Only one day is a Tab stop; the events of that day follow it.
-- Events: `date` and an optional inclusive `end`; an event over several days shows on each day, with `data-starts` / `data-ends`. `tone` becomes `data-tone` for coloring. An optional `time` (`HH:MM`) shows before the title and orders a day's events, untimed (all-day) ones first. Past `maxEventsPerDay` (3) a day in the month view says how many more. `onEventClick` makes events buttons; `renderEvent` replaces their content.
+- Events: `date` and an optional inclusive `end`; an event over several days shows on each day, with `data-starts` / `data-ends`. `tone` becomes `data-tone` for coloring. An optional `time` (`HH:MM`) shows before the title and orders a day's events, untimed (all-day) ones first. Past `maxEventsPerDay` (3) a day in the month view says how many more. `onEventOpen` makes events buttons; `renderEvent` replaces their content.
 - Week view: `view="week"` (or `defaultView`, `onViewChange`) shows the selected date's week in one row with every event, titled with the week's range; prev / next move a week. List `views={["month", "week"]}` to show a switch above the grid. The keys stay the same; ↑/↓ change the week.
-- Agenda view: `view="agenda"` lists only the days of the shown month that have events, each with a date heading (and "Today") and its events in time order, so long titles fit on a phone. Events over several days show on each day. Prev / next move a month, `onEventClick` and `renderEvent` work as in the grid, and `labels.noEvents` shows for an empty month. Add `"agenda"` to `views` to offer it in the switch.
+- Agenda view: `view="agenda"` lists only the days of the shown month that have events, each with a date heading (and "Today") and its events in time order, so long titles fit on a phone. Events over several days show on each day. Prev / next move a month, `onEventOpen` and `renderEvent` work as in the grid, and `labels.empty` shows for an empty month. Add `"agenda"` to `views` to offer it in the switch.
 - Today: `today="2026-12-28"` sets the day marked as today, where the Today button goes and the first month shown. It defaults to the browser's date; pass it for sample data, server rendering or another time zone.
 - `weekStartsOn`, `locale` (month and weekday names), `isDateDisabled`.
 - Dates are `YYYY-MM-DD` strings throughout. Recurrence and time zones stay with you: pass each occurrence as an event, on the day it falls in your users' time zone.

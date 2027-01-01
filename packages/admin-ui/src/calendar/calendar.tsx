@@ -39,8 +39,6 @@ export interface CalendarLabels {
   agenda: string;
   /** Shown in the agenda view when the month has no events */
   empty: string;
-  /** @deprecated Use `empty`, the name the other components use. Removed in 1.0 */
-  noEvents?: string;
   today: string;
   /** Added to a day's accessible name when it has events */
   eventCount: (count: number) => string;
@@ -87,8 +85,6 @@ export interface CalendarProps<Event extends CalendarEvent = CalendarEvent> {
   events?: readonly Event[];
   /** Makes events buttons that call this, like `onRowOpen` on DataTable */
   onEventOpen?: (event: Event) => void;
-  /** @deprecated Use `onEventOpen`. Removed in 1.0 */
-  onEventClick?: (event: Event) => void;
   /** Content of an event (its title by default) */
   renderEvent?: (event: Event) => ReactNode;
   /** Events listed per day before "N more" in the month view (3) */
@@ -130,8 +126,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   defaultValue,
   onValueChange,
   events = NO_EVENTS,
-  onEventOpen: onEventOpenProp,
-  onEventClick,
+  onEventOpen,
   renderEvent,
   maxEventsPerDay = 3,
   weekStartsOn = 0,
@@ -144,13 +139,7 @@ export function Calendar<Event extends CalendarEvent = CalendarEvent>({
   dayClassName,
   eventClassName,
 }: CalendarProps<Event>) {
-  // 옛 이름(labels.noEvents·onEventClick)도 1.0 전까지 받는다
-  const labels = {
-    ...LABELS,
-    ...labelOverrides,
-    empty: labelOverrides?.empty ?? labelOverrides?.noEvents ?? LABELS.empty,
-  };
-  const onEventOpen = onEventOpenProp ?? onEventClick;
+  const labels = { ...LABELS, ...labelOverrides };
   // 정하지 않으면 처음 그릴 때의 브라우저 날짜 — 렌더마다 바뀌지 않게 한 번만 읽는다
   const [browserToday] = useState(today);
   const now = todayProp ?? browserToday;

@@ -39,12 +39,7 @@ export {
   type AdminNavProps,
   type AdminNavSection,
 } from "./shell/admin-nav";
-export {
-  Breadcrumbs,
-  type BreadcrumbsItem,
-  type BreadcrumbItem,
-  type BreadcrumbsProps,
-} from "./shell/breadcrumbs";
+export { Breadcrumbs, type BreadcrumbsItem, type BreadcrumbsProps } from "./shell/breadcrumbs";
 export { PageHeader, type PageHeaderProps } from "./shell/page-header";
 export { Panel, type PanelProps } from "./dashboard/panel";
 export {
@@ -92,7 +87,6 @@ export { Drawer, type DrawerLabels, type DrawerProps } from "./drawer/drawer";
 export {
   DescriptionList,
   type DescriptionListItem,
-  type DescriptionItem,
   type DescriptionListProps,
 } from "./description-list/description-list";
 export {
@@ -100,7 +94,6 @@ export {
   type ActivityFeedLabels,
   type ActivityFeedProps,
   type ActivityFeedItem,
-  type ActivityItem,
 } from "./activity/activity-feed";
 export {
   FormField,

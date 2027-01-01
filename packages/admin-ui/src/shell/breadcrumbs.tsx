@@ -8,9 +8,6 @@ export interface BreadcrumbsItem {
   href?: string;
 }
 
-/** @deprecated Use `BreadcrumbsItem`, named after `Breadcrumbs` like the other item types. Removed in 1.0 */
-export type BreadcrumbItem = BreadcrumbsItem;
-
 export interface BreadcrumbsProps {
   items: readonly BreadcrumbsItem[];
   /** Accessible name of the navigation landmark */
