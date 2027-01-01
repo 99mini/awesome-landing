@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+
+### Minor Changes
+
+- 1c343c4: `Popover` takes `defaultOpen` and `Marquee` takes `defaultPaused`, the uncontrolled starting state next to `open` / `paused`, like the other components' `default*` props.
+
 ## 0.9.0
 
 ### Minor Changes
