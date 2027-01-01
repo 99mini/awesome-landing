@@ -461,6 +461,30 @@ export const ToastWaitsWhileLoadingThenCountsDown: StoryObj = {
   },
 };
 
+export const PhotoViewerOpensDefaultActiveId: StoryObj = {
+  render: () => <PhotoViewer items={photos} defaultActiveId="Night" contained />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    // 그려진 뒤 한 번 열리고, 그다음은 스스로 상태를 가진다
+    await expect(await canvas.findByRole("dialog", { name: "Night" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull(), { timeout: 3000 });
+  },
+};
+
+export const PhotoViewerDeprecatedOnActiveChangeStillWorks: StoryObj<{
+  onActiveChange: (id: string | null) => void;
+}> = {
+  args: { onActiveChange: fn() },
+  // 옛 이름(onActiveChange) — 1.0 전까지 그대로 동작해야 한다
+  render: (args) => <PhotoViewer items={photos} onActiveChange={args.onActiveChange} contained />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open Dawn" }));
+    await expect(args.onActiveChange).toHaveBeenLastCalledWith("Dawn");
+  },
+};
+
 function ControlledViewer() {
   const [active, setActive] = useState<string | null>("Noon");
   return (
@@ -469,7 +493,7 @@ function ControlledViewer() {
       <button type="button" onClick={() => setActive("Night")}>
         Show night
       </button>
-      <PhotoViewer items={photos} activeId={active} onActiveChange={setActive} />
+      <PhotoViewer items={photos} activeId={active} onActiveIdChange={setActive} />
     </>
   );
 }

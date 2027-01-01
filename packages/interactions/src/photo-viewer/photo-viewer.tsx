@@ -48,11 +48,15 @@ const LABELS: PhotoViewerLabels = {
 
 export interface PhotoViewerProps {
   /**
-   * The photo shown large (controlled), or null when closed. Pair it with onActiveChange to keep the open
+   * The photo shown large (controlled), or null when closed. Pair it with onActiveIdChange to keep the open
    * photo in the URL, or to open one from a link.
    */
   activeId?: string | null;
+  /** Photo to open once it mounts when `activeId` is not given (uncontrolled, default none) */
+  defaultActiveId?: string | null;
   /** Called when the shown photo changes, with null after it closes */
+  onActiveIdChange?: (id: string | null) => void;
+  /** @deprecated Use `onActiveIdChange`, the pair of `activeId`. Removed in 1.0 */
   onActiveChange?: (id: string | null) => void;
   /** How far a double tap, the zoom button or + zooms in */
   zoomScale?: number;
@@ -122,6 +126,8 @@ const isEditable = (target: EventTarget | null) =>
  */
 export function PhotoViewer({
   activeId: controlledId,
+  defaultActiveId = null,
+  onActiveIdChange,
   onActiveChange,
   zoomScale = 2.5,
   items,
@@ -141,6 +147,9 @@ export function PhotoViewer({
   const text = { ...LABELS, ...labels };
   const reduce = useReduceMotion();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const notify = (id: string | null) => (onActiveIdChange ?? onActiveChange)?.(id);
+  // 처음 한 번만 연다 — 칸의 자리를 재야 하므로 그려진 뒤에
+  const initialId = useRef(controlledId === undefined ? defaultActiveId : null);
   /** The photo opened and its cell's shape; only this photo grows out of its cell */
   const [opened, setOpened] = useState<{ id: string; from: Frame } | null>(null);
   /** The cell shape to return to while closing */
@@ -203,7 +212,7 @@ export function PhotoViewer({
     setOpened({ id: item.id, from: frameAtTrigger(item) });
     setActiveId(item.id);
     setZoom(NO_ZOOM);
-    onActiveChange?.(item.id);
+    notify(item.id);
   }
 
   function close() {
@@ -217,7 +226,7 @@ export function PhotoViewer({
     setActiveId(null);
     setOpened(null);
     setClosing(null);
-    onActiveChange?.(null);
+    notify(null);
   }
 
   function show(next: number) {
@@ -228,7 +237,7 @@ export function PhotoViewer({
     setOpened(null);
     setActiveId(item.id);
     setZoom(NO_ZOOM);
-    onActiveChange?.(item.id);
+    notify(item.id);
     // 보고 있는 사진의 칸이 화면 밖이면 데려온다 — 닫을 때 돌아갈 자리가 보이게
     const trigger = triggers.current.get(item.id);
     const box = trigger?.getBoundingClientRect();
@@ -295,6 +304,14 @@ export function PhotoViewer({
       last: items.length - 1,
     };
   });
+
+  useEffect(() => {
+    const id = initialId.current;
+    if (id === null) return;
+    const now = latest.current;
+    const item = now.items.find((x) => x.id === id);
+    if (item) now.open(item);
+  }, [latest]);
 
   // 바깥에서 정한 사진(activeId)을 따른다 — 주소에서 열거나 뒤로 가기로 닫을 때
   useEffect(() => {
