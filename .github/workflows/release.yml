@@ -52,7 +52,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # version 커밋을 앞서간 main 위로 옮길(rebase) 수 있게
           fetch-depth: 0

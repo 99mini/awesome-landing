@@ -28,7 +28,7 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
       BASE_REF: ${{ github.base_ref }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Comment the version this PR would release
