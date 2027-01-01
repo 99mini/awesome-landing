@@ -15,6 +15,7 @@ import {
   MorphModal,
   PhotoViewer,
   SevenSegment,
+  SwipeCards,
   TextScramble,
   Select,
   Combobox,
@@ -1082,5 +1083,50 @@ export const AccordionFollowsAControlledValue: StoryObj<{
     );
     await userEvent.click(canvas.getByRole("button", { name: "Shipping" }));
     await expect(args.onValueChange).toHaveBeenLastCalledWith(["return"]);
+  },
+};
+
+function Deck({ onSwipe }: { onSwipe: (card: string, direction: string) => void }) {
+  const [cards, setCards] = useState(["Ada", "Grace", "Linus"]);
+  return (
+    <>
+      <button type="button">Before</button>
+      <SwipeCards
+        cards={cards}
+        getKey={(card) => card}
+        // 카드는 실제처럼 불투명한 배경을 가진다 — 뒤 카드의 흐린 글자가 비치지 않게
+        renderCard={(card) => (
+          <p style={{ margin: 0, padding: 24, background: "Canvas", color: "CanvasText" }}>
+            {card}
+          </p>
+        )}
+        onSwipe={(card, direction) => {
+          setCards((all) => all.filter((c) => c !== card));
+          onSwipe(card, direction);
+        }}
+      />
+    </>
+  );
+}
+
+export const SwipeCardsThrowWithTheArrowKeys: StoryObj<{
+  onSwipe: (card: string, direction: string) => void;
+}> = {
+  args: { onSwipe: fn() },
+  render: (args) => <Deck {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Before" }));
+    // 맨 위 카드만 Tab 으로 닿고, 키 안내를 함께 읽는다
+    await userEvent.tab();
+    const top = canvas.getByText("Ada").parentElement!;
+    await expect(top).toHaveFocus();
+    await expect(top).toHaveAccessibleDescription("Left and right arrow keys throw the card");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(args.onSwipe).toHaveBeenLastCalledWith("Ada", "right");
+    // 포커스는 다음 맨 위 카드로
+    await waitFor(() => expect(canvas.getByText("Grace").parentElement).toHaveFocus());
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(args.onSwipe).toHaveBeenLastCalledWith("Grace", "left");
   },
 };
