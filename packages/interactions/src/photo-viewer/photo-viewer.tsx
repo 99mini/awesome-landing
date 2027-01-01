@@ -62,8 +62,6 @@ export interface PhotoViewerProps {
   defaultActiveId?: string | null;
   /** Called when the shown photo changes, with null after it closes */
   onActiveIdChange?: (id: string | null) => void;
-  /** @deprecated Use `onActiveIdChange`, the pair of `activeId`. Removed in 1.0 */
-  onActiveChange?: (id: string | null) => void;
   /** How far a double tap, the zoom button or + zooms in */
   zoomScale?: number;
   /** Photos in order (the ones loaded so far; see `total`) */
@@ -139,7 +137,6 @@ export function PhotoViewer({
   activeId: controlledId,
   defaultActiveId = null,
   onActiveIdChange,
-  onActiveChange,
   zoomScale = 2.5,
   items,
   total = items.length,
@@ -158,7 +155,7 @@ export function PhotoViewer({
   const text = { ...LABELS, ...labels };
   const reduce = useReduceMotion();
   const [activeId, setActiveId] = useState<string | null>(null);
-  const notify = (id: string | null) => (onActiveIdChange ?? onActiveChange)?.(id);
+  const notify = (id: string | null) => onActiveIdChange?.(id);
   // 처음 한 번만 연다 — 칸의 자리를 재야 하므로 그려진 뒤에
   const initialId = useRef(controlledId === undefined ? defaultActiveId : null);
   /** The photo opened and its cell's shape; only this photo grows out of its cell */

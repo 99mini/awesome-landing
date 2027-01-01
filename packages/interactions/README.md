@@ -84,9 +84,9 @@ import { PhotoViewer } from "@99mini/interactions";
 
 Props are documented in the type declarations. Each component exports its props type (`PhotoViewerProps`…), and components that write their own text take a `labels` prop to translate it.
 
-## Deprecated names (removed in 1.0)
+## Migrating from 0.x
 
-These still work in 0.x and show as deprecated in your editor. Switch to the new name before 1.0, which removes the old one.
+1.0 removes the names that 0.x marked deprecated. In the last 0.x release both names work, so you can switch first and then upgrade; your editor shows the old ones as deprecated there.
 
 | Component                 | Old                          | New                                             |
 | ------------------------- | ---------------------------- | ----------------------------------------------- |
@@ -97,7 +97,7 @@ These still work in 0.x and show as deprecated in your editor. Switch to the new
 | `BottomSheet`             | `initialSnap`                | `defaultSnap` (like the other `default*` props) |
 | `CompareSlider`           | `initial`                    | `defaultValue` (with `value` / `onValueChange`) |
 
-If you pass both, the new one is used.
+Nothing else changed in 1.0: no behavior, styles or CSS variables.
 
 ## License
 

@@ -13,9 +13,6 @@ export interface SegmentedControlOption {
   disabled?: boolean;
 }
 
-/** @deprecated Use `SegmentedControlOption`, named after `SegmentedControl`. Removed in 1.0 */
-export type SegmentedOption = SegmentedControlOption;
-
 export interface SegmentedControlProps {
   /** Options in order */
   options: readonly SegmentedControlOption[];
