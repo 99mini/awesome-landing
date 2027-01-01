@@ -34,7 +34,13 @@ export interface BottomSheetProps {
   children: ReactNode;
   /** Heights it rests at, as fractions of the screen (or of the container when contained), ascending */
   snapPoints?: readonly number[];
-  /** Index of the snap point it opens at */
+  /** Index of the snap point it rests at (controlled); setting it moves the sheet there */
+  snap?: number;
+  /** Index of the snap point it opens at when `snap` is not given (uncontrolled, 0) */
+  defaultSnap?: number;
+  /** Called with the index of the snap point after a drag, ↑/↓ or a press on the handle moves it */
+  onSnapChange?: (snap: number) => void;
+  /** @deprecated Use `defaultSnap`, like the other components' `default*` props. Removed in 1.0 */
   initialSnap?: number;
   /** Time to settle (s) */
   duration?: number;
@@ -68,7 +74,10 @@ export function BottomSheet({
   label,
   children,
   snapPoints = SNAP_POINTS,
-  initialSnap = 0,
+  snap,
+  defaultSnap,
+  onSnapChange,
+  initialSnap,
   duration = 0.35,
   contained = false,
   labels,
@@ -95,7 +104,17 @@ export function BottomSheet({
       {open && (
         <Sheet
           key="sheet"
-          {...{ onOpenChange, label, children, snapPoints, initialSnap, duration, contained }}
+          {...{
+            onOpenChange,
+            label,
+            children,
+            snapPoints,
+            snap,
+            onSnapChange,
+            duration,
+            contained,
+          }}
+          defaultSnap={defaultSnap ?? initialSnap ?? 0}
           {...{ labels, className, backdropClassName, handleClassName, closeClassName }}
         />
       )}
@@ -108,7 +127,9 @@ function Sheet({
   label,
   children,
   snapPoints,
-  initialSnap,
+  snap: controlledSnap,
+  defaultSnap,
+  onSnapChange,
   duration,
   contained,
   labels,
@@ -116,9 +137,12 @@ function Sheet({
   backdropClassName,
   handleClassName,
   closeClassName,
-}: Omit<BottomSheetProps, "open" | "snapPoints" | "initialSnap" | "duration" | "contained"> & {
+}: Omit<
+  BottomSheetProps,
+  "open" | "snapPoints" | "defaultSnap" | "initialSnap" | "duration" | "contained"
+> & {
   snapPoints: readonly number[];
-  initialSnap: number;
+  defaultSnap: number;
   duration: number;
   contained: boolean;
 }) {
@@ -127,7 +151,8 @@ function Sheet({
   const layerRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const [area, setArea] = useState(0);
-  const [snap, setSnap] = useState(Math.min(initialSnap, snapPoints.length - 1));
+  const [innerSnap, setInnerSnap] = useState(defaultSnap);
+  const snap = Math.max(0, Math.min(controlledSnap ?? innerSnap, snapPoints.length - 1));
   // 같은 높이로 돌아갈 때도 다시 움직이도록 (animate 참고)
   const [flip, setFlip] = useState(false);
   const y = useMotionValue(0);
@@ -181,7 +206,8 @@ function Sheet({
   }, [contained]);
 
   function settle(next: number) {
-    setSnap(next);
+    if (controlledSnap === undefined) setInnerSnap(next);
+    onSnapChange?.(next);
     setFlip((f) => !f);
   }
 

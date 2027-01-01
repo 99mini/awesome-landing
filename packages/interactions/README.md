@@ -88,12 +88,13 @@ Props are documented in the type declarations. Each component exports its props 
 
 These still work in 0.x and show as deprecated in your editor. Switch to the new name before 1.0, which removes the old one.
 
-| Component                 | Old                          | New                                         |
-| ------------------------- | ---------------------------- | ------------------------------------------- |
-| `PhotoViewer`             | `onActiveChange`             | `onActiveIdChange` (the pair of `activeId`) |
-| `DateRangePicker.Fields`  | `startLabel`, `endLabel`     | `labels={{ start, end }}`                   |
-| `DateRangePicker.Summary` | `emptyLabel`                 | `labels={{ empty }}`                        |
-| Types                     | `TabItem`, `SegmentedOption` | `TabsItem`, `SegmentedControlOption`        |
+| Component                 | Old                          | New                                             |
+| ------------------------- | ---------------------------- | ----------------------------------------------- |
+| `PhotoViewer`             | `onActiveChange`             | `onActiveIdChange` (the pair of `activeId`)     |
+| `DateRangePicker.Fields`  | `startLabel`, `endLabel`     | `labels={{ start, end }}`                       |
+| `DateRangePicker.Summary` | `emptyLabel`                 | `labels={{ empty }}`                            |
+| Types                     | `TabItem`, `SegmentedOption` | `TabsItem`, `SegmentedControlOption`            |
+| `BottomSheet`             | `initialSnap`                | `defaultSnap` (like the other `default*` props) |
 
 If you pass both, the new one is used.
 
