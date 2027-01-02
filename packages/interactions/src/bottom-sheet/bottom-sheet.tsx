@@ -40,8 +40,6 @@ export interface BottomSheetProps {
   defaultSnap?: number;
   /** Called with the index of the snap point after a drag, ↑/↓ or a press on the handle moves it */
   onSnapChange?: (snap: number) => void;
-  /** @deprecated Use `defaultSnap`, like the other components' `default*` props. Removed in 1.0 */
-  initialSnap?: number;
   /** Time to settle (s) */
   duration?: number;
   /** true: inside the nearest positioned ancestor / false: the whole screen */
@@ -77,7 +75,6 @@ export function BottomSheet({
   snap,
   defaultSnap,
   onSnapChange,
-  initialSnap,
   duration = 0.35,
   contained = false,
   labels,
@@ -114,7 +111,7 @@ export function BottomSheet({
             duration,
             contained,
           }}
-          defaultSnap={defaultSnap ?? initialSnap ?? 0}
+          defaultSnap={defaultSnap ?? 0}
           {...{ labels, className, backdropClassName, handleClassName, closeClassName }}
         />
       )}
@@ -137,10 +134,7 @@ function Sheet({
   backdropClassName,
   handleClassName,
   closeClassName,
-}: Omit<
-  BottomSheetProps,
-  "open" | "snapPoints" | "defaultSnap" | "initialSnap" | "duration" | "contained"
-> & {
+}: Omit<BottomSheetProps, "open" | "snapPoints" | "defaultSnap" | "duration" | "contained"> & {
   snapPoints: readonly number[];
   defaultSnap: number;
   duration: number;

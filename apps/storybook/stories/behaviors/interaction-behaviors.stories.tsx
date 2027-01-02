@@ -507,17 +507,6 @@ export const BottomSheetOpensAtDefaultSnap: StoryObj = {
         >
           <p>Body</p>
         </BottomSheet>
-        {/* 옛 이름(initialSnap) — 1.0 전까지 그대로 동작해야 한다 */}
-        <BottomSheet
-          open={open}
-          onOpenChange={setOpen}
-          label="Old"
-          snapPoints={[0.4, 0.9]}
-          initialSnap={1}
-          contained
-        >
-          <p>Body</p>
-        </BottomSheet>
       </>
     );
   },
@@ -526,11 +515,6 @@ export const BottomSheetOpensAtDefaultSnap: StoryObj = {
     const tall = await canvas.findByRole("dialog", { name: "Tall" });
     // 높은 자리(0.9)에서 열린다 — 화면 위쪽 절반보다 위
     await waitFor(() => expect(tall.getBoundingClientRect().top).toBeLessThan(innerHeight * 0.3));
-    const old = await canvas.findByRole("dialog", { name: "Old" });
-    const box = old.parentElement!.getBoundingClientRect();
-    await waitFor(() =>
-      expect(old.getBoundingClientRect().top).toBeLessThan(box.top + box.height * 0.3),
-    );
   },
 };
 
@@ -675,19 +659,6 @@ export const PhotoViewerOpensDefaultActiveId: StoryObj = {
     await expect(await canvas.findByRole("dialog", { name: "Night" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull(), { timeout: 3000 });
-  },
-};
-
-export const PhotoViewerDeprecatedOnActiveChangeStillWorks: StoryObj<{
-  onActiveChange: (id: string | null) => void;
-}> = {
-  args: { onActiveChange: fn() },
-  // 옛 이름(onActiveChange) — 1.0 전까지 그대로 동작해야 한다
-  render: (args) => <PhotoViewer items={photos} onActiveChange={args.onActiveChange} contained />,
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Open Dawn" }));
-    await expect(args.onActiveChange).toHaveBeenLastCalledWith("Dawn");
   },
 };
 
@@ -946,11 +917,6 @@ export const DateRangePickerTextComesFromLabels: StoryObj = {
         <DateRangePicker.Fields labels={{ start: "Von", end: "Bis" }} />
         <DateRangePicker.Summary labels={{ empty: "Jederzeit" }} />
       </DateRangePicker.Root>
-      {/* 옛 이름(startLabel·endLabel·emptyLabel) — 1.0 전까지 그대로 동작해야 한다 */}
-      <DateRangePicker.Root>
-        <DateRangePicker.Fields startLabel="From" endLabel="Until" />
-        <DateRangePicker.Summary emptyLabel="Whenever" />
-      </DateRangePicker.Root>
     </>
   ),
   play: async ({ canvasElement }) => {
@@ -958,9 +924,6 @@ export const DateRangePickerTextComesFromLabels: StoryObj = {
     await expect(canvas.getByLabelText("Von")).toBeInTheDocument();
     await expect(canvas.getByLabelText("Bis")).toBeInTheDocument();
     await expect(canvas.getByText("Jederzeit")).toBeInTheDocument();
-    await expect(canvas.getByLabelText("From")).toBeInTheDocument();
-    await expect(canvas.getByLabelText("Until")).toBeInTheDocument();
-    await expect(canvas.getByText("Whenever")).toBeInTheDocument();
   },
 };
 
@@ -1270,8 +1233,6 @@ export const CompareSliderStartsAtDefaultValue: StoryObj = {
         after={<div>After</div>}
         defaultValue={20}
       />
-      {/* 옛 이름(initial) — 1.0 전까지 그대로 동작해야 한다 */}
-      <CompareSlider label="Old" before={<div>Before</div>} after={<div>After</div>} initial={70} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -1279,10 +1240,6 @@ export const CompareSliderStartsAtDefaultValue: StoryObj = {
     await expect(canvas.getByRole("slider", { name: "New" })).toHaveAttribute(
       "aria-valuenow",
       "20",
-    );
-    await expect(canvas.getByRole("slider", { name: "Old" })).toHaveAttribute(
-      "aria-valuenow",
-      "70",
     );
   },
 };

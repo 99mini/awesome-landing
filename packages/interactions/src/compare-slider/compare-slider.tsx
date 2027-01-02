@@ -21,8 +21,6 @@ export interface CompareSliderProps {
   defaultValue?: number;
   /** Called with the new position while dragging and on each key press */
   onValueChange?: (value: number) => void;
-  /** @deprecated Use `defaultValue`, like the other components. Removed in 1.0 */
-  initial?: number;
   /** How far one arrow key press moves (%) */
   step?: number;
   /** Class of the root element */
@@ -45,14 +43,13 @@ export function CompareSlider({
   value: controlled,
   defaultValue,
   onValueChange,
-  initial,
   step = 5,
   className,
   handleClassName,
 }: CompareSliderProps) {
   const reduce = useReduceMotion();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [inner, setInner] = useState(() => clamp(defaultValue ?? initial ?? 50));
+  const [inner, setInner] = useState(() => clamp(defaultValue ?? 50));
   const position = controlled === undefined ? inner : clamp(controlled);
   const target = useMotionValue(position);
   // 키보드로 한 칸씩 옮길 때 부드럽게. 드래그는 손가락을 바로 따라가도록 jump 한다

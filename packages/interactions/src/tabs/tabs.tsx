@@ -15,9 +15,6 @@ export interface TabsItem {
   disabled?: boolean;
 }
 
-/** @deprecated Use `TabsItem`, named after `Tabs` like the other item types. Removed in 1.0 */
-export type TabItem = TabsItem;
-
 export interface TabsProps {
   /** Tabs in order */
   items: readonly TabsItem[];

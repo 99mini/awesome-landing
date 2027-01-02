@@ -104,10 +104,6 @@ const FIELDS_LABELS: DateRangePickerFieldsLabels = { start: "Start date", end: "
 export interface DateRangePickerFieldsProps {
   /** Text the fields write themselves. Pass them to translate */
   labels?: Partial<DateRangePickerFieldsLabels>;
-  /** @deprecated Use `labels.start`. Removed in 1.0 */
-  startLabel?: string;
-  /** @deprecated Use `labels.end`. Removed in 1.0 */
-  endLabel?: string;
   /** Form field name of the start date (submitted as `YYYY-MM-DD`, or empty) */
   startName?: string;
   /** Form field name of the end date (submitted as `YYYY-MM-DD`, or empty) */
@@ -118,17 +114,12 @@ export interface DateRangePickerFieldsProps {
 
 export function DateRangePickerFields({
   labels: labelOverrides,
-  startLabel,
-  endLabel,
   startName,
   endName,
   className,
 }: DateRangePickerFieldsProps) {
   const { value, setStart, setEnd, min, max, disabled } = useDateRangePicker();
-  const labels = {
-    start: labelOverrides?.start ?? startLabel ?? FIELDS_LABELS.start,
-    end: labelOverrides?.end ?? endLabel ?? FIELDS_LABELS.end,
-  };
+  const labels = { ...FIELDS_LABELS, ...labelOverrides };
 
   return (
     <div className={cx(css.fields, className)}>
@@ -205,8 +196,6 @@ export interface DateRangePickerSummaryLabels {
 export interface DateRangePickerSummaryProps {
   /** Text the summary writes itself. Pass them to translate */
   labels?: Partial<DateRangePickerSummaryLabels>;
-  /** @deprecated Use `labels.empty`. Removed in 1.0 */
-  emptyLabel?: string;
   /** Between the two dates (" – ") */
   separator?: string;
   /** Class of the `<span>` */
@@ -215,7 +204,6 @@ export interface DateRangePickerSummaryProps {
 
 export function DateRangePickerSummary({
   labels,
-  emptyLabel,
   separator = " – ",
   className,
 }: DateRangePickerSummaryProps) {
@@ -223,7 +211,7 @@ export function DateRangePickerSummary({
   const text =
     value.start || value.end
       ? `${value.start ?? "…"}${separator}${value.end ?? "…"}`
-      : (labels?.empty ?? emptyLabel ?? "Any time");
+      : (labels?.empty ?? "Any time");
 
   return <span className={className}>{text}</span>;
 }
