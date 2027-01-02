@@ -90,10 +90,10 @@ Tailwind 에서 `layer(...)` 없이 가져오면 `awesome` 레이어가 utilitie
 `pnpm changeset` 으로 `.changeset/*.md` 를 하나 더한다 (올릴 단계 patch / minor / major 와 영어 설명 — CHANGELOG 에 그대로 실린다).
 version 과 `CHANGELOG.md` 는 직접 고치지 않는다.
 
-단계는 semver 를 따른다. admin-ui(1.x)는 고친 것 patch, 더한 것(새 부품 · 선택 props · 새 `labels` 키 · 새 CSS 변수) minor,
+단계는 semver 를 따른다. 두 패키지 모두 1.x 다 (admin-ui 2027-01-01, interactions 2027-01-02). 고친 것 patch, 더한 것(새 부품 · 선택 props · 새 `labels` 키 · 새 CSS 변수) minor,
 공개 이름 · 타입 · CSS 변수를 지우거나 바꾸는 것, 필수 props 를 더하는 것, 기본 동작을 바꾸는 것은 major 다.
 이름을 바꿀 때는 새 이름을 더하고 옛 이름은 `/** @deprecated Use … Removed in <다음 major> */` 로 남겨 minor 로 내고,
-패키지 README 의 마이그레이션 표에 적은 뒤 다음 major 에서 지운다 (0.x → 1.0 에서 한 방식). interactions 는 아직 0.x 라 깨지는 변경이 minor 다.
+패키지 README 의 마이그레이션 표에 적은 뒤 다음 major 에서 지운다 (0.x → 1.0 에서 한 방식).
 
 PR 에는 changeset 만 둔다. `.github/workflows/release-preview.yml` 이 병합되면 나갈 버전을 PR 댓글로 알린다
 (같은 댓글을 고쳐 쓴다. changeset 이 없는 PR 에는 달지 않는다).
